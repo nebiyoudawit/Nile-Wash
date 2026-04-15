@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Layout } from "../Layout";
 import { Dashboard } from "../../pages/Dashboard";
 import { Orders } from "../../Pages/Orders";
+import { Customer } from "../../Pages/Customer";
 import { NewOrderModal } from "../NewOrderModal";
 import { PickupModal } from "../PickupModal";
 import { TakePaymentModal } from "../TakePaymentModal";
