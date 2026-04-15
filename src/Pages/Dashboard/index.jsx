@@ -88,7 +88,7 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
       title: "Total Orders",
       value: orders.length,
       icon: Package,
-      gradient: "from-[#1D4771] to-[#2a5f8f]",
+      gradient: { from: "#1D4771", to: "#2a5f8f" },
       change: "+12%",
       changeType: "positive"
     },
@@ -97,7 +97,7 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
       value: `${orders.reduce((sum, order) => sum + order.total, 0)}`,
       suffix: "Birr",
       icon: DollarSign,
-      gradient: "from-[#54B6C3] to-[#3d8a96]",
+      gradient: { from: "#54B6C3", to: "#3d8a96" },
       change: "+8.2%",
       changeType: "positive"
     },
@@ -105,7 +105,7 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
       title: "Ready for Pickup",
       value: orders.filter(o => o.status === "ready").length,
       icon: CheckCircle,
-      gradient: "from-[#10b981] to-[#059669]",
+      gradient: { from: "#10b981", to: "#059669" },
       change: "3 pending",
       changeType: "neutral"
     }
@@ -250,7 +250,6 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
           width: 56px;
           height: 56px;
           border-radius: 16px;
-          background: linear-gradient(135deg, var(--gradient-from), var(--gradient-to));
           display: flex;
           align-items: center;
           justify-content: center;
@@ -781,17 +780,16 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
 
       {/* Stats Grid */}
       <div className="stats-grid">
-        {stats.map((stat) => {
+        {stats.map((stat, index) => {
           const Icon = stat.icon;
+          const gradients = [
+            { from: "#1D4771", to: "#2a5f8f" },
+            { from: "#54B6C3", to: "#3d8a96" },
+            { from: "#10b981", to: "#059669" }
+          ];
+          
           return (
-            <div
-              key={stat.title}
-              className="stat-card"
-              style={{
-                '--gradient-from': `var(--tw-gradient-stops, ${stat.gradient.split(' ')[0].replace('from-', '')})`,
-                '--gradient-to': `var(--tw-gradient-stops, ${stat.gradient.split(' ')[1].replace('to-', '')})`
-              }}
-            >
+            <div key={stat.title} className="stat-card">
               <div className="stat-card-header">
                 <div>
                   <div className="stat-label">{stat.title}</div>
@@ -806,8 +804,7 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
                 <div 
                   className="stat-icon-wrapper"
                   style={{
-                    '--gradient-from': stat.gradient.split(' ')[0].replace('from-', ''),
-                    '--gradient-to': stat.gradient.split(' ')[1].replace('to-', '')
+                    background: `linear-gradient(135deg, ${gradients[index].from}, ${gradients[index].to})`
                   }}
                 >
                   <Icon />
@@ -934,22 +931,22 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
                       onChange={() => handleSelectOrder(order.id)}
                       className="custom-checkbox"
                     />
-                  </td>
+                   </td>
                   <td>
                     <span className="order-id">{order.id}</span>
-                  </td>
+                   </td>
                   <td>
                     <div className="customer-info">
                       <span className="customer-name">{order.customer}</span>
                       <span className="customer-phone">{order.phone}</span>
                     </div>
-                  </td>
+                   </td>
                   <td>
                     <span style={{ color: '#64748b' }}>{order.items}</span>
-                  </td>
+                   </td>
                   <td>
                     <span className="order-total">{order.total} Birr</span>
-                  </td>
+                   </td>
                   <td onClick={(e) => e.stopPropagation()}>
                     <select
                       value={order.status}
@@ -962,10 +959,10 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
                       <option value="delivered">Delivered</option>
                       <option value="canceled">Canceled</option>
                     </select>
-                  </td>
+                   </td>
                   <td>
                     <span className="order-time">{order.time}</span>
-                  </td>
+                   </td>
                 </tr>
               ))}
             </tbody>
