@@ -14,6 +14,10 @@ const router = createBrowserRouter([
     path: "/dashboard",
     element: <LayoutWrapper page="dashboard" />,
   },
+  {
+    path: "/orders",
+    element: <LayoutWrapper page="orders" />,
+  }
 ]);
 
 function App() {
