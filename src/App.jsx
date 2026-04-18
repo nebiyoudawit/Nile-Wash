@@ -6,6 +6,7 @@ import { LayoutWrapper } from "./components/LayoutWrapper";
 import { AdminLayout } from "./components/AdminLayout";
 import { AdminDashboard } from "./pages/Admin/Dashboard";
 import { AllOrders } from "./pages/Admin/AllOrders";
+import { CashManagement } from "./pages/Admin/CashManagement";
 
 
 const router = createBrowserRouter([
@@ -43,6 +44,14 @@ const router = createBrowserRouter([
     element: (
       <AdminLayout>
         <AllOrders />
+      </AdminLayout>
+    ),
+  },
+ {
+    path: "/admin/cash",
+    element: (
+      <AdminLayout>
+        <CashManagement />
       </AdminLayout>
     ),
   },
