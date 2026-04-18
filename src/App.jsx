@@ -7,6 +7,7 @@ import { AdminLayout } from "./components/AdminLayout";
 import { AdminDashboard } from "./pages/Admin/Dashboard";
 import { AllOrders } from "./pages/Admin/AllOrders";
 import { CashManagement } from "./pages/Admin/CashManagement";
+import { Pricing } from "./pages/Admin/Pricing";
 
 
 const router = createBrowserRouter([
@@ -52,6 +53,14 @@ const router = createBrowserRouter([
     element: (
       <AdminLayout>
         <CashManagement />
+      </AdminLayout>
+    ),
+  },
+    {
+    path: "/admin/pricing",
+    element: (
+      <AdminLayout>
+        <Pricing />
       </AdminLayout>
     ),
   },
