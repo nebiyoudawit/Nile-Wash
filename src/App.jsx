@@ -3,6 +3,8 @@ import './App.css'
 
 import { Login } from "./pages/Login";
 import { LayoutWrapper } from "./components/LayoutWrapper";
+import { AdminLayout } from "./components/AdminLayout";
+import { AdminDashboard } from "./pages/Admin/Dashboard";
 
 
 const router = createBrowserRouter([
@@ -25,6 +27,15 @@ const router = createBrowserRouter([
   {
     path: "/drawer",
     element: <LayoutWrapper page="drawer" />,
+  },
+    // Admin Routes
+  {
+    path: "/admin/dashboard",
+    element: (
+      <AdminLayout>
+        <AdminDashboard />
+      </AdminLayout>
+    ),
   },
 ]);
 
