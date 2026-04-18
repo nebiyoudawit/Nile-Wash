@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Layout } from "../Layout";
-import { Dashboard } from "../../pages/Dashboard";
-import { Orders } from "../../Pages/Orders";
-import { Customer } from "../../Pages/Customer"
-import { Drawer } from "../../Pages/Drawer";
+import { Dashboard } from "../../pages/employee/Dashboard";
+import { Orders } from "../../pages/employee/Orders";
+import { Customer } from "../../pages/employee/Customer"
+import { Drawer } from "../../pages/employee/Drawer";
 import { NewOrderModal } from "../NewOrderModal";
 import { PickupModal } from "../PickupModal";
 import { TakePaymentModal } from "../TakePaymentModal";

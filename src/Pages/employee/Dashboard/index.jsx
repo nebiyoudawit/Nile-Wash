@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { ShoppingCart, Truck, Package, DollarSign, CheckCircle, Clock, TrendingUp, ChevronLeft, ChevronRight, ArrowUpRight, Users, Sparkles, Activity, Wallet } from "lucide-react";
-import { OrderDetailsModal } from "../../components/OrderDetailsModal";
+import { OrderDetailsModal } from "../../../components/OrderDetailsModal";
 
 export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChange, onOpenNewOrder, onOpenPickup, onOpenTakePayment }) {
   const navigate = useNavigate();

@@ -1,7 +1,7 @@
 import { createBrowserRouter, RouterProvider } from "react-router";
 import './App.css'
 
-import { Login } from "./Pages/Login";
+import { Login } from "./pages/Login";
 import { LayoutWrapper } from "./components/LayoutWrapper";
 
 

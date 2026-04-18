@@ -5,7 +5,7 @@ import {
   ChevronLeft, ChevronRight, X, Trash2, UserPlus,
   ChevronDown, ChevronUp, AlertCircle, ExternalLink
 } from "lucide-react";
-import { OrderDetailsModal } from "../../components/OrderDetailsModal";
+import { OrderDetailsModal } from "../../../components/OrderDetailsModal";
 
 const MOCK_CUSTOMERS = [
   { id: "C001", name: "Abebe Kebede",    phone: "+251 911 234 567", email: "abebe@email.com",  address: "Bole, Addis Ababa",       totalOrders: 12, totalSpent: 3450, amountOwed: 180,  joinDate: "Jan 15, 2024", orders: [{ id: "LS-001", items: 8, total: 320, date: "Feb 15, 2026", status: "delivered" }, { id: "LS-007", items: 5, total: 180, date: "Feb 10, 2026", status: "ready" }] },

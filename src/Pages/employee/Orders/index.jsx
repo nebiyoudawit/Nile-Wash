@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Search, Filter, Download, Plus, Calendar, Clock, Package, CheckCircle, Loader, XCircle } from "lucide-react";
-import { OrderDetailsModal } from "../../components/OrderDetailsModal";
+import { OrderDetailsModal } from "../../../components/OrderDetailsModal";
 
 export function Orders({ orders: propOrders, onStatusChange: propOnStatusChange, onOpenNewOrder }) {
   const [orders, setOrders] = useState(propOrders || []);
