@@ -8,6 +8,7 @@ import { AdminDashboard } from "./pages/Admin/Dashboard";
 import { AllOrders } from "./pages/Admin/AllOrders";
 import { CashManagement } from "./pages/Admin/CashManagement";
 import { Pricing } from "./pages/Admin/Pricing";
+import { FinancialReports } from "./pages/Admin/FinancialReports";
 
 
 const router = createBrowserRouter([
@@ -64,8 +65,15 @@ const router = createBrowserRouter([
       </AdminLayout>
     ),
   },
+  {
+    path: "/admin/reports",
+    element: (
+      <AdminLayout>
+        <FinancialReports />
+      </AdminLayout>
+    ),
+  },
 ]);
-
 function App() {
   return <RouterProvider router={router} />;
 }
