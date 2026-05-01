@@ -17,20 +17,17 @@ import {
   Settings,
 } from "lucide-react";
 import logo from "../../assets/Logo.png";
-import { NewOrderModal } from "../NewOrderModal";
-import { PickupModal } from "../PickupModal";
-import { TakePaymentModal } from "../TakePaymentModal";
 
 const menuItems = [
   { icon: LayoutDashboard, label: "Dashboard", path: "/dashboard", type: "link" },
-  { icon: ShoppingCart, label: "New Order", path: "/new-order", type: "modal" },
+  { icon: ShoppingCart, label: "New Order", path: "/new-order", type: "modal", modalName: "newOrder" },
   { icon: Package, label: "Orders", path: "/orders", type: "link" },
-  { icon: Truck, label: "Pickup", path: "/pickup", type: "modal" },
+  { icon: Truck, label: "Pickup", path: "/pickup", type: "modal", modalName: "pickup" },
   { icon: Users, label: "Customer", path: "/customer", type: "link" },
   { icon: Wallet, label: "Drawer", path: "/drawer", type: "link" },
 ];
 
-export function Layout({ children, orders, onStatusChange }) {
+export function Layout({ children, orders, onStatusChange, onOpenNewOrder, onOpenPickup, onOpenTakePayment }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const location = useLocation();
@@ -46,8 +43,17 @@ export function Layout({ children, orders, onStatusChange }) {
 
   const handleMenuClick = (item) => {
     if (item.type === "modal") {
-      // Modals are handled by LayoutWrapper
-      // Do nothing here, just close sidebar
+      // Open the appropriate modal based on modalName
+      switch (item.modalName) {
+        case "newOrder":
+          if (onOpenNewOrder) onOpenNewOrder();
+          break;
+        case "pickup":
+          if (onOpenPickup) onOpenPickup();
+          break;
+        default:
+          break;
+      }
     }
     setSidebarOpen(false);
   };
@@ -635,9 +641,7 @@ export function Layout({ children, orders, onStatusChange }) {
                     <p className="user-name">Nebiyou</p>
                     <p className="user-role">Employee</p>
                   </div>
-                  
                 </div>
-
               </div>
             </div>
           </header>

@@ -101,6 +101,9 @@ export function LayoutWrapper({ page }) {
           <Orders
             orders={orders}
             onStatusChange={handleStatusChange}
+            onOpenNewOrder={() => setShowNewOrderModal(true)}
+            onOpenPickup={() => setShowPickupModal(true)}
+            onOpenTakePayment={() => setShowTakePaymentModal(true)}
           />
         );
       case "customer":
@@ -108,6 +111,9 @@ export function LayoutWrapper({ page }) {
           <Customer
             orders={orders}
             onStatusChange={handleStatusChange}
+            onOpenNewOrder={() => setShowNewOrderModal(true)}
+            onOpenPickup={() => setShowPickupModal(true)}
+            onOpenTakePayment={() => setShowTakePaymentModal(true)}
           />
         );
       case "drawer":
@@ -115,6 +121,9 @@ export function LayoutWrapper({ page }) {
           <Drawer
             orders={orders}
             onStatusChange={handleStatusChange}
+            onOpenNewOrder={() => setShowNewOrderModal(true)}
+            onOpenPickup={() => setShowPickupModal(true)}
+            onOpenTakePayment={() => setShowTakePaymentModal(true)}
           />
         );
       default:
@@ -123,7 +132,13 @@ export function LayoutWrapper({ page }) {
   };
 
   return (
-    <Layout orders={orders} onStatusChange={handleStatusChange}>
+    <Layout 
+      orders={orders} 
+      onStatusChange={handleStatusChange}
+      onOpenNewOrder={() => setShowNewOrderModal(true)}
+      onOpenPickup={() => setShowPickupModal(true)}
+      onOpenTakePayment={() => setShowTakePaymentModal(true)}
+    >
       {renderPage()}
       <NewOrderModal
         isOpen={showNewOrderModal}

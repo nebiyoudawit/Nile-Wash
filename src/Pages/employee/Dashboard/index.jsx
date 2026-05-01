@@ -83,33 +83,7 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
     }
   };
 
-  const stats = [
-    {
-      title: "Total Orders",
-      value: orders.length,
-      icon: Package,
-      gradient: { from: "#1D4771", to: "#2a5f8f" },
-      change: "+12%",
-      changeType: "positive"
-    },
-    {
-      title: "Revenue Today",
-      value: `${orders.reduce((sum, order) => sum + order.total, 0)}`,
-      suffix: "Birr",
-      icon: DollarSign,
-      gradient: { from: "#54B6C3", to: "#3d8a96" },
-      change: "+8.2%",
-      changeType: "positive"
-    },
-    {
-      title: "Ready for Pickup",
-      value: orders.filter(o => o.status === "ready").length,
-      icon: CheckCircle,
-      gradient: { from: "#10b981", to: "#059669" },
-      change: "3 pending",
-      changeType: "neutral"
-    }
-  ];
+ 
 
   // Recent activities
   const recentActivities = [
@@ -778,49 +752,8 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
         <p className="dashboard-subtitle">Welcome back! Here's what's happening with your laundry service today.</p>
       </div>
 
-      {/* Stats Grid */}
-      <div className="stats-grid">
-        {stats.map((stat, index) => {
-          const Icon = stat.icon;
-          const gradients = [
-            { from: "#1D4771", to: "#2a5f8f" },
-            { from: "#54B6C3", to: "#3d8a96" },
-            { from: "#10b981", to: "#059669" }
-          ];
-          
-          return (
-            <div key={stat.title} className="stat-card">
-              <div className="stat-card-header">
-                <div>
-                  <div className="stat-label">{stat.title}</div>
-                  <div className="stat-value">
-                    {stat.value} {stat.suffix && <span style={{ fontSize: '1.25rem', fontWeight: 600, color: '#64748b' }}>{stat.suffix}</span>}
-                  </div>
-                  <div className={`stat-change ${stat.changeType}`}>
-                    {stat.changeType === 'positive' && <TrendingUp size={12} />}
-                    {stat.change}
-                  </div>
-                </div>
-                <div 
-                  className="stat-icon-wrapper"
-                  style={{
-                    background: `linear-gradient(135deg, ${gradients[index].from}, ${gradients[index].to})`
-                  }}
-                >
-                  <Icon />
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
       {/* Quick Actions */}
       <div className="quick-actions-section">
-        <h2 className="section-title">
-          <Sparkles size={20} style={{ color: '#54B6C3' }} />
-          Quick Actions
-        </h2>
         <div className="quick-actions-grid">
           <button onClick={onOpenNewOrder} className="quick-action-btn">
             <div className="quick-action-icon primary">
@@ -833,7 +766,7 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
             <div className="quick-action-icon secondary">
               <Truck />
             </div>
-            <span className="quick-action-label">Schedule Pickup</span>
+            <span className="quick-action-label">Pickup</span>
           </button>
 
           <button onClick={() => navigate("/orders")} className="quick-action-btn">
