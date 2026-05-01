@@ -628,53 +628,16 @@ export function Layout({ children, orders, onStatusChange }) {
             </div>
 
             <div className="header-right">
-              <button className="notification-btn">
-                <Bell />
-                <span className="notification-badge"></span>
-              </button>
-
               <div style={{ position: 'relative' }}>
-                <button 
-                  onClick={() => setDropdownOpen(!dropdownOpen)}
-                  className="user-menu-btn"
-                >
+                <div className="user-menu-btn">
                   <div className="user-avatar">N</div>
                   <div className="user-info">
                     <p className="user-name">Nebiyou</p>
                     <p className="user-role">Employee</p>
                   </div>
-                  <ChevronDown />
-                </button>
-                
-                {dropdownOpen && (
-                  <>
-                    <div 
-                      className="dropdown-overlay"
-                      onClick={() => setDropdownOpen(false)}
-                    />
-                    <div className="user-dropdown">
-                      <div className="dropdown-header">
-                        <p>My Account</p>
-                      </div>
-                      <button className="dropdown-item">
-                        <User />
-                        <span>Profile</span>
-                      </button>
-                      <button className="dropdown-item">
-                        <Settings />
-                        <span>Settings</span>
-                      </button>
-                      <div className="dropdown-divider"></div>
-                      <button 
-                        onClick={handleLogout}
-                        className="dropdown-item logout"
-                      >
-                        <LogOut />
-                        <span>Logout</span>
-                      </button>
-                    </div>
-                  </>
-                )}
+                  
+                </div>
+
               </div>
             </div>
           </header>
