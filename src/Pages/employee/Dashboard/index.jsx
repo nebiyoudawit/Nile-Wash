@@ -1,9 +1,30 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { ShoppingCart, Truck, Package, DollarSign, CheckCircle, Clock, TrendingUp, ChevronLeft, ChevronRight, ArrowUpRight, Users, Sparkles, Activity, Wallet } from "lucide-react";
+import {
+  ShoppingCart,
+  Truck,
+  Package,
+  DollarSign,
+  CheckCircle,
+  Clock,
+  TrendingUp,
+  ChevronLeft,
+  ChevronRight,
+  ArrowUpRight,
+  Users,
+  Sparkles,
+  Activity,
+  Wallet,
+} from "lucide-react";
 import { OrderDetailsModal } from "../../../components/OrderDetailsModal";
 
-export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChange, onOpenNewOrder, onOpenPickup, onOpenTakePayment }) {
+export function Dashboard({
+  orders: propOrders,
+  onStatusChange: propOnStatusChange,
+  onOpenNewOrder,
+  onOpenPickup,
+  onOpenTakePayment,
+}) {
   const navigate = useNavigate();
   const [selectedOrders, setSelectedOrders] = useState([]);
   const [orders, setOrders] = useState(propOrders || []);
@@ -11,29 +32,29 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
-  
+
   const itemsPerPage = 5;
 
-  // Calculate pagination
   const totalPages = Math.ceil(orders.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const currentOrders = orders.slice(startIndex, endIndex);
 
-  // Use prop handler if available, otherwise use local state
   const handleStatusChange = (orderId, newStatus) => {
     if (propOnStatusChange) {
       propOnStatusChange(orderId, newStatus);
     } else {
-      setOrders(orders.map(order => 
-        order.id === orderId ? { ...order, status: newStatus } : order
-      ));
+      setOrders(
+        orders.map((order) =>
+          order.id === orderId ? { ...order, status: newStatus } : order
+        )
+      );
     }
   };
 
   const handleSelectAll = (e) => {
     if (e.target.checked) {
-      setSelectedOrders(currentOrders.map(order => order.id));
+      setSelectedOrders(currentOrders.map((order) => order.id));
     } else {
       setSelectedOrders([]);
     }
@@ -41,7 +62,7 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
 
   const handleSelectOrder = (orderId) => {
     if (selectedOrders.includes(orderId)) {
-      setSelectedOrders(selectedOrders.filter(id => id !== orderId));
+      setSelectedOrders(selectedOrders.filter((id) => id !== orderId));
     } else {
       setSelectedOrders([...selectedOrders, orderId]);
     }
@@ -52,15 +73,16 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
 
     if (bulkAction === "delete") {
       if (confirm(`Are you sure you want to delete ${selectedOrders.length} orders?`)) {
-        setOrders(orders.filter(order => !selectedOrders.includes(order.id)));
+        setOrders(orders.filter((order) => !selectedOrders.includes(order.id)));
         setSelectedOrders([]);
         setBulkAction("");
       }
     } else {
-      // Change status for all selected orders
-      setOrders(orders.map(order => 
-        selectedOrders.includes(order.id) ? { ...order, status: bulkAction } : order
-      ));
+      setOrders(
+        orders.map((order) =>
+          selectedOrders.includes(order.id) ? { ...order, status: bulkAction } : order
+        )
+      );
       setSelectedOrders([]);
       setBulkAction("");
     }
@@ -68,746 +90,142 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
 
   const getStatusColor = (status) => {
     switch (status) {
-      case "new":
-        return "status-new";
-      case "washing":
-        return "status-washing";
-      case "ready":
-        return "status-ready";
-      case "delivered":
-        return "status-delivered";
-      case "canceled":
-        return "status-canceled";
-      default:
-        return "status-new";
+      case "new": return "status-new";
+      case "washing": return "status-washing";
+      case "ready": return "status-ready";
+      case "delivered": return "status-delivered";
+      case "canceled": return "status-canceled";
+      default: return "status-new";
     }
   };
 
- 
-
-  // Recent activities
   const recentActivities = [
-    {
-      id: 1,
-      type: "new_order",
-      message: "New order received from Abebe Kebede",
-      time: "5 mins ago",
-      icon: ShoppingCart,
-      color: "violet"
-    },
-    {
-      id: 2,
-      type: "status_change",
-      message: "Order LS-05 marked as ready",
-      time: "12 mins ago",
-      icon: CheckCircle,
-      color: "emerald"
-    },
-    {
-      id: 3,
-      type: "delivery",
-      message: "Order LS-03 delivered to customer",
-      time: "25 mins ago",
-      icon: Truck,
-      color: "blue"
-    },
-    {
-      id: 4,
-      type: "new_order",
-      message: "New order received from Tigist Alemayehu",
-      time: "1 hour ago",
-      icon: ShoppingCart,
-      color: "violet"
-    },
+    { id: 1, type: "new_order", message: "New order received from Abebe Kebede", time: "5 mins ago", icon: ShoppingCart, color: "violet" },
+    { id: 2, type: "status_change", message: "Order LS-05 marked as ready", time: "12 mins ago", icon: CheckCircle, color: "emerald" },
+    { id: 3, type: "delivery", message: "Order LS-03 delivered to customer", time: "25 mins ago", icon: Truck, color: "blue" },
+    { id: 4, type: "new_order", message: "New order received from Tigist Alemayehu", time: "1 hour ago", icon: ShoppingCart, color: "violet" },
   ];
 
   return (
-    <div className="dashboard-container">
+    <div className="dashboard-container font-['Inter',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] animate-[fadeIn_0.6s_ease-out]">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
-        
-        .dashboard-container {
-          font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-          animation: fadeIn 0.6s ease-out;
-        }
-        
         @keyframes fadeIn {
           from { opacity: 0; transform: translateY(10px); }
           to { opacity: 1; transform: translateY(0); }
         }
-        
-        .dashboard-header {
-          margin-bottom: 2.5rem;
-          animation: slideDown 0.7s ease-out;
-        }
-        
         @keyframes slideDown {
           from { opacity: 0; transform: translateY(-20px); }
           to { opacity: 1; transform: translateY(0); }
         }
-        
-        .dashboard-title {
-          font-family: 'Plus Jakarta Sans', sans-serif;
-          font-size: 2.25rem;
-          font-weight: 800;
-          background: linear-gradient(135deg, #1D4771 0%, #54B6C3 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
-          margin-bottom: 0.5rem;
-          letter-spacing: -0.02em;
-        }
-        
-        .dashboard-subtitle {
-          color: #64748b;
-          font-size: 1rem;
-          font-weight: 400;
-        }
-        
-        .stats-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-          gap: 1.5rem;
-          margin-bottom: 2.5rem;
-        }
-        
-        .stat-card {
-          background: white;
-          border-radius: 20px;
-          padding: 2rem;
-          position: relative;
-          overflow: hidden;
-          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.03);
-          transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-          animation: scaleIn 0.5s ease-out backwards;
-          border: 1px solid rgba(226, 232, 240, 0.8);
-        }
-        
-        .stat-card:nth-child(1) { animation-delay: 0.1s; }
-        .stat-card:nth-child(2) { animation-delay: 0.2s; }
-        .stat-card:nth-child(3) { animation-delay: 0.3s; }
-        
         @keyframes scaleIn {
           from { opacity: 0; transform: scale(0.95); }
           to { opacity: 1; transform: scale(1); }
         }
-        
-        .stat-card:hover {
-          transform: translateY(-4px);
-          box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
-        }
-        
-        .stat-card::before {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          height: 4px;
-          background: linear-gradient(90deg, #1D4771, #54B6C3);
-          opacity: 0;
-          transition: opacity 0.3s ease;
-        }
-        
-        .stat-card:hover::before {
-          opacity: 1;
-        }
-        
-        .stat-card-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-start;
-          margin-bottom: 1.5rem;
-        }
-        
-        .stat-icon-wrapper {
-          width: 56px;
-          height: 56px;
-          border-radius: 16px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-          transition: transform 0.3s ease;
-        }
-        
-        .stat-card:hover .stat-icon-wrapper {
-          transform: rotate(5deg) scale(1.05);
-        }
-        
-        .stat-icon-wrapper svg {
-          width: 28px;
-          height: 28px;
-          color: white;
-        }
-        
-        .stat-label {
-          color: #64748b;
-          font-size: 0.875rem;
-          font-weight: 500;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          margin-bottom: 0.5rem;
-        }
-        
-        .stat-value {
-          font-family: 'Plus Jakarta Sans', sans-serif;
-          font-size: 1.875rem;
-          font-weight: 700;
-          color: #0f172a;
-          line-height: 1.2;
-          margin-bottom: 0.75rem;
-        }
-        
-        .stat-change {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.25rem;
-          padding: 0.25rem 0.75rem;
-          border-radius: 100px;
-          font-size: 0.75rem;
-          font-weight: 600;
-        }
-        
-        .stat-change.positive {
-          background: #d1fae5;
-          color: #065f46;
-        }
-        
-        .stat-change.neutral {
-          background: #e0e7ff;
-          color: #3730a3;
-        }
-        
-        .quick-actions-section {
-          margin-bottom: 2.5rem;
-          animation: slideUp 0.7s ease-out 0.3s backwards;
-        }
-        
         @keyframes slideUp {
           from { opacity: 0; transform: translateY(20px); }
           to { opacity: 1; transform: translateY(0); }
         }
-        
-        .section-title {
-          font-family: 'Plus Jakarta Sans', sans-serif;
-          font-size: 1.125rem;
-          font-weight: 700;
-          color: #0f172a;
-          margin-bottom: 1.25rem;
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-        }
-        
-        .quick-actions-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-          gap: 1rem;
-        }
-        
-        .quick-action-btn {
-          background: white;
-          border: 2px solid #e2e8f0;
-          border-radius: 16px;
-          padding: 1.5rem;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 0.75rem;
-          cursor: pointer;
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-          position: relative;
-          overflow: hidden;
-        }
-        
-        .quick-action-btn::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(135deg, rgba(29, 71, 113, 0.05), rgba(84, 182, 195, 0.05));
-          opacity: 0;
-          transition: opacity 0.3s ease;
-        }
-        
-        .quick-action-btn:hover {
-          transform: translateY(-2px);
-          border-color: #54B6C3;
-          box-shadow: 0 8px 24px rgba(29, 71, 113, 0.15);
-        }
-        
-        .quick-action-btn:hover::before {
-          opacity: 1;
-        }
-        
-        .quick-action-icon {
-          width: 48px;
-          height: 48px;
-          border-radius: 12px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          transition: transform 0.3s ease;
-        }
-        
-        .quick-action-btn:hover .quick-action-icon {
-          transform: scale(1.1);
-        }
-        
-        .quick-action-icon.primary {
-          background: linear-gradient(135deg, #1D4771, #2a5f8f);
-          box-shadow: 0 4px 12px rgba(29, 71, 113, 0.3);
-        }
-        
-        .quick-action-icon.secondary {
-          background: linear-gradient(135deg, #54B6C3, #3d8a96);
-          box-shadow: 0 4px 12px rgba(84, 182, 195, 0.3);
-        }
-        
-        .quick-action-icon.tertiary {
-          background: linear-gradient(135deg, #10b981, #059669);
-          box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
-        }
-        
-        .quick-action-icon.quaternary {
-          background: linear-gradient(135deg, #f59e0b, #d97706);
-          box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
-        }
-        
-        .quick-action-icon svg {
-          width: 24px;
-          height: 24px;
-          color: white;
-        }
-        
-        .quick-action-label {
-          font-weight: 600;
-          color: #334155;
-          font-size: 0.875rem;
-        }
-        
-        .orders-section {
-          margin-bottom: 2.5rem;
-          animation: slideUp 0.7s ease-out 0.5s backwards;
-        }
-        
-        .orders-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 1.25rem;
-          flex-wrap: wrap;
-          gap: 1rem;
-        }
-        
-        .bulk-actions {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-        }
-        
-        .selected-count {
-          padding: 0.5rem 1rem;
-          background: rgba(84, 182, 195, 0.15);
-          color: #1D4771;
-          border-radius: 8px;
-          font-size: 0.875rem;
-          font-weight: 600;
-        }
-        
-        .bulk-action-select {
-          padding: 0.625rem 1rem;
-          border: 2px solid #e2e8f0;
-          border-radius: 10px;
-          font-size: 0.875rem;
-          font-weight: 500;
-          color: #334155;
-          background: white;
-          cursor: pointer;
-          transition: all 0.2s ease;
-        }
-        
-        .bulk-action-select:focus {
-          outline: none;
-          border-color: #54B6C3;
-          box-shadow: 0 0 0 3px rgba(84, 182, 195, 0.1);
-        }
-        
-        .apply-btn {
-          padding: 0.625rem 1.5rem;
-          background: linear-gradient(135deg, #1D4771, #54B6C3);
-          color: white;
-          border: none;
-          border-radius: 10px;
-          font-weight: 600;
-          font-size: 0.875rem;
-          cursor: pointer;
-          transition: all 0.3s ease;
-        }
-        
-        .apply-btn:hover:not(:disabled) {
-          transform: translateY(-1px);
-          box-shadow: 0 6px 20px rgba(29, 71, 113, 0.4);
-        }
-        
-        .apply-btn:disabled {
-          opacity: 0.5;
-          cursor: not-allowed;
-        }
-        
-        .orders-table-container {
-          background: white;
-          border-radius: 20px;
-          overflow: hidden;
-          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.03);
-          border: 1px solid rgba(226, 232, 240, 0.8);
-        }
-        
-        .orders-table {
-          width: 100%;
-          border-collapse: collapse;
-        }
-        
-        .orders-table thead {
-          background: linear-gradient(135deg, #f8fafc, #f1f5f9);
-        }
-        
-        .orders-table th {
-          padding: 1rem 1.25rem;
-          text-align: left;
-          font-size: 0.75rem;
-          font-weight: 700;
-          color: #475569;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          border-bottom: 2px solid #e2e8f0;
-        }
-        
-        .orders-table tbody tr {
-          border-bottom: 1px solid #f1f5f9;
-          transition: all 0.2s ease;
-          cursor: pointer;
-        }
-        
-        .orders-table tbody tr:hover {
-          background: linear-gradient(135deg, rgba(29, 71, 113, 0.03), rgba(84, 182, 195, 0.03));
-        }
-        
-        .orders-table tbody tr.selected {
-          background: linear-gradient(135deg, rgba(29, 71, 113, 0.08), rgba(84, 182, 195, 0.08));
-        }
-        
-        .orders-table td {
-          padding: 1.25rem;
-          font-size: 0.875rem;
-        }
-        
-        .order-id {
-          font-family: 'Plus Jakarta Sans', sans-serif;
-          font-weight: 700;
-          color: #0f172a;
-          font-size: 0.9rem;
-        }
-        
-        .customer-info {
-          display: flex;
-          flex-direction: column;
-          gap: 0.25rem;
-        }
-        
-        .customer-name {
-          font-weight: 600;
-          color: #334155;
-        }
-        
-        .customer-phone {
-          color: #94a3b8;
-          font-size: 0.8rem;
-        }
-        
-        .order-total {
-          font-family: 'Plus Jakarta Sans', sans-serif;
-          font-weight: 700;
-          color: #10b981;
-        }
-        
-        .status-badge {
-          padding: 0.5rem 1rem;
-          border-radius: 100px;
-          font-size: 0.75rem;
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          border: none;
-          cursor: pointer;
-          transition: all 0.2s ease;
-        }
-        
-        .status-badge:focus {
-          outline: none;
-          box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
-        }
-        
-        .status-new {
-          background: linear-gradient(135deg, #dbeafe, #bfdbfe);
-          color: #1e40af;
-        }
-        
-        .status-washing {
-          background: linear-gradient(135deg, #fef3c7, #fde68a);
-          color: #92400e;
-        }
-        
-        .status-ready {
-          background: linear-gradient(135deg, #d1fae5, #a7f3d0);
-          color: #065f46;
-        }
-        
-        .status-delivered {
-          background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
-          color: #374151;
-        }
-        
-        .status-canceled {
-          background: linear-gradient(135deg, #fee2e2, #fecaca);
-          color: #991b1b;
-        }
-        
-        .order-time {
-          color: #64748b;
-          font-size: 0.875rem;
-        }
-        
-        .pagination {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-top: 1.5rem;
-          padding: 0 0.5rem;
-        }
-        
-        .pagination-btn {
-          padding: 0.625rem;
-          background: white;
-          border: 2px solid #e2e8f0;
-          border-radius: 10px;
-          cursor: pointer;
-          transition: all 0.2s ease;
-          color: #64748b;
-        }
-        
-        .pagination-btn:hover:not(:disabled) {
-          background: #f8fafc;
-          border-color: #cbd5e1;
-        }
-        
-        .pagination-btn:disabled {
-          opacity: 0.4;
-          cursor: not-allowed;
-        }
-        
-        .pagination-info {
-          font-size: 0.875rem;
-          color: #64748b;
-          font-weight: 500;
-        }
-        
-        .activity-section {
-          background: white;
-          border-radius: 20px;
-          padding: 2rem;
-          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.03);
-          border: 1px solid rgba(226, 232, 240, 0.8);
-          animation: slideUp 0.7s ease-out 0.7s backwards;
-        }
-        
-        .activity-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 1.5rem;
-        }
-        
-        .activity-timestamp {
-          font-size: 0.75rem;
-          color: #94a3b8;
-          font-weight: 500;
-        }
-        
-        .activity-list {
-          display: flex;
-          flex-direction: column;
-          gap: 1.25rem;
-        }
-        
-        .activity-item {
-          display: flex;
-          gap: 1rem;
-          align-items: flex-start;
-          padding: 0.75rem;
-          border-radius: 12px;
-          transition: background 0.2s ease;
-        }
-        
-        .activity-item:hover {
-          background: #f8fafc;
-        }
-        
-        .activity-icon-wrapper {
-          width: 44px;
-          height: 44px;
-          border-radius: 12px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
-        
-        .activity-icon-wrapper.violet {
-          background: linear-gradient(135deg, rgba(29, 71, 113, 0.15), rgba(29, 71, 113, 0.1));
-        }
-        
-        .activity-icon-wrapper.emerald {
-          background: linear-gradient(135deg, #d1fae5, #a7f3d0);
-        }
-        
-        .activity-icon-wrapper.blue {
-          background: linear-gradient(135deg, rgba(84, 182, 195, 0.2), rgba(84, 182, 195, 0.15));
-        }
-        
-        .activity-icon-wrapper svg {
-          width: 20px;
-          height: 20px;
-        }
-        
-        .activity-icon-wrapper.violet svg {
-          color: #1D4771;
-        }
-        
-        .activity-icon-wrapper.emerald svg {
-          color: #059669;
-        }
-        
-        .activity-icon-wrapper.blue svg {
-          color: #54B6C3;
-        }
-        
-        .activity-content {
-          flex: 1;
-          min-width: 0;
-        }
-        
-        .activity-message {
-          color: #334155;
-          font-weight: 500;
-          margin-bottom: 0.25rem;
-        }
-        
-        .activity-time {
-          color: #94a3b8;
-          font-size: 0.8rem;
-        }
-        
-        .custom-checkbox {
-          width: 18px;
-          height: 18px;
-          border: 2px solid #cbd5e1;
-          border-radius: 6px;
-          cursor: pointer;
-          transition: all 0.2s ease;
-          accent-color: #1D4771;
-        }
-        
-        .custom-checkbox:checked {
-          border-color: #1D4771;
-        }
-        
-        @media (max-width: 768px) {
-          .dashboard-container {
-            padding: 0;
-          }
-          
-          .stats-grid {
-            grid-template-columns: 1fr;
-          }
-          
-          .quick-actions-grid {
-            grid-template-columns: repeat(2, 1fr);
-          }
-          
-          .orders-table-container {
-            overflow-x: auto;
-          }
-          
-          .orders-header {
-            flex-direction: column;
-            align-items: flex-start;
-          }
-        }
       `}</style>
 
       {/* Header */}
-      <div className="dashboard-header">
-        <h1 className="dashboard-title">Dashboard</h1>
-        <p className="dashboard-subtitle">Welcome back! Here's what's happening with your laundry service today.</p>
+      <div className="mb-10 animate-[slideDown_0.7s_ease-out]">
+        <h1
+          className="font-['Plus_Jakarta_Sans',sans-serif] text-4xl font-extrabold mb-2 tracking-[-0.02em]"
+          style={{
+            background: "linear-gradient(135deg, #1D4771 0%, #54B6C3 100%)",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+            backgroundClip: "text",
+          }}
+        >
+          Dashboard
+        </h1>
+        <p className="text-slate-500 text-base font-normal">
+          Welcome back! Here's what's happening with your laundry service today.
+        </p>
       </div>
 
       {/* Quick Actions */}
-      <div className="quick-actions-section">
-        <div className="quick-actions-grid">
-          <button onClick={onOpenNewOrder} className="quick-action-btn">
-            <div className="quick-action-icon primary">
+      <div className="mb-10 animate-[slideUp_0.7s_ease-out_0.3s_backwards]">
+        <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-lg font-bold text-slate-900 mb-5 flex items-center gap-2">
+          Quick Actions
+        </h2>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-4 max-md:grid-cols-2">
+          <button
+            onClick={onOpenNewOrder}
+            className="quick-action-btn group bg-white border-2 border-slate-200 rounded-2xl p-6 flex flex-col items-center gap-3 cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] relative overflow-hidden hover:-translate-y-0.5 hover:border-[#54B6C3] hover:shadow-[0_8px_24px_rgba(29,71,113,0.15)] before:content-[''] before:absolute before:inset-0 before:bg-[linear-gradient(135deg,rgba(29,71,113,0.05),rgba(84,182,195,0.05))] before:opacity-0 before:transition-opacity before:duration-300 hover:before:opacity-100"
+          >
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-gradient-to-br from-[#1D4771] to-[#2a5f8f] shadow-[0_4px_12px_rgba(29,71,113,0.3)] transition-transform duration-300 group-hover:scale-110 [&_svg]:w-6 [&_svg]:h-6 [&_svg]:text-white">
               <ShoppingCart />
             </div>
-            <span className="quick-action-label">New Order</span>
+            <span className="font-semibold text-slate-700 text-sm">New Order</span>
           </button>
 
-          <button onClick={onOpenPickup} className="quick-action-btn">
-            <div className="quick-action-icon secondary">
+          <button
+            onClick={onOpenPickup}
+            className="quick-action-btn group bg-white border-2 border-slate-200 rounded-2xl p-6 flex flex-col items-center gap-3 cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] relative overflow-hidden hover:-translate-y-0.5 hover:border-[#54B6C3] hover:shadow-[0_8px_24px_rgba(29,71,113,0.15)] before:content-[''] before:absolute before:inset-0 before:bg-[linear-gradient(135deg,rgba(29,71,113,0.05),rgba(84,182,195,0.05))] before:opacity-0 before:transition-opacity before:duration-300 hover:before:opacity-100"
+          >
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-gradient-to-br from-[#54B6C3] to-[#3d8a96] shadow-[0_4px_12px_rgba(84,182,195,0.3)] transition-transform duration-300 group-hover:scale-110 [&_svg]:w-6 [&_svg]:h-6 [&_svg]:text-white">
               <Truck />
             </div>
-            <span className="quick-action-label">Pickup</span>
+            <span className="font-semibold text-slate-700 text-sm">Pickup</span>
           </button>
 
-          <button onClick={() => navigate("/orders")} className="quick-action-btn">
-            <div className="quick-action-icon tertiary">
+          <button
+            onClick={() => navigate("/orders")}
+            className="quick-action-btn group bg-white border-2 border-slate-200 rounded-2xl p-6 flex flex-col items-center gap-3 cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] relative overflow-hidden hover:-translate-y-0.5 hover:border-[#54B6C3] hover:shadow-[0_8px_24px_rgba(29,71,113,0.15)] before:content-[''] before:absolute before:inset-0 before:bg-[linear-gradient(135deg,rgba(29,71,113,0.05),rgba(84,182,195,0.05))] before:opacity-0 before:transition-opacity before:duration-300 hover:before:opacity-100"
+          >
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-gradient-to-br from-[#10b981] to-[#059669] shadow-[0_4px_12px_rgba(16,185,129,0.3)] transition-transform duration-300 group-hover:scale-110 [&_svg]:w-6 [&_svg]:h-6 [&_svg]:text-white">
               <Package />
             </div>
-            <span className="quick-action-label">All Orders</span>
+            <span className="font-semibold text-slate-700 text-sm">All Orders</span>
           </button>
 
-          <button onClick={() => navigate("/customer")} className="quick-action-btn">
-            <div className="quick-action-icon quaternary">
+          <button
+            onClick={() => navigate("/customer")}
+            className="quick-action-btn group bg-white border-2 border-slate-200 rounded-2xl p-6 flex flex-col items-center gap-3 cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] relative overflow-hidden hover:-translate-y-0.5 hover:border-[#54B6C3] hover:shadow-[0_8px_24px_rgba(29,71,113,0.15)] before:content-[''] before:absolute before:inset-0 before:bg-[linear-gradient(135deg,rgba(29,71,113,0.05),rgba(84,182,195,0.05))] before:opacity-0 before:transition-opacity before:duration-300 hover:before:opacity-100"
+          >
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-gradient-to-br from-[#f59e0b] to-[#d97706] shadow-[0_4px_12px_rgba(245,158,11,0.3)] transition-transform duration-300 group-hover:scale-110 [&_svg]:w-6 [&_svg]:h-6 [&_svg]:text-white">
               <Users />
             </div>
-            <span className="quick-action-label">Customers</span>
+            <span className="font-semibold text-slate-700 text-sm">Customers</span>
           </button>
 
-          <button onClick={onOpenTakePayment} className="quick-action-btn">
-            <div className="quick-action-icon quaternary" style={{ background: "linear-gradient(135deg, #8b5cf6, #7c3aed)", boxShadow: "0 4px 12px rgba(139, 92, 246, 0.3)" }}>
+          <button
+            onClick={onOpenTakePayment}
+            className="quick-action-btn group bg-white border-2 border-slate-200 rounded-2xl p-6 flex flex-col items-center gap-3 cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] relative overflow-hidden hover:-translate-y-0.5 hover:border-[#54B6C3] hover:shadow-[0_8px_24px_rgba(29,71,113,0.15)] before:content-[''] before:absolute before:inset-0 before:bg-[linear-gradient(135deg,rgba(29,71,113,0.05),rgba(84,182,195,0.05))] before:opacity-0 before:transition-opacity before:duration-300 hover:before:opacity-100"
+          >
+            <div
+              className="w-12 h-12 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 [&_svg]:w-6 [&_svg]:h-6 [&_svg]:text-white"
+              style={{
+                background: "linear-gradient(135deg, #8b5cf6, #7c3aed)",
+                boxShadow: "0 4px 12px rgba(139, 92, 246, 0.3)",
+              }}
+            >
               <Wallet />
             </div>
-            <span className="quick-action-label">Take Payment</span>
+            <span className="font-semibold text-slate-700 text-sm">Take Payment</span>
           </button>
         </div>
       </div>
 
       {/* Orders Section */}
-      <div className="orders-section">
-        <div className="orders-header">
-          <h2 className="section-title">
+      <div className="mb-10 animate-[slideUp_0.7s_ease-out_0.5s_backwards]">
+        <div className="flex justify-between items-center mb-5 flex-wrap gap-4 max-md:flex-col max-md:items-start">
+          <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-lg font-bold text-slate-900 flex items-center gap-2">
             Today's Orders
-            <span style={{ color: '#94a3b8', fontSize: '0.875rem', fontWeight: 400 }}>(Due for Today)</span>
+            <span className="text-slate-400 text-sm font-normal">(Due for Today)</span>
           </h2>
           {selectedOrders.length > 0 && (
-            <div className="bulk-actions">
-              <span className="selected-count">
+            <div className="flex items-center gap-3">
+              <span className="px-4 py-2 bg-[rgba(84,182,195,0.15)] text-[#1D4771] rounded-lg text-sm font-semibold">
                 {selectedOrders.length} selected
               </span>
               <select
                 value={bulkAction}
                 onChange={(e) => setBulkAction(e.target.value)}
-                className="bulk-action-select"
+                className="px-4 py-2.5 border-2 border-slate-200 rounded-[10px] text-sm font-medium text-slate-700 bg-white cursor-pointer transition-all duration-200 focus:outline-none focus:border-[#54B6C3] focus:shadow-[0_0_0_3px_rgba(84,182,195,0.1)]"
               >
                 <option value="">Bulk Actions</option>
                 <option value="delivered">Mark as Delivered</option>
@@ -819,7 +237,7 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
               <button
                 onClick={handleBulkAction}
                 disabled={!bulkAction}
-                className="apply-btn"
+                className="px-6 py-2.5 text-white border-none rounded-[10px] font-semibold text-sm cursor-pointer transition-all duration-300 bg-gradient-to-br from-[#1D4771] to-[#54B6C3] hover:-translate-y-px hover:shadow-[0_6px_20px_rgba(29,71,113,0.4)] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Apply
               </button>
@@ -827,24 +245,24 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
           )}
         </div>
 
-        <div className="orders-table-container">
-          <table className="orders-table">
-            <thead>
+        <div className="bg-white rounded-[20px] overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.04),0_10px_30px_rgba(0,0,0,0.03)] border border-slate-200/80 max-md:overflow-x-auto">
+          <table className="w-full border-collapse">
+            <thead className="bg-gradient-to-br from-slate-50 to-slate-100">
               <tr>
-                <th>
+                <th className="p-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider border-b-2 border-slate-200">
                   <input
                     type="checkbox"
                     checked={selectedOrders.length === currentOrders.length && currentOrders.length > 0}
                     onChange={handleSelectAll}
-                    className="custom-checkbox"
+                    className="w-[18px] h-[18px] border-2 border-slate-300 rounded-md cursor-pointer transition-all duration-200 accent-[#1D4771] checked:border-[#1D4771]"
                   />
                 </th>
-                <th>Order ID</th>
-                <th>Customer</th>
-                <th>Items</th>
-                <th>Total</th>
-                <th>Status</th>
-                <th>Time</th>
+                <th className="p-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider border-b-2 border-slate-200">Order ID</th>
+                <th className="p-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider border-b-2 border-slate-200">Customer</th>
+                <th className="p-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider border-b-2 border-slate-200">Items</th>
+                <th className="p-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider border-b-2 border-slate-200">Total</th>
+                <th className="p-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider border-b-2 border-slate-200">Status</th>
+                <th className="p-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider border-b-2 border-slate-200">Time</th>
               </tr>
             </thead>
             <tbody>
@@ -855,36 +273,44 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
                     setSelectedOrder(order);
                     setShowOrderDetailsModal(true);
                   }}
-                  className={selectedOrders.includes(order.id) ? "selected" : ""}
+                  className={`border-b border-slate-100 transition-all duration-200 cursor-pointer hover:bg-[linear-gradient(135deg,rgba(29,71,113,0.03),rgba(84,182,195,0.03))] ${
+                    selectedOrders.includes(order.id)
+                      ? "bg-[linear-gradient(135deg,rgba(29,71,113,0.08),rgba(84,182,195,0.08))]"
+                      : ""
+                  }`}
                 >
-                  <td onClick={(e) => e.stopPropagation()}>
+                  <td className="p-5 text-sm" onClick={(e) => e.stopPropagation()}>
                     <input
                       type="checkbox"
                       checked={selectedOrders.includes(order.id)}
                       onChange={() => handleSelectOrder(order.id)}
-                      className="custom-checkbox"
+                      className="w-[18px] h-[18px] border-2 border-slate-300 rounded-md cursor-pointer transition-all duration-200 accent-[#1D4771] checked:border-[#1D4771]"
                     />
-                   </td>
-                  <td>
-                    <span className="order-id">{order.id}</span>
-                   </td>
-                  <td>
-                    <div className="customer-info">
-                      <span className="customer-name">{order.customer}</span>
-                      <span className="customer-phone">{order.phone}</span>
+                  </td>
+                  <td className="p-5 text-sm">
+                    <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900 text-[0.9rem]">
+                      {order.id}
+                    </span>
+                  </td>
+                  <td className="p-5 text-sm">
+                    <div className="flex flex-col gap-1">
+                      <span className="font-semibold text-slate-700">{order.customer}</span>
+                      <span className="text-slate-400 text-xs">{order.phone}</span>
                     </div>
-                   </td>
-                  <td>
-                    <span style={{ color: '#64748b' }}>{order.items}</span>
-                   </td>
-                  <td>
-                    <span className="order-total">{order.total} Birr</span>
-                   </td>
-                  <td onClick={(e) => e.stopPropagation()}>
+                  </td>
+                  <td className="p-5 text-sm">
+                    <span className="text-slate-500">{order.items}</span>
+                  </td>
+                  <td className="p-5 text-sm">
+                    <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-emerald-500">
+                      {order.total} Birr
+                    </span>
+                  </td>
+                  <td className="p-5 text-sm" onClick={(e) => e.stopPropagation()}>
                     <select
                       value={order.status}
                       onChange={(e) => handleStatusChange(order.id, e.target.value)}
-                      className={`status-badge ${getStatusColor(order.status)}`}
+                      className={`px-4 py-2 rounded-[100px] text-xs font-bold uppercase tracking-wider border-none cursor-pointer transition-all duration-200 focus:outline-none focus:shadow-[0_0_0_3px_rgba(0,0,0,0.1)] ${getStatusColor(order.status)}`}
                     >
                       <option value="new">New</option>
                       <option value="washing">Washing</option>
@@ -892,10 +318,10 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
                       <option value="delivered">Delivered</option>
                       <option value="canceled">Canceled</option>
                     </select>
-                   </td>
-                  <td>
-                    <span className="order-time">{order.time}</span>
-                   </td>
+                  </td>
+                  <td className="p-5 text-sm">
+                    <span className="text-slate-500 text-sm">{order.time}</span>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -903,21 +329,21 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
         </div>
 
         {/* Pagination */}
-        <div className="pagination">
+        <div className="flex justify-between items-center mt-6 px-2">
           <button
             onClick={() => setCurrentPage(currentPage - 1)}
             disabled={currentPage === 1}
-            className="pagination-btn"
+            className="p-2.5 bg-white border-2 border-slate-200 rounded-[10px] cursor-pointer transition-all duration-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <ChevronLeft size={18} />
           </button>
-          <span className="pagination-info">
+          <span className="text-sm text-slate-500 font-medium">
             Page {currentPage} of {totalPages}
           </span>
           <button
             onClick={() => setCurrentPage(currentPage + 1)}
             disabled={currentPage === totalPages}
-            className="pagination-btn"
+            className="p-2.5 bg-white border-2 border-slate-200 rounded-[10px] cursor-pointer transition-all duration-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <ChevronRight size={18} />
           </button>
@@ -925,22 +351,36 @@ export function Dashboard({ orders: propOrders, onStatusChange: propOnStatusChan
       </div>
 
       {/* Recent Activity */}
-      <div className="activity-section">
-        <div className="activity-header">
-          <h2 className="section-title">Recent Activity</h2>
-          <span className="activity-timestamp">Last updated: just now</span>
+      <div
+        className="bg-white rounded-[20px] p-8 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_10px_30px_rgba(0,0,0,0.03)] border border-slate-200/80 animate-[slideUp_0.7s_ease-out_0.7s_backwards]"
+      >
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-lg font-bold text-slate-900 flex items-center gap-2">
+            Recent Activity
+          </h2>
+          <span className="text-xs text-slate-400 font-medium">Last updated: just now</span>
         </div>
-        <div className="activity-list">
+        <div className="flex flex-col gap-5">
           {recentActivities.map((activity) => {
             const Icon = activity.icon;
+            const colorMap = {
+              violet: "bg-[linear-gradient(135deg,rgba(29,71,113,0.15),rgba(29,71,113,0.1))] [&_svg]:text-[#1D4771]",
+              emerald: "bg-[linear-gradient(135deg,#d1fae5,#a7f3d0)] [&_svg]:text-[#059669]",
+              blue: "bg-[linear-gradient(135deg,rgba(84,182,195,0.2),rgba(84,182,195,0.15))] [&_svg]:text-[#54B6C3]",
+            };
             return (
-              <div key={activity.id} className="activity-item">
-                <div className={`activity-icon-wrapper ${activity.color}`}>
+              <div
+                key={activity.id}
+                className="flex gap-4 items-start p-3 rounded-xl transition-colors duration-200 hover:bg-slate-50"
+              >
+                <div
+                  className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 [&_svg]:w-5 [&_svg]:h-5 ${colorMap[activity.color]}`}
+                >
                   <Icon />
                 </div>
-                <div className="activity-content">
-                  <p className="activity-message">{activity.message}</p>
-                  <p className="activity-time">{activity.time}</p>
+                <div className="flex-1 min-w-0">
+                  <p className="text-slate-700 font-medium mb-1">{activity.message}</p>
+                  <p className="text-slate-400 text-xs">{activity.time}</p>
                 </div>
               </div>
             );

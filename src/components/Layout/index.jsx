@@ -43,7 +43,6 @@ export function Layout({ children, orders, onStatusChange, onOpenNewOrder, onOpe
 
   const handleMenuClick = (item) => {
     if (item.type === "modal") {
-      // Open the appropriate modal based on modalName
       switch (item.modalName) {
         case "newOrder":
           if (onOpenNewOrder) onOpenNewOrder();
@@ -62,521 +61,66 @@ export function Layout({ children, orders, onStatusChange, onOpenNewOrder, onOpe
     <>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
-        
-        * {
-          margin: 0;
-          padding: 0;
-          box-sizing: border-box;
-        }
-        
-        body {
-          font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        }
-        
-        .layout-container {
-          min-height: 100vh;
-          background: #f8fafc;
-        }
-        
-        /* Sidebar Styles */
-        .sidebar {
-          position: fixed;
-          left: 0;
-          top: 0;
-          height: 100vh;
-          width: 280px;
-          background: linear-gradient(180deg, #1D4771 0%, #0f3355 100%);
-          border-right: 1px solid rgba(84, 182, 195, 0.2);
-          z-index: 40;
-          display: flex;
-          flex-direction: column;
-          transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        
-        .sidebar-mobile {
-          transform: translateX(-100%);
-        }
-        
-        .sidebar-mobile.open {
-          transform: translateX(0);
-        }
-        
-        .sidebar-logo-section {
-          padding: 2rem 1.5rem;
-          border-bottom: 1px solid rgba(84, 182, 195, 0.2);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          background: linear-gradient(135deg, rgba(29, 71, 113, 0.5), rgba(84, 182, 195, 0.1));
-        }
-        
-        .sidebar-logo {
-          height: 56px;
-          transition: transform 0.3s ease;
-        }
-        
-        .sidebar-logo:hover {
-          transform: scale(1.05);
-        }
-        
-        .sidebar-nav {
-          flex: 1;
-          overflow-y: auto;
-          padding: 1.5rem 1rem;
-        }
-        
-        .sidebar-nav::-webkit-scrollbar {
-          width: 6px;
-        }
-        
-        .sidebar-nav::-webkit-scrollbar-track {
-          background: rgba(255, 255, 255, 0.05);
-          border-radius: 10px;
-        }
-        
-        .sidebar-nav::-webkit-scrollbar-thumb {
-          background: rgba(255, 255, 255, 0.2);
-          border-radius: 10px;
-        }
-        
-        .sidebar-nav::-webkit-scrollbar-thumb:hover {
-          background: rgba(255, 255, 255, 0.3);
-        }
-        
-        .nav-item {
-          display: flex;
-          align-items: center;
-          gap: 0.875rem;
-          padding: 0.875rem 1rem;
-          margin-bottom: 0.375rem;
-          border-radius: 12px;
-          color: rgba(255, 255, 255, 0.7);
-          font-weight: 500;
-          font-size: 0.9375rem;
-          transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-          cursor: pointer;
-          border: none;
-          background: transparent;
-          width: 100%;
-          text-decoration: none;
-          position: relative;
-          overflow: hidden;
-        }
-        
-        .nav-item::before {
-          content: '';
-          position: absolute;
-          left: 0;
-          top: 0;
-          bottom: 0;
-          width: 3px;
-          background: linear-gradient(180deg, #54B6C3, #3d8a96);
-          opacity: 0;
-          transition: opacity 0.2s ease;
-        }
-        
-        .nav-item:hover {
-          background: rgba(84, 182, 195, 0.15);
-          color: rgba(255, 255, 255, 0.95);
-          transform: translateX(2px);
-        }
-        
-        .nav-item.active {
-          background: linear-gradient(135deg, rgba(84, 182, 195, 0.25), rgba(29, 71, 113, 0.3));
-          color: white;
-          box-shadow: 0 4px 12px rgba(84, 182, 195, 0.3);
-        }
-        
-        .nav-item.active::before {
-          opacity: 1;
-        }
-        
-        .nav-item svg {
-          width: 20px;
-          height: 20px;
-          flex-shrink: 0;
-        }
-        
-        .sidebar-footer {
-          padding: 1.5rem 1rem;
-          border-top: 1px solid rgba(84, 182, 195, 0.2);
-        }
-        
-        .logout-btn {
-          display: flex;
-          align-items: center;
-          gap: 0.875rem;
-          padding: 0.875rem 1rem;
-          border-radius: 12px;
-          color: #fca5a5;
-          font-weight: 500;
-          font-size: 0.9375rem;
-          transition: all 0.2s ease;
-          cursor: pointer;
-          border: none;
-          background: transparent;
-          width: 100%;
-        }
-        
-        .logout-btn:hover {
-          background: rgba(248, 113, 113, 0.15);
-          color: #f87171;
-        }
-        
-        .logout-btn svg {
-          width: 20px;
-          height: 20px;
-        }
-        
-        /* Header Styles */
-        .main-header {
-          position: sticky;
-          top: 0;
-          height: 80px;
-          background: white;
-          border-bottom: 1px solid #e2e8f0;
-          padding: 0 2rem;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          z-index: 30;
-          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-        }
-        
-        .header-left {
-          display: flex;
-          align-items: center;
-          gap: 1.5rem;
-        }
-        
-        .mobile-menu-btn {
-          display: none;
-          padding: 0.5rem;
-          border: none;
-          background: transparent;
-          color: #475569;
-          cursor: pointer;
-          border-radius: 8px;
-          transition: all 0.2s ease;
-        }
-        
-        .mobile-menu-btn:hover {
-          background: #f1f5f9;
-        }
-        
-        .mobile-menu-btn svg {
-          width: 24px;
-          height: 24px;
-        }
-        
-        .search-container {
-          position: relative;
-        }
-        
-        .search-input {
-          padding: 0.75rem 1rem 0.75rem 2.75rem;
-          width: 320px;
-          border: 2px solid #e2e8f0;
-          border-radius: 12px;
-          font-size: 0.9375rem;
-          background: #f8fafc;
-          color: #1e293b;
-          transition: all 0.2s ease;
-        }
-        
-        .search-input:focus {
-          outline: none;
-          border-color: #54B6C3;
-          background: white;
-          box-shadow: 0 0 0 3px rgba(84, 182, 195, 0.1);
-        }
-        
-        .search-input::placeholder {
-          color: #94a3b8;
-        }
-        
-        .search-icon {
-          position: absolute;
-          left: 1rem;
-          top: 50%;
-          transform: translateY(-50%);
-          width: 18px;
-          height: 18px;
-          color: #94a3b8;
-          pointer-events: none;
-        }
-        
-        .header-right {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-        }
-        
-        .notification-btn {
-          position: relative;
-          padding: 0.625rem;
-          border: none;
-          background: transparent;
-          color: #64748b;
-          cursor: pointer;
-          border-radius: 10px;
-          transition: all 0.2s ease;
-        }
-        
-        .notification-btn:hover {
-          background: #f1f5f9;
-          color: #334155;
-        }
-        
-        .notification-btn svg {
-          width: 22px;
-          height: 22px;
-        }
-        
-        .notification-badge {
-          position: absolute;
-          top: 6px;
-          right: 6px;
-          width: 8px;
-          height: 8px;
-          background: linear-gradient(135deg, #54B6C3, #1D4771);
-          border-radius: 50%;
-          border: 2px solid white;
-          animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-        }
-        
-        @keyframes pulse {
-          0%, 100% {
-            opacity: 1;
-          }
-          50% {
-            opacity: 0.5;
-          }
-        }
-        
-        .user-menu-btn {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          padding: 0.5rem 0.75rem;
-          border: none;
-          background: transparent;
-          cursor: pointer;
-          border-radius: 12px;
-          transition: all 0.2s ease;
-        }
-        
-        .user-menu-btn:hover {
-          background: #f1f5f9;
-        }
-        
-        .user-avatar {
-          width: 40px;
-          height: 40px;
-          border-radius: 12px;
-          background: linear-gradient(135deg, #1D4771, #54B6C3);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: white;
-          font-weight: 700;
-          font-size: 0.875rem;
-          font-family: 'Plus Jakarta Sans', sans-serif;
-          box-shadow: 0 4px 12px rgba(29, 71, 113, 0.3);
-        }
-        
-        .user-info {
-          text-align: left;
-        }
-        
-        .user-name {
-          font-weight: 600;
-          font-size: 0.9375rem;
-          color: #1e293b;
-          font-family: 'Plus Jakarta Sans', sans-serif;
-          line-height: 1.2;
-        }
-        
-        .user-role {
-          font-size: 0.8125rem;
-          color: #64748b;
-          line-height: 1.2;
-        }
-        
-        .user-menu-btn svg {
-          width: 16px;
-          height: 16px;
-          color: #94a3b8;
-        }
-        
-        .dropdown-overlay {
-          position: fixed;
-          inset: 0;
-          z-index: 40;
-        }
-        
-        .user-dropdown {
-          position: absolute;
-          right: 0;
-          top: calc(100% + 0.5rem);
-          width: 240px;
-          background: white;
-          border-radius: 16px;
-          box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12), 0 0 1px rgba(0, 0, 0, 0.1);
-          border: 1px solid #e2e8f0;
-          padding: 0.5rem;
-          z-index: 50;
-          animation: dropdownSlide 0.2s ease-out;
-        }
-        
-        @keyframes dropdownSlide {
-          from {
-            opacity: 0;
-            transform: translateY(-10px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        
-        .dropdown-header {
-          padding: 0.875rem 1rem;
-          border-bottom: 1px solid #f1f5f9;
-          margin-bottom: 0.5rem;
-        }
-        
-        .dropdown-header p {
-          font-weight: 600;
-          font-size: 0.875rem;
-          color: #1e293b;
-        }
-        
-        .dropdown-item {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          padding: 0.75rem 1rem;
-          border: none;
-          background: transparent;
-          width: 100%;
-          text-align: left;
-          font-size: 0.9375rem;
-          color: #334155;
-          cursor: pointer;
-          border-radius: 10px;
-          transition: all 0.15s ease;
-          font-weight: 500;
-        }
-        
-        .dropdown-item:hover {
-          background: #f8fafc;
-        }
-        
-        .dropdown-item svg {
-          width: 18px;
-          height: 18px;
-        }
-        
-        .dropdown-divider {
-          height: 1px;
-          background: #f1f5f9;
-          margin: 0.5rem 0;
-        }
-        
-        .dropdown-item.logout {
-          color: #ef4444;
-        }
-        
-        .dropdown-item.logout:hover {
-          background: #fef2f2;
-        }
-        
-        /* Main Content */
-        .main-content {
-          margin-left: 280px;
-          min-height: 100vh;
-          transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        
-        .page-content {
-          padding: 2rem;
-        }
-        
-        /* Mobile Overlay */
-        .mobile-overlay {
-          position: fixed;
-          inset: 0;
-          background: rgba(0, 0, 0, 0.5);
-          z-index: 39;
-          animation: fadeIn 0.2s ease-out;
-        }
-        
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        
-        /* Responsive */
-        @media (max-width: 1024px) {
-          .main-content {
-            margin-left: 0;
-          }
-          
-          .sidebar {
-            transform: translateX(-100%);
-          }
-          
-          .sidebar.open {
-            transform: translateX(0);
-          }
-          
-          .mobile-menu-btn {
-            display: block;
-          }
-          
-          .search-container {
-            display: none;
-          }
-          
-          .main-header {
-            padding: 0 1rem;
-          }
-          
-          .page-content {
-            padding: 1rem;
-          }
-        }
-        
-        @media (max-width: 768px) {
-          .user-info {
-            display: none;
-          }
-          
-          .header-right {
-            gap: 0.5rem;
-          }
-        }
       `}</style>
 
-      <div className="layout-container">
-        {/* Sidebar - Desktop & Mobile */}
-        <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
-          <div className="sidebar-logo-section">
-            <img src={logo} alt="Nile Wash" className="sidebar-logo" />
+      <div className="min-h-screen bg-slate-50 font-['Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif]">
+        {/* Sidebar */}
+        <aside
+          className={`
+            fixed left-0 top-0 h-screen w-[280px] z-40 flex flex-col
+            bg-gradient-to-b from-[#1D4771] to-[#0f3355]
+            border-r border-[#54b6c3]/20
+            transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]
+            max-lg:transform max-lg:-translate-x-full
+            ${sidebarOpen ? "max-lg:translate-x-0" : ""}
+          `}
+        >
+          {/* Logo */}
+          <div className="px-6 py-8 border-b border-[#54b6c3]/20 flex items-center justify-center bg-[linear-gradient(135deg,rgba(29,71,113,0.5),rgba(84,182,195,0.1))]">
+            <img
+              src={logo}
+              alt="Nile Wash"
+              className="h-14 transition-transform duration-300 hover:scale-105"
+            />
           </div>
 
-          <nav className="sidebar-nav">
+          {/* Nav */}
+          <nav
+            className="
+              flex-1 overflow-y-auto px-4 py-6
+              [&::-webkit-scrollbar]:w-1.5
+              [&::-webkit-scrollbar-track]:bg-white/5 [&::-webkit-scrollbar-track]:rounded-[10px]
+              [&::-webkit-scrollbar-thumb]:bg-white/20 [&::-webkit-scrollbar-thumb]:rounded-[10px]
+              [&::-webkit-scrollbar-thumb:hover]:bg-white/30
+            "
+          >
             {menuItems.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.path);
-              
+
+              const baseItem = `
+                group relative flex items-center gap-3.5 px-4 py-3.5 mb-1.5
+                rounded-xl text-[0.9375rem] font-medium
+                transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)]
+                cursor-pointer border-none bg-transparent w-full no-underline
+                overflow-hidden
+                before:content-[''] before:absolute before:left-0 before:top-0 before:bottom-0
+                before:w-[3px] before:bg-gradient-to-b before:from-[#54B6C3] before:to-[#3d8a96]
+                before:opacity-0 before:transition-opacity before:duration-200
+                hover:bg-[rgba(84,182,195,0.15)] hover:text-white/95 hover:translate-x-[2px]
+                ${active
+                  ? "bg-[linear-gradient(135deg,rgba(84,182,195,0.25),rgba(29,71,113,0.3))] text-white shadow-[0_4px_12px_rgba(84,182,195,0.3)] before:opacity-100"
+                  : "text-white/70"}
+              `;
+
+              const iconSize = "[&_svg]:w-5 [&_svg]:h-5 [&_svg]:flex-shrink-0";
+
               if (item.type === "modal") {
                 return (
                   <button
                     key={item.path}
                     onClick={() => handleMenuClick(item)}
-                    className={`nav-item ${active ? 'active' : ''}`}
+                    className={`${baseItem} ${iconSize}`}
                   >
                     <Icon />
                     <span>{item.label}</span>
@@ -589,7 +133,7 @@ export function Layout({ children, orders, onStatusChange, onOpenNewOrder, onOpe
                   key={item.path}
                   to={item.path}
                   onClick={() => setSidebarOpen(false)}
-                  className={`nav-item ${active ? 'active' : ''}`}
+                  className={`${baseItem} ${iconSize}`}
                 >
                   <Icon />
                   <span>{item.label}</span>
@@ -598,8 +142,18 @@ export function Layout({ children, orders, onStatusChange, onOpenNewOrder, onOpe
             })}
           </nav>
 
-          <div className="sidebar-footer">
-            <button onClick={handleLogout} className="logout-btn">
+          {/* Footer */}
+          <div className="px-4 py-6 border-t border-[#54b6c3]/20">
+            <button
+              onClick={handleLogout}
+              className="
+                flex items-center gap-3.5 px-4 py-3.5 rounded-xl
+                text-[#fca5a5] text-[0.9375rem] font-medium
+                transition-all duration-200 cursor-pointer border-none bg-transparent w-full
+                hover:bg-[rgba(248,113,113,0.15)] hover:text-[#f87171]
+                [&_svg]:w-5 [&_svg]:h-5
+              "
+            >
               <LogOut />
               <span>Logout</span>
             </button>
@@ -608,48 +162,92 @@ export function Layout({ children, orders, onStatusChange, onOpenNewOrder, onOpe
 
         {/* Mobile Overlay */}
         {sidebarOpen && (
-          <div className="mobile-overlay" onClick={() => setSidebarOpen(false)} />
+          <div
+            className="fixed inset-0 bg-black/50 z-30 animate-[fadeIn_0.2s_ease-out] lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
         )}
 
         {/* Main Content */}
-        <div className="main-content">
+        <div
+          className="
+            lg:ml-[280px] min-h-screen
+            transition-[margin] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]
+          "
+        >
           {/* Header */}
-          <header className="main-header">
-            <div className="header-left">
+          <header
+            className="
+              sticky top-0 h-20 bg-white border-b border-slate-200
+              px-8 flex items-center justify-between z-30
+              shadow-[0_1px_3px_rgba(0,0,0,0.02)]
+              max-lg:px-4
+            "
+          >
+            <div className="flex items-center gap-6">
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="mobile-menu-btn"
+                className="
+                  hidden max-lg:block p-2 border-none bg-transparent
+                  text-slate-600 cursor-pointer rounded-lg
+                  transition-all duration-200 hover:bg-slate-100
+                  [&_svg]:w-6 [&_svg]:h-6
+                "
               >
                 <Menu />
               </button>
 
-              <div className="search-container">
-                <Search className="search-icon" />
+              <div className="relative max-lg:hidden">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400 pointer-events-none" />
                 <input
                   type="text"
                   placeholder="Search orders, customers..."
-                  className="search-input"
+                  className="
+                    py-3 pl-11 pr-4 w-[320px] border-2 border-slate-200
+                    rounded-xl text-[0.9375rem] bg-slate-50 text-slate-900
+                    transition-all duration-200
+                    placeholder:text-slate-400
+                    focus:outline-none focus:border-[#54B6C3] focus:bg-white focus:shadow-[0_0_0_3px_rgba(84,182,195,0.1)]
+                  "
                 />
               </div>
             </div>
 
-            <div className="header-right">
-              <div style={{ position: 'relative' }}>
-                <div className="user-menu-btn">
-                  <div className="user-avatar">N</div>
-                  <div className="user-info">
-                    <p className="user-name">Nebiyou</p>
-                    <p className="user-role">Employee</p>
+            <div className="flex items-center gap-3 max-md:gap-2">
+              <div className="relative">
+                <button className="user-menu-btn flex items-center gap-3 p-2 pr-3 border-none bg-transparent cursor-pointer rounded-xl transition-all duration-200 hover:bg-slate-100">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1D4771] to-[#54B6C3] flex items-center justify-center text-white font-bold text-sm font-['Plus_Jakarta_Sans',sans-serif] shadow-[0_4px_12px_rgba(29,71,113,0.3)]">
+                    N
                   </div>
-                </div>
+                  <div className="text-left max-md:hidden">
+                    <p className="font-semibold text-[0.9375rem] text-slate-900 font-['Plus_Jakarta_Sans',sans-serif] leading-tight">
+                      Nebiyou
+                    </p>
+                    <p className="text-[0.8125rem] text-slate-500 leading-tight">
+                      Employee
+                    </p>
+                  </div>
+                  <ChevronDown className="w-4 h-4 text-slate-400 max-md:hidden" />
+                </button>
               </div>
             </div>
           </header>
 
           {/* Page Content */}
-          <main className="page-content">{children}</main>
+          <main className="p-8 max-lg:p-4">{children}</main>
         </div>
       </div>
+
+      <style>{`
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        @keyframes dropdownSlide {
+          from { opacity: 0; transform: translateY(-10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
     </>
   );
 }
