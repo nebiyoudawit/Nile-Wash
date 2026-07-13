@@ -129,111 +129,21 @@ const PAYMENT_ACCOUNTS = [
 ];
 
 const MOCK_TRANSACTIONS = [
-  {
-    id: "TXN-001",
-    time: "08:14",
-    orderId: "LS-021",
-    method: "cash",
-    amount: 320,
-  },
-  {
-    id: "TXN-002",
-    time: "08:47",
-    orderId: "LS-018",
-    method: "telebirr",
-    amount: 180,
-  },
-  {
-    id: "TXN-003",
-    time: "09:03",
-    orderId: "LS-022",
-    method: "cbe",
-    amount: 450,
-  },
-  {
-    id: "TXN-004",
-    time: "09:31",
-    orderId: "LS-019",
-    method: "cash",
-    amount: 260,
-  },
-  {
-    id: "TXN-005",
-    time: "10:05",
-    orderId: "LS-023",
-    method: "zemen",
-    amount: 390,
-  },
-  {
-    id: "TXN-006",
-    time: "10:28",
-    orderId: "LS-015",
-    method: "cash",
-    amount: 140,
-  },
-  {
-    id: "TXN-007",
-    time: "11:00",
-    orderId: "LS-024",
-    method: "telebirr",
-    amount: 510,
-  },
-  {
-    id: "TXN-008",
-    time: "11:42",
-    orderId: "LS-020",
-    method: "dashen",
-    amount: 220,
-  },
-  {
-    id: "TXN-009",
-    time: "12:15",
-    orderId: "LS-025",
-    method: "cash",
-    amount: 370,
-  },
-  {
-    id: "TXN-010",
-    time: "13:02",
-    orderId: "LS-026",
-    method: "abyssinia",
-    amount: 290,
-  },
-  {
-    id: "TXN-011",
-    time: "13:44",
-    orderId: "LS-027",
-    method: "cbe",
-    amount: 480,
-  },
-  {
-    id: "TXN-012",
-    time: "14:20",
-    orderId: "LS-028",
-    method: "cash",
-    amount: 160,
-  },
-  {
-    id: "TXN-013",
-    time: "14:55",
-    orderId: "LS-029",
-    method: "telebirr",
-    amount: 340,
-  },
-  {
-    id: "TXN-014",
-    time: "15:30",
-    orderId: "LS-030",
-    method: "zemen",
-    amount: 270,
-  },
-  {
-    id: "TXN-015",
-    time: "16:08",
-    orderId: "LS-031",
-    method: "cash",
-    amount: 430,
-  },
+  { id: "TXN-001", time: "08:14", orderId: "LS-021", method: "cash", amount: 320 },
+  { id: "TXN-002", time: "08:47", orderId: "LS-018", method: "telebirr", amount: 180 },
+  { id: "TXN-003", time: "09:03", orderId: "LS-022", method: "cbe", amount: 450 },
+  { id: "TXN-004", time: "09:31", orderId: "LS-019", method: "cash", amount: 260 },
+  { id: "TXN-005", time: "10:05", orderId: "LS-023", method: "zemen", amount: 390 },
+  { id: "TXN-006", time: "10:28", orderId: "LS-015", method: "cash", amount: 140 },
+  { id: "TXN-007", time: "11:00", orderId: "LS-024", method: "telebirr", amount: 510 },
+  { id: "TXN-008", time: "11:42", orderId: "LS-020", method: "dashen", amount: 220 },
+  { id: "TXN-009", time: "12:15", orderId: "LS-025", method: "cash", amount: 370 },
+  { id: "TXN-010", time: "13:02", orderId: "LS-026", method: "abyssinia", amount: 290 },
+  { id: "TXN-011", time: "13:44", orderId: "LS-027", method: "cbe", amount: 480 },
+  { id: "TXN-012", time: "14:20", orderId: "LS-028", method: "cash", amount: 160 },
+  { id: "TXN-013", time: "14:55", orderId: "LS-029", method: "telebirr", amount: 340 },
+  { id: "TXN-014", time: "15:30", orderId: "LS-030", method: "zemen", amount: 270 },
+  { id: "TXN-015", time: "16:08", orderId: "LS-031", method: "cash", amount: 430 },
 ];
 
 const OPENING_CASH = 1000;
@@ -328,7 +238,7 @@ export function Drawer() {
     PAYMENT_METHODS.find((p) => p.key === key) || PAYMENT_METHODS[0];
 
   return (
-    <div className="font-['Inter',sans-serif] animate-[fadeIn_0.5s_ease-out]">
+    <div className="font-['Inter',sans-serif] animate-[fadeIn_0.5s_ease-out] w-full max-w-full overflow-x-hidden">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
         @keyframes fadeIn  { from { opacity:0; transform:translateY(8px);  } to { opacity:1; transform:translateY(0); } }
@@ -336,9 +246,9 @@ export function Drawer() {
       `}</style>
 
       {/* ── Header ── */}
-      <div className="mb-8">
+      <div className="mb-6 sm:mb-8">
         <h1
-          className="font-['Plus_Jakarta_Sans',sans-serif] text-4xl font-extrabold mb-1.5 tracking-[-0.02em]"
+          className="font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl lg:text-4xl font-extrabold mb-1.5 tracking-[-0.02em]"
           style={{
             background: "linear-gradient(135deg,#1D4771,#54B6C3)",
             WebkitBackgroundClip: "text",
@@ -348,14 +258,14 @@ export function Drawer() {
         >
           Drawer
         </h1>
-        <div className="flex items-center gap-2 text-slate-500 text-[0.9375rem]">
-          <Clock size={16} className="text-[#54B6C3]" />
-          {dateStr}
+        <div className="flex items-center gap-2 text-slate-500 text-sm sm:text-[0.9375rem]">
+          <Clock size={16} className="text-[#54B6C3] flex-shrink-0" />
+          <span>{dateStr}</span>
         </div>
       </div>
 
       {/* ── Top summary strip ── */}
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
         {[
           {
             label: "Total Transactions",
@@ -388,20 +298,21 @@ export function Drawer() {
         ].map(({ label, value, icon: Icon, iconColor, bg }, i) => (
           <div
             key={label}
-            className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-6 flex items-center gap-4 animate-[slideUp_0.5s_ease-out_backwards]"
+            className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-4 sm:p-6 flex items-center gap-3 sm:gap-4 animate-[slideUp_0.5s_ease-out_backwards]"
             style={{ animationDelay: `${i * 0.07}s` }}
           >
             <div
-              className="w-12 h-12 rounded-[14px] flex items-center justify-center flex-shrink-0"
+              className="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] flex items-center justify-center flex-shrink-0"
               style={{ background: bg }}
             >
-              <Icon size={22} style={{ color: iconColor }} />
+              <Icon size={20} className="sm:hidden" style={{ color: iconColor }} />
+              <Icon size={22} className="hidden sm:block" style={{ color: iconColor }} />
             </div>
-            <div>
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-[0.06em] mb-[0.3rem]">
+            <div className="min-w-0">
+              <p className="text-[0.6875rem] sm:text-xs font-semibold text-slate-400 uppercase tracking-[0.06em] mb-0.5">
                 {label}
               </p>
-              <p className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[1.375rem] text-slate-900 leading-tight">
+              <p className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-base sm:text-[1.375rem] text-slate-900 leading-tight truncate">
                 {value}
               </p>
             </div>
@@ -410,29 +321,76 @@ export function Drawer() {
       </div>
 
       {/* ── Main content: left + right columns ── */}
-      <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-4 sm:gap-6 items-start">
         {/* ── Left column ── */}
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4 sm:gap-6 min-w-0">
           {/* ── Transactions Table ── */}
           <div className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.5s_ease-out_0.28s_backwards]">
-            <div className="px-6 pt-6 pb-5 border-b border-slate-100 flex justify-between items-center">
-              <div>
-                <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-lg text-slate-900 mb-0.5">
+            <div className="px-4 sm:px-6 pt-5 sm:pt-6 pb-4 sm:pb-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+              <div className="min-w-0">
+                <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-base sm:text-lg text-slate-900 mb-0.5">
                   Today's Transactions
                 </h2>
-                <p className="text-[0.8125rem] text-slate-400">
+                <p className="text-xs sm:text-[0.8125rem] text-slate-400">
                   {transactions.length} payments recorded
                 </p>
               </div>
-              <div className="flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-50 rounded-[100px]">
+              <div className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 rounded-[100px] flex-shrink-0">
                 <CheckCircle size={14} className="text-emerald-500" />
-                <span className="text-[0.8125rem] font-semibold text-emerald-500">
+                <span className="text-xs sm:text-[0.8125rem] font-semibold text-emerald-500">
                   Live
                 </span>
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Mobile: card layout */}
+            <div className="md:hidden">
+              {paginated.map((txn) => {
+                const m = methodMeta(txn.method);
+                return (
+                  <div
+                    key={txn.id}
+                    className="px-4 py-3.5 border-b border-slate-100 last:border-b-0 flex items-center gap-3"
+                  >
+                    <div className="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center flex-shrink-0">
+                      <Clock size={14} className="text-slate-400" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900 text-sm">
+                          {txn.orderId}
+                        </span>
+                        <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-emerald-500 text-sm whitespace-nowrap">
+                          {txn.amount.toLocaleString()}
+                          <span className="font-medium text-[0.7rem] text-slate-400 ml-1">
+                            Birr
+                          </span>
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-['Plus_Jakarta_Sans',sans-serif] font-semibold text-slate-500 text-xs">
+                          {txn.time}
+                        </span>
+                        <span
+                          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[100px] text-[0.65rem] font-bold uppercase tracking-[0.05em] whitespace-nowrap"
+                          style={{ background: m.bg, color: m.color }}
+                        >
+                          <MethodIconBox
+                            item={m}
+                            boxSize={12}
+                            iconSize={10}
+                          />
+                          {m.label}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop: table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full border-collapse">
                 <thead>
                   <tr className="bg-slate-50">
@@ -502,8 +460,8 @@ export function Drawer() {
             </div>
 
             {/* Pagination */}
-            <div className="flex justify-between items-center px-6 py-4 border-t border-slate-100">
-              <p className="text-[0.8125rem] text-slate-400">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 px-4 sm:px-6 py-3 sm:py-4 border-t border-slate-100">
+              <p className="text-xs sm:text-[0.8125rem] text-slate-400 text-center sm:text-left">
                 Showing{" "}
                 <strong className="text-slate-700">
                   {Math.min(
@@ -520,7 +478,7 @@ export function Drawer() {
                   {transactions.length}
                 </strong>
               </p>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center justify-center gap-1">
                 <button
                   onClick={() => setCurrentPage((p) => p - 1)}
                   disabled={currentPage === 1}
@@ -564,45 +522,45 @@ export function Drawer() {
 
           {/* ── Payment Accounts ── */}
           <div className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden animate-[slideUp_0.5s_ease-out_0.35s_backwards]">
-            <div className="px-6 py-5 border-b border-slate-100">
-              <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-lg text-slate-900 mb-0.5">
+            <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-100">
+              <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-base sm:text-lg text-slate-900 mb-0.5">
                 Payment Accounts
               </h2>
-              <p className="text-[0.8125rem] text-slate-400">
+              <p className="text-xs sm:text-[0.8125rem] text-slate-400">
                 Show customers where to send payments
               </p>
             </div>
-            <div className="p-3.5">
+            <div className="p-2 sm:p-3.5">
               {PAYMENT_ACCOUNTS.map((acct) => {
                 const isCopied = copiedKey === acct.method;
                 return (
                   <div
                     key={acct.method}
-                    className="flex items-center gap-3 px-2.5 py-3.5 border-b border-slate-100 last:border-b-0"
+                    className="flex items-center gap-2.5 sm:gap-3 px-2 sm:px-2.5 py-3 sm:py-3.5 border-b border-slate-100 last:border-b-0"
                   >
                     <MethodIconBox
                       item={acct}
-                      boxSize={38}
-                      iconSize={17}
-                      className="rounded-[10px]"
+                      boxSize={36}
+                      iconSize={16}
+                      className="rounded-[10px] sm:!w-[38px] sm:!h-[38px]"
                     />
                     <div className="flex-1 min-w-0">
                       <p
-                        className="text-xs font-bold uppercase tracking-[0.05em] mb-0.5"
+                        className="text-[0.65rem] sm:text-xs font-bold uppercase tracking-[0.05em] mb-0.5"
                         style={{ color: acct.color }}
                       >
                         {acct.label}
                       </p>
-                      <p className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900 text-[0.9375rem] tracking-[0.03em]">
+                      <p className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900 text-sm sm:text-[0.9375rem] tracking-[0.03em] truncate">
                         {acct.value}
                       </p>
-                      <p className="text-xs text-slate-400 mt-0.5">
+                      <p className="text-[0.65rem] sm:text-xs text-slate-400 mt-0.5 truncate">
                         {acct.name}
                       </p>
                     </div>
                     <button
                       onClick={() => handleCopy(acct.value, acct.method)}
-                      className="flex-shrink-0 py-1.5 px-3 rounded-lg text-xs font-semibold cursor-pointer flex items-center gap-1 transition-all duration-200 whitespace-nowrap"
+                      className="flex-shrink-0 py-1.5 px-2.5 sm:px-3 rounded-lg text-xs font-semibold cursor-pointer flex items-center gap-1 transition-all duration-200 whitespace-nowrap"
                       style={{
                         border: `1.5px solid ${isCopied ? acct.color : "#e2e8f0"}`,
                         background: isCopied ? acct.bg : "white",
@@ -610,7 +568,12 @@ export function Drawer() {
                       }}
                     >
                       <Copy size={12} />
-                      {isCopied ? "Copied!" : "Copy"}
+                      <span className="hidden xs:inline">
+                        {isCopied ? "Copied!" : "Copy"}
+                      </span>
+                      <span className="xs:hidden">
+                        {isCopied ? "✓" : "Copy"}
+                      </span>
                     </button>
                   </div>
                 );
@@ -620,21 +583,21 @@ export function Drawer() {
         </div>
 
         {/* ── Right column ── */}
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4 sm:gap-6 min-w-0">
           {/* Payment Breakdown */}
           <div className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.5s_ease-out_0.35s_backwards]">
-            <div className="px-6 pt-6 pb-4 border-b border-slate-100">
-              <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-lg text-slate-900 mb-0.5">
+            <div className="px-4 sm:px-6 pt-5 sm:pt-6 pb-3 sm:pb-4 border-b border-slate-100">
+              <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-base sm:text-lg text-slate-900 mb-0.5">
                 Payment Breakdown
               </h2>
-              <p className="text-[0.8125rem] text-slate-400">
+              <p className="text-xs sm:text-[0.8125rem] text-slate-400">
                 By payment method
               </p>
             </div>
 
-            <div className="p-3">
+            <div className="p-2.5 sm:p-3">
               {/* Column headers */}
-              <div className="grid grid-cols-[1fr_auto_auto] gap-2 px-2 pb-1 mb-1">
+              <div className="hidden sm:grid grid-cols-[1fr_auto_auto] gap-2 px-2 pb-1 mb-1">
                 <span className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-[0.06em]">
                   Method
                 </span>
@@ -649,41 +612,54 @@ export function Drawer() {
               {breakdown.map((pm) => (
                 <div
                   key={pm.key}
-                  className="grid grid-cols-[1fr_auto_auto] gap-2 items-center px-5 py-4 rounded-xl transition-colors duration-150 hover:bg-slate-50"
+                  className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_auto] gap-2 sm:gap-3 items-center px-3 sm:px-5 py-3 sm:py-4 rounded-xl transition-colors duration-150 hover:bg-slate-50"
                 >
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <MethodIconBox
                       item={pm}
-                      boxSize={34}
-                      iconSize={16}
-                      className="rounded-[10px]"
+                      boxSize={30}
+                      iconSize={14}
+                      className="rounded-[10px] sm:!w-[34px] sm:!h-[34px]"
                     />
-                    <span className="font-semibold text-slate-700 text-[0.9375rem]">
+                    <span className="font-semibold text-slate-700 text-sm sm:text-[0.9375rem] truncate">
                       {pm.label}
                     </span>
                   </div>
-                  <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-500 text-center min-w-[36px] text-[0.9375rem]">
-                    {pm.count}
-                  </span>
+                  <div className="flex items-center justify-end sm:justify-center gap-1.5 sm:min-w-[36px]">
+                    <span className="sm:hidden text-xs text-slate-400">Txns:</span>
+                    <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-500 text-sm sm:text-[0.9375rem]">
+                      {pm.count}
+                    </span>
+                  </div>
                   <span
-                    className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-right min-w-[80px] text-[0.9375rem]"
+                    className="hidden sm:block font-['Plus_Jakarta_Sans',sans-serif] font-bold text-right min-w-[80px] text-[0.9375rem]"
                     style={{ color: pm.color }}
                   >
                     {pm.total.toLocaleString()}
+                  </span>
+                  {/* Mobile: show total inline below */}
+                  <span
+                    className="sm:hidden col-span-2 text-right font-['Plus_Jakarta_Sans',sans-serif] font-bold text-sm -mt-1"
+                    style={{ color: pm.color }}
+                  >
+                    {pm.total.toLocaleString()} Birr
                   </span>
                 </div>
               ))}
 
               {/* Total row */}
-              <div className="mt-2 px-2 pt-3.5 pb-2 border-t-2 border-slate-200 grid grid-cols-[1fr_auto_auto] gap-2 items-center">
-                <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900 text-[0.9375rem]">
+              <div className="mt-2 px-3 sm:px-2 pt-3 sm:pt-3.5 pb-2 border-t-2 border-slate-200 grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_auto] gap-2 sm:gap-3 items-center">
+                <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900 text-sm sm:text-[0.9375rem]">
                   Total
                 </span>
-                <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900 text-center min-w-[36px]">
+                <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900 text-center text-sm sm:text-[0.9375rem]">
                   {transactions.length}
                 </span>
-                <span className="font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-slate-900 text-right min-w-[80px]">
+                <span className="hidden sm:block font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-slate-900 text-right min-w-[80px] text-[0.9375rem]">
                   {todayTotal.toLocaleString()}
+                </span>
+                <span className="sm:hidden col-span-2 text-right font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-slate-900 text-sm -mt-1">
+                  {todayTotal.toLocaleString()} Birr
                 </span>
               </div>
             </div>
@@ -693,24 +669,27 @@ export function Drawer() {
           <div className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden animate-[slideUp_0.5s_ease-out_0.42s_backwards]">
             {/* Header bar */}
             <div
-              className="px-6 py-5 flex items-center gap-3"
+              className="px-4 sm:px-6 py-4 sm:py-5 flex items-center gap-3"
               style={{ background: "linear-gradient(135deg,#1D4771,#0f3355)" }}
             >
               <div
-                className="w-[38px] h-[38px] rounded-[10px] flex items-center justify-center"
+                className="w-9 h-9 sm:w-[38px] sm:h-[38px] rounded-[10px] flex items-center justify-center flex-shrink-0"
                 style={{ background: "rgba(84,182,195,0.2)" }}
               >
-                <Wallet size={20} className="text-[#54B6C3]" />
+                <Wallet size={18} className="text-[#54B6C3] sm:hidden" />
+                <Wallet size={20} className="text-[#54B6C3] hidden sm:block" />
               </div>
-              <div>
-                <p className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-white text-base">
+              <div className="min-w-0">
+                <p className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-white text-sm sm:text-base">
                   Cash Summary
                 </p>
-                <p className="text-xs text-white/55">End of day estimate</p>
+                <p className="text-[0.65rem] sm:text-xs text-white/55">
+                  End of day estimate
+                </p>
               </div>
             </div>
 
-            <div className="px-6 py-5 flex flex-col gap-0">
+            <div className="px-4 sm:px-6 py-4 sm:py-5 flex flex-col gap-0">
               {[
                 {
                   label: "Opening Balance",
@@ -727,13 +706,13 @@ export function Drawer() {
               ].map(({ label, value, color, bold }) => (
                 <div
                   key={label}
-                  className="flex justify-between items-center py-3 border-b border-dashed border-slate-200"
+                  className="flex justify-between items-center py-2.5 sm:py-3 border-b border-dashed border-slate-200 gap-2"
                 >
-                  <span className="text-slate-500 text-[0.9375rem]">
+                  <span className="text-slate-500 text-sm sm:text-[0.9375rem]">
                     {label}
                   </span>
                   <span
-                    className={`font-['Plus_Jakarta_Sans',sans-serif] ${bold ? "font-extrabold" : "font-semibold"} text-[0.9375rem]`}
+                    className={`font-['Plus_Jakarta_Sans',sans-serif] ${bold ? "font-extrabold" : "font-semibold"} text-sm sm:text-[0.9375rem] text-right`}
                     style={{ color }}
                   >
                     {typeof value === "number"
@@ -745,49 +724,55 @@ export function Drawer() {
 
               {/* Expected total */}
               <div
-                className="flex justify-between items-center px-5 py-[1.125rem] mt-3 rounded-[14px]"
+                className="flex justify-between items-center px-3.5 sm:px-5 py-3 sm:py-[1.125rem] mt-3 rounded-[14px] gap-3"
                 style={{
                   background:
                     "linear-gradient(135deg,rgba(29,71,113,0.06),rgba(84,182,195,0.06))",
                   border: "1.5px solid rgba(84,182,195,0.25)",
                 }}
               >
-                <div>
-                  <p className="text-xs font-bold text-[#1D4771] uppercase tracking-[0.06em] mb-0.5">
+                <div className="min-w-0">
+                  <p className="text-[0.65rem] sm:text-xs font-bold text-[#1D4771] uppercase tracking-[0.06em] mb-0.5">
                     Expected in Drawer
                   </p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-[0.65rem] sm:text-xs text-slate-400">
                     Opening + cash collected
                   </p>
                 </div>
-                <div className="text-right">
-                  <p className="font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-2xl text-[#1D4771] leading-tight">
+                <div className="text-right flex-shrink-0">
+                  <p className="font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-lg sm:text-2xl text-[#1D4771] leading-tight">
                     {expectedCash.toLocaleString()}
                   </p>
-                  <p className="text-xs text-slate-500 font-semibold">Birr</p>
+                  <p className="text-[0.65rem] sm:text-xs text-slate-500 font-semibold">
+                    Birr
+                  </p>
                 </div>
               </div>
 
               {/* Today's total revenue */}
               <div
-                className="flex justify-between items-center px-5 py-[1.125rem] mt-3 rounded-[14px]"
+                className="flex justify-between items-center px-3.5 sm:px-5 py-3 sm:py-[1.125rem] mt-3 rounded-[14px] gap-3"
                 style={{
                   background:
                     "linear-gradient(135deg,rgba(16,185,129,0.06),rgba(16,185,129,0.03))",
                   border: "1.5px solid rgba(16,185,129,0.2)",
                 }}
               >
-                <div>
-                  <p className="text-xs font-bold text-emerald-600 uppercase tracking-[0.06em] mb-0.5">
+                <div className="min-w-0">
+                  <p className="text-[0.65rem] sm:text-xs font-bold text-emerald-600 uppercase tracking-[0.06em] mb-0.5">
                     Today's Total Revenue
                   </p>
-                  <p className="text-xs text-slate-400">All payment methods</p>
+                  <p className="text-[0.65rem] sm:text-xs text-slate-400">
+                    All payment methods
+                  </p>
                 </div>
-                <div className="text-right">
-                  <p className="font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-2xl text-emerald-500 leading-tight">
+                <div className="text-right flex-shrink-0">
+                  <p className="font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-lg sm:text-2xl text-emerald-500 leading-tight">
                     {todayTotal.toLocaleString()}
                   </p>
-                  <p className="text-xs text-slate-500 font-semibold">Birr</p>
+                  <p className="text-[0.65rem] sm:text-xs text-slate-500 font-semibold">
+                    Birr
+                  </p>
                 </div>
               </div>
             </div>
