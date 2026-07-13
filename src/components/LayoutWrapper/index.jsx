@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Layout } from "../Layout";
 import { Dashboard } from "../../pages/employee/Dashboard";
 import { Orders } from "../../pages/employee/Orders";
-import { Customer } from "../../pages/employee/Customer"
+import { Customer } from "../../pages/employee/Customer";
 import { Drawer } from "../../pages/employee/Drawer";
 import { NewOrderModal } from "../NewOrderModal";
 import { PickupModal } from "../PickupModal";
@@ -20,7 +20,7 @@ export function LayoutWrapper({ page }) {
       items: 5,
       total: 450,
       status: "ready",
-      time: "09:30 AM"
+      time: "09:30 AM",
     },
     {
       id: "LS-02",
@@ -29,7 +29,7 @@ export function LayoutWrapper({ page }) {
       items: 8,
       total: 680,
       status: "ready",
-      time: "10:15 AM"
+      time: "10:15 AM",
     },
     {
       id: "LS-03",
@@ -38,7 +38,7 @@ export function LayoutWrapper({ page }) {
       items: 3,
       total: 275,
       status: "ready",
-      time: "11:00 AM"
+      time: "11:00 AM",
     },
     {
       id: "LS-04",
@@ -47,7 +47,7 @@ export function LayoutWrapper({ page }) {
       items: 12,
       total: 920,
       status: "ready",
-      time: "11:45 AM"
+      time: "11:45 AM",
     },
     {
       id: "LS-05",
@@ -56,7 +56,7 @@ export function LayoutWrapper({ page }) {
       items: 6,
       total: 530,
       status: "ready",
-      time: "12:30 PM"
+      time: "12:30 PM",
     },
     {
       id: "LS-06",
@@ -65,7 +65,7 @@ export function LayoutWrapper({ page }) {
       items: 4,
       total: 380,
       status: "ready",
-      time: "01:15 PM"
+      time: "01:15 PM",
     },
     {
       id: "LS-07",
@@ -74,22 +74,24 @@ export function LayoutWrapper({ page }) {
       items: 9,
       total: 740,
       status: "ready",
-      time: "02:00 PM"
+      time: "02:00 PM",
     },
   ]);
 
   const handleStatusChange = (orderId, newStatus) => {
-    setOrders(orders.map(order => 
-      order.id === orderId ? { ...order, status: newStatus } : order
-    ));
+    setOrders(
+      orders.map((order) =>
+        order.id === orderId ? { ...order, status: newStatus } : order,
+      ),
+    );
   };
 
   const renderPage = () => {
     switch (page) {
       case "dashboard":
         return (
-          <Dashboard 
-            orders={orders} 
+          <Dashboard
+            orders={orders}
             onStatusChange={handleStatusChange}
             onOpenNewOrder={() => setShowNewOrderModal(true)}
             onOpenPickup={() => setShowPickupModal(true)}
@@ -132,8 +134,8 @@ export function LayoutWrapper({ page }) {
   };
 
   return (
-    <Layout 
-      orders={orders} 
+    <Layout
+      orders={orders}
       onStatusChange={handleStatusChange}
       onOpenNewOrder={() => setShowNewOrderModal(true)}
       onOpenPickup={() => setShowPickupModal(true)}

@@ -15,7 +15,11 @@ import {
 } from "lucide-react";
 import { OrderDetailsModal } from "../../../components/OrderDetailsModal";
 
-export function Orders({ orders: propOrders, onStatusChange: propOnStatusChange, onOpenNewOrder }) {
+export function Orders({
+  orders: propOrders,
+  onStatusChange: propOnStatusChange,
+  onOpenNewOrder,
+}) {
   const [orders, setOrders] = useState(propOrders || []);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
@@ -36,8 +40,8 @@ export function Orders({ orders: propOrders, onStatusChange: propOnStatusChange,
     } else {
       setOrders(
         orders.map((order) =>
-          order.id === orderId ? { ...order, status: newStatus } : order
-        )
+          order.id === orderId ? { ...order, status: newStatus } : order,
+        ),
       );
     }
   };
@@ -50,12 +54,18 @@ export function Orders({ orders: propOrders, onStatusChange: propOnStatusChange,
 
   const getStatusColor = (status) => {
     switch (status) {
-      case "new": return "status-new";
-      case "washing": return "status-washing";
-      case "ready": return "status-ready";
-      case "delivered": return "status-delivered";
-      case "canceled": return "status-canceled";
-      default: return "status-new";
+      case "new":
+        return "status-new";
+      case "washing":
+        return "status-washing";
+      case "ready":
+        return "status-ready";
+      case "delivered":
+        return "status-delivered";
+      case "canceled":
+        return "status-canceled";
+      default:
+        return "status-new";
     }
   };
 
@@ -64,7 +74,12 @@ export function Orders({ orders: propOrders, onStatusChange: propOnStatusChange,
   const th =
     "p-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider border-b-2 border-slate-200";
 
-  const OrderTable = ({ orders, currentPage, setCurrentPage, emptyMessage }) => {
+  const OrderTable = ({
+    orders,
+    currentPage,
+    setCurrentPage,
+    emptyMessage,
+  }) => {
     const totalPages = Math.ceil(orders.length / itemsPerPage);
     const startIndex = (currentPage - 1) * itemsPerPage;
     const endIndex = startIndex + itemsPerPage;
@@ -111,8 +126,12 @@ export function Orders({ orders: propOrders, onStatusChange: propOnStatusChange,
                   </td>
                   <td className={td}>
                     <div className="flex flex-col gap-1">
-                      <span className="font-semibold text-slate-700">{order.customer}</span>
-                      <span className="text-slate-400 text-[0.8125rem]">{order.phone}</span>
+                      <span className="font-semibold text-slate-700">
+                        {order.customer}
+                      </span>
+                      <span className="text-slate-400 text-[0.8125rem]">
+                        {order.phone}
+                      </span>
                     </div>
                   </td>
                   <td className={td}>
@@ -126,7 +145,9 @@ export function Orders({ orders: propOrders, onStatusChange: propOnStatusChange,
                   <td className={td} onClick={(e) => e.stopPropagation()}>
                     <select
                       value={order.status}
-                      onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                      onChange={(e) =>
+                        handleStatusChange(order.id, e.target.value)
+                      }
                       className={`px-4 py-2 rounded-[100px] text-xs font-bold uppercase tracking-wider border-none cursor-pointer transition-all duration-200 focus:outline-none focus:shadow-[0_0_0_3px_rgba(0,0,0,0.1)] ${getStatusColor(order.status)}`}
                     >
                       <option value="new">New</option>
@@ -137,7 +158,9 @@ export function Orders({ orders: propOrders, onStatusChange: propOnStatusChange,
                     </select>
                   </td>
                   <td className={td}>
-                    <span className="text-slate-500 text-sm">{order.date || "Today"}</span>
+                    <span className="text-slate-500 text-sm">
+                      {order.date || "Today"}
+                    </span>
                   </td>
                   <td className={td}>
                     <span className="text-slate-400 text-sm">{order.time}</span>
@@ -215,7 +238,9 @@ export function Orders({ orders: propOrders, onStatusChange: propOnStatusChange,
             >
               Orders Management
             </h1>
-            <p className="text-slate-500 text-base">Track and manage all your laundry orders</p>
+            <p className="text-slate-500 text-base">
+              Track and manage all your laundry orders
+            </p>
           </div>
           <div className="flex gap-3 items-center max-md:w-full max-md:flex-col">
             <button className="action-btn flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-[0.9375rem] cursor-pointer transition-all duration-300 border-none bg-white text-slate-500 border-2 border-slate-200 hover:bg-slate-50 hover:border-slate-300 [&_svg]:w-[18px] [&_svg]:h-[18px] max-md:w-full max-md:justify-center">
@@ -316,7 +341,9 @@ export function Orders({ orders: propOrders, onStatusChange: propOnStatusChange,
       <div className="bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.3s_backwards] max-md:p-5">
         <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-slate-100 max-md:flex-col max-md:items-start max-md:gap-3">
           <div className="flex items-center gap-3">
-            <div className={`w-9 h-9 rounded-[10px] flex items-center justify-center [&_svg]:w-5 [&_svg]:h-5 [&_svg]:text-white ${sectionIconClass.today}`}>
+            <div
+              className={`w-9 h-9 rounded-[10px] flex items-center justify-center [&_svg]:w-5 [&_svg]:h-5 [&_svg]:text-white ${sectionIconClass.today}`}
+            >
               <Calendar />
             </div>
             <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-xl font-bold text-slate-900">
@@ -339,7 +366,9 @@ export function Orders({ orders: propOrders, onStatusChange: propOnStatusChange,
       <div className="bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.4s_backwards] max-md:p-5">
         <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-slate-100 max-md:flex-col max-md:items-start max-md:gap-3">
           <div className="flex items-center gap-3">
-            <div className={`w-9 h-9 rounded-[10px] flex items-center justify-center [&_svg]:w-5 [&_svg]:h-5 [&_svg]:text-white ${sectionIconClass.new}`}>
+            <div
+              className={`w-9 h-9 rounded-[10px] flex items-center justify-center [&_svg]:w-5 [&_svg]:h-5 [&_svg]:text-white ${sectionIconClass.new}`}
+            >
               <Package />
             </div>
             <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-xl font-bold text-slate-900">
@@ -362,7 +391,9 @@ export function Orders({ orders: propOrders, onStatusChange: propOnStatusChange,
       <div className="bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.5s_backwards] max-md:p-5">
         <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-slate-100 max-md:flex-col max-md:items-start max-md:gap-3">
           <div className="flex items-center gap-3">
-            <div className={`w-9 h-9 rounded-[10px] flex items-center justify-center [&_svg]:w-5 [&_svg]:h-5 [&_svg]:text-white ${sectionIconClass.washing}`}>
+            <div
+              className={`w-9 h-9 rounded-[10px] flex items-center justify-center [&_svg]:w-5 [&_svg]:h-5 [&_svg]:text-white ${sectionIconClass.washing}`}
+            >
               <Loader />
             </div>
             <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-xl font-bold text-slate-900">
@@ -385,7 +416,9 @@ export function Orders({ orders: propOrders, onStatusChange: propOnStatusChange,
       <div className="bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.6s_backwards] max-md:p-5">
         <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-slate-100 max-md:flex-col max-md:items-start max-md:gap-3">
           <div className="flex items-center gap-3">
-            <div className={`w-9 h-9 rounded-[10px] flex items-center justify-center [&_svg]:w-5 [&_svg]:h-5 [&_svg]:text-white ${sectionIconClass.ready}`}>
+            <div
+              className={`w-9 h-9 rounded-[10px] flex items-center justify-center [&_svg]:w-5 [&_svg]:h-5 [&_svg]:text-white ${sectionIconClass.ready}`}
+            >
               <CheckCircle />
             </div>
             <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-xl font-bold text-slate-900">
@@ -408,7 +441,9 @@ export function Orders({ orders: propOrders, onStatusChange: propOnStatusChange,
       <div className="bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.7s_backwards] max-md:p-5">
         <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-slate-100 max-md:flex-col max-md:items-start max-md:gap-3">
           <div className="flex items-center gap-3">
-            <div className={`w-9 h-9 rounded-[10px] flex items-center justify-center [&_svg]:w-5 [&_svg]:h-5 [&_svg]:text-white ${sectionIconClass.delivered}`}>
+            <div
+              className={`w-9 h-9 rounded-[10px] flex items-center justify-center [&_svg]:w-5 [&_svg]:h-5 [&_svg]:text-white ${sectionIconClass.delivered}`}
+            >
               <CheckCircle />
             </div>
             <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-xl font-bold text-slate-900">

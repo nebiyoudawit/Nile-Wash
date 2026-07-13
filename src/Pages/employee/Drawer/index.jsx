@@ -21,38 +21,219 @@ import dashenLogo from "../../../assets/bank logos/dashen.png";
 import telebirrLogo from "../../../assets/bank logos/tele.png";
 
 const PAYMENT_METHODS = [
-  { key: "cash",      label: "Cash",        icon: Banknote,   color: "#2596BE", bg: "#f0fdf4" },
-  { key: "telebirr",  label: "Telebirr",    icon: Smartphone, logo: telebirrLogo, color: "#8b5cf6", bg: "#f5f3ff" },
-  { key: "cbe",       label: "CBE Birr",    icon: Building2,  logo: cbeLogo,      color: "#C79E70", bg: "#eff6ff" },
-  { key: "zemen",     label: "Zemen Bank",  icon: Building2,  logo: zemenLogo,    color: "#EC1C25", bg: "#fffbeb" },
-  { key: "dashen",    label: "Dashen Bank", icon: Building2,  logo: dashenLogo,   color: "#162365", bg: "#f0f9ff" },
-  { key: "abyssinia", label: "Abyssinia",   icon: Building2,  logo: boa,          color: "#EFAD14", bg: "#fdf4ff" },
+  {
+    key: "cash",
+    label: "Cash",
+    icon: Banknote,
+    color: "#2596BE",
+    bg: "#f0fdf4",
+  },
+  {
+    key: "telebirr",
+    label: "Telebirr",
+    icon: Smartphone,
+    logo: telebirrLogo,
+    color: "#8b5cf6",
+    bg: "#f5f3ff",
+  },
+  {
+    key: "cbe",
+    label: "CBE Birr",
+    icon: Building2,
+    logo: cbeLogo,
+    color: "#C79E70",
+    bg: "#eff6ff",
+  },
+  {
+    key: "zemen",
+    label: "Zemen Bank",
+    icon: Building2,
+    logo: zemenLogo,
+    color: "#EC1C25",
+    bg: "#fffbeb",
+  },
+  {
+    key: "dashen",
+    label: "Dashen Bank",
+    icon: Building2,
+    logo: dashenLogo,
+    color: "#162365",
+    bg: "#f0f9ff",
+  },
+  {
+    key: "abyssinia",
+    label: "Abyssinia",
+    icon: Building2,
+    logo: boa,
+    color: "#EFAD14",
+    bg: "#fdf4ff",
+  },
 ];
 
 const PAYMENT_ACCOUNTS = [
-  { method: "telebirr",  type: "phone",   label: "Telebirr",     value: "+251 911 234 567",    name: "Nile Wash",     icon: Smartphone, logo: telebirrLogo, color: "#2596BE", bg: "#f5f3ff" },
-  { method: "cbe",       type: "account", label: "CBE Birr",     value: "1000 4567 8901 2345", name: "Nile Wash PLC", icon: Building2,  logo: cbeLogo,      color: "#C79E70", bg: "#eff6ff" },
-  { method: "Zemen",     type: "account", label: "Zemen Bank",   value: "0123 4567 8901",      name: "Nile Wash PLC", icon: Building2,  logo: zemenLogo,    color: "#EC1C25", bg: "#fffbeb" },
-  { method: "dashen",    type: "account", label: "Dashen Bank",  value: "0112 2334 4556",      name: "Nile Wash PLC", icon: Building2,  logo: dashenLogo,   color: "#162365", bg: "#f0f9ff" },
-  { method: "abyssinia", type: "account", label: "Abyssinia",    value: "1234 5678 9012",      name: "Nile Wash PLC", icon: Building2,  logo: boa,          color: "#EFAD14", bg: "#fdf4ff" },
+  {
+    method: "telebirr",
+    type: "phone",
+    label: "Telebirr",
+    value: "+251 911 234 567",
+    name: "Nile Wash",
+    icon: Smartphone,
+    logo: telebirrLogo,
+    color: "#2596BE",
+    bg: "#f5f3ff",
+  },
+  {
+    method: "cbe",
+    type: "account",
+    label: "CBE Birr",
+    value: "1000 4567 8901 2345",
+    name: "Nile Wash PLC",
+    icon: Building2,
+    logo: cbeLogo,
+    color: "#C79E70",
+    bg: "#eff6ff",
+  },
+  {
+    method: "Zemen",
+    type: "account",
+    label: "Zemen Bank",
+    value: "0123 4567 8901",
+    name: "Nile Wash PLC",
+    icon: Building2,
+    logo: zemenLogo,
+    color: "#EC1C25",
+    bg: "#fffbeb",
+  },
+  {
+    method: "dashen",
+    type: "account",
+    label: "Dashen Bank",
+    value: "0112 2334 4556",
+    name: "Nile Wash PLC",
+    icon: Building2,
+    logo: dashenLogo,
+    color: "#162365",
+    bg: "#f0f9ff",
+  },
+  {
+    method: "abyssinia",
+    type: "account",
+    label: "Abyssinia",
+    value: "1234 5678 9012",
+    name: "Nile Wash PLC",
+    icon: Building2,
+    logo: boa,
+    color: "#EFAD14",
+    bg: "#fdf4ff",
+  },
 ];
 
 const MOCK_TRANSACTIONS = [
-  { id: "TXN-001", time: "08:14", orderId: "LS-021", method: "cash",      amount: 320 },
-  { id: "TXN-002", time: "08:47", orderId: "LS-018", method: "telebirr",  amount: 180 },
-  { id: "TXN-003", time: "09:03", orderId: "LS-022", method: "cbe",       amount: 450 },
-  { id: "TXN-004", time: "09:31", orderId: "LS-019", method: "cash",      amount: 260 },
-  { id: "TXN-005", time: "10:05", orderId: "LS-023", method: "zemen",     amount: 390 },
-  { id: "TXN-006", time: "10:28", orderId: "LS-015", method: "cash",      amount: 140 },
-  { id: "TXN-007", time: "11:00", orderId: "LS-024", method: "telebirr",  amount: 510 },
-  { id: "TXN-008", time: "11:42", orderId: "LS-020", method: "dashen",    amount: 220 },
-  { id: "TXN-009", time: "12:15", orderId: "LS-025", method: "cash",      amount: 370 },
-  { id: "TXN-010", time: "13:02", orderId: "LS-026", method: "abyssinia", amount: 290 },
-  { id: "TXN-011", time: "13:44", orderId: "LS-027", method: "cbe",       amount: 480 },
-  { id: "TXN-012", time: "14:20", orderId: "LS-028", method: "cash",      amount: 160 },
-  { id: "TXN-013", time: "14:55", orderId: "LS-029", method: "telebirr",  amount: 340 },
-  { id: "TXN-014", time: "15:30", orderId: "LS-030", method: "zemen",     amount: 270 },
-  { id: "TXN-015", time: "16:08", orderId: "LS-031", method: "cash",      amount: 430 },
+  {
+    id: "TXN-001",
+    time: "08:14",
+    orderId: "LS-021",
+    method: "cash",
+    amount: 320,
+  },
+  {
+    id: "TXN-002",
+    time: "08:47",
+    orderId: "LS-018",
+    method: "telebirr",
+    amount: 180,
+  },
+  {
+    id: "TXN-003",
+    time: "09:03",
+    orderId: "LS-022",
+    method: "cbe",
+    amount: 450,
+  },
+  {
+    id: "TXN-004",
+    time: "09:31",
+    orderId: "LS-019",
+    method: "cash",
+    amount: 260,
+  },
+  {
+    id: "TXN-005",
+    time: "10:05",
+    orderId: "LS-023",
+    method: "zemen",
+    amount: 390,
+  },
+  {
+    id: "TXN-006",
+    time: "10:28",
+    orderId: "LS-015",
+    method: "cash",
+    amount: 140,
+  },
+  {
+    id: "TXN-007",
+    time: "11:00",
+    orderId: "LS-024",
+    method: "telebirr",
+    amount: 510,
+  },
+  {
+    id: "TXN-008",
+    time: "11:42",
+    orderId: "LS-020",
+    method: "dashen",
+    amount: 220,
+  },
+  {
+    id: "TXN-009",
+    time: "12:15",
+    orderId: "LS-025",
+    method: "cash",
+    amount: 370,
+  },
+  {
+    id: "TXN-010",
+    time: "13:02",
+    orderId: "LS-026",
+    method: "abyssinia",
+    amount: 290,
+  },
+  {
+    id: "TXN-011",
+    time: "13:44",
+    orderId: "LS-027",
+    method: "cbe",
+    amount: 480,
+  },
+  {
+    id: "TXN-012",
+    time: "14:20",
+    orderId: "LS-028",
+    method: "cash",
+    amount: 160,
+  },
+  {
+    id: "TXN-013",
+    time: "14:55",
+    orderId: "LS-029",
+    method: "telebirr",
+    amount: 340,
+  },
+  {
+    id: "TXN-014",
+    time: "15:30",
+    orderId: "LS-030",
+    method: "zemen",
+    amount: 270,
+  },
+  {
+    id: "TXN-015",
+    time: "16:08",
+    orderId: "LS-031",
+    method: "cash",
+    amount: 430,
+  },
 ];
 
 const OPENING_CASH = 1000;
@@ -123,18 +304,28 @@ export function Drawer() {
   });
 
   const todayTotal = transactions.reduce((s, t) => s + t.amount, 0);
-  const cashTotal = transactions.filter((t) => t.method === "cash").reduce((s, t) => s + t.amount, 0);
+  const cashTotal = transactions
+    .filter((t) => t.method === "cash")
+    .reduce((s, t) => s + t.amount, 0);
   const expectedCash = OPENING_CASH + cashTotal;
 
   const breakdown = PAYMENT_METHODS.map((pm) => {
     const txns = transactions.filter((t) => t.method === pm.key);
-    return { ...pm, count: txns.length, total: txns.reduce((s, t) => s + t.amount, 0) };
+    return {
+      ...pm,
+      count: txns.length,
+      total: txns.reduce((s, t) => s + t.amount, 0),
+    };
   }).filter((pm) => pm.count > 0);
 
   const totalPages = Math.ceil(transactions.length / itemsPerPage);
-  const paginated = transactions.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+  const paginated = transactions.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage,
+  );
 
-  const methodMeta = (key) => PAYMENT_METHODS.find((p) => p.key === key) || PAYMENT_METHODS[0];
+  const methodMeta = (key) =>
+    PAYMENT_METHODS.find((p) => p.key === key) || PAYMENT_METHODS[0];
 
   return (
     <div className="font-['Inter',sans-serif] animate-[fadeIn_0.5s_ease-out]">
@@ -166,10 +357,34 @@ export function Drawer() {
       {/* ── Top summary strip ── */}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4 mb-8">
         {[
-          { label: "Total Transactions", value: transactions.length,                       icon: Receipt,    iconColor: "#1D4771", bg: "rgba(29,71,113,0.08)" },
-          { label: "Today's Revenue",    value: `${todayTotal.toLocaleString()} Birr`,     icon: TrendingUp, iconColor: "#10b981", bg: "rgba(16,185,129,0.08)" },
-          { label: "Cash Collected",     value: `${cashTotal.toLocaleString()} Birr`,      icon: Banknote,   iconColor: "#f59e0b", bg: "rgba(245,158,11,0.08)" },
-          { label: "Expected in Drawer", value: `${expectedCash.toLocaleString()} Birr`,   icon: Wallet,     iconColor: "#54B6C3", bg: "rgba(84,182,195,0.08)" },
+          {
+            label: "Total Transactions",
+            value: transactions.length,
+            icon: Receipt,
+            iconColor: "#1D4771",
+            bg: "rgba(29,71,113,0.08)",
+          },
+          {
+            label: "Today's Revenue",
+            value: `${todayTotal.toLocaleString()} Birr`,
+            icon: TrendingUp,
+            iconColor: "#10b981",
+            bg: "rgba(16,185,129,0.08)",
+          },
+          {
+            label: "Cash Collected",
+            value: `${cashTotal.toLocaleString()} Birr`,
+            icon: Banknote,
+            iconColor: "#f59e0b",
+            bg: "rgba(245,158,11,0.08)",
+          },
+          {
+            label: "Expected in Drawer",
+            value: `${expectedCash.toLocaleString()} Birr`,
+            icon: Wallet,
+            iconColor: "#54B6C3",
+            bg: "rgba(84,182,195,0.08)",
+          },
         ].map(({ label, value, icon: Icon, iconColor, bg }, i) => (
           <div
             key={label}
@@ -196,14 +411,10 @@ export function Drawer() {
 
       {/* ── Main content: left + right columns ── */}
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-6 items-start">
-
         {/* ── Left column ── */}
         <div className="flex flex-col gap-6">
-
           {/* ── Transactions Table ── */}
-          <div
-            className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.5s_ease-out_0.28s_backwards]"
-          >
+          <div className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.5s_ease-out_0.28s_backwards]">
             <div className="px-6 pt-6 pb-5 border-b border-slate-100 flex justify-between items-center">
               <div>
                 <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-lg text-slate-900 mb-0.5">
@@ -215,7 +426,9 @@ export function Drawer() {
               </div>
               <div className="flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-50 rounded-[100px]">
                 <CheckCircle size={14} className="text-emerald-500" />
-                <span className="text-[0.8125rem] font-semibold text-emerald-500">Live</span>
+                <span className="text-[0.8125rem] font-semibold text-emerald-500">
+                  Live
+                </span>
               </div>
             </div>
 
@@ -265,14 +478,20 @@ export function Drawer() {
                             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[100px] text-xs font-bold uppercase tracking-[0.05em] whitespace-nowrap"
                             style={{ background: m.bg, color: m.color }}
                           >
-                            <MethodIconBox item={m} boxSize={14} iconSize={12} />
+                            <MethodIconBox
+                              item={m}
+                              boxSize={14}
+                              iconSize={12}
+                            />
                             {m.label}
                           </span>
                         </td>
                         <td className="px-5 py-4 text-right text-[0.9375rem] border-b border-slate-100 align-middle">
                           <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-emerald-500 text-base">
                             {txn.amount.toLocaleString()}
-                            <span className="font-medium text-[0.8rem] text-slate-400 ml-1">Birr</span>
+                            <span className="font-medium text-[0.8rem] text-slate-400 ml-1">
+                              Birr
+                            </span>
                           </span>
                         </td>
                       </tr>
@@ -286,9 +505,20 @@ export function Drawer() {
             <div className="flex justify-between items-center px-6 py-4 border-t border-slate-100">
               <p className="text-[0.8125rem] text-slate-400">
                 Showing{" "}
-                <strong className="text-slate-700">{Math.min((currentPage - 1) * itemsPerPage + 1, transactions.length)}</strong>–
-                <strong className="text-slate-700">{Math.min(currentPage * itemsPerPage, transactions.length)}</strong> of{" "}
-                <strong className="text-slate-700">{transactions.length}</strong>
+                <strong className="text-slate-700">
+                  {Math.min(
+                    (currentPage - 1) * itemsPerPage + 1,
+                    transactions.length,
+                  )}
+                </strong>
+                –
+                <strong className="text-slate-700">
+                  {Math.min(currentPage * itemsPerPage, transactions.length)}
+                </strong>{" "}
+                of{" "}
+                <strong className="text-slate-700">
+                  {transactions.length}
+                </strong>
               </p>
               <div className="flex items-center gap-1">
                 <button
@@ -298,24 +528,29 @@ export function Drawer() {
                 >
                   <ChevronLeft size={16} />
                 </button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                  <button
-                    key={page}
-                    onClick={() => setCurrentPage(page)}
-                    className={`w-8 h-8 rounded-lg border-none cursor-pointer font-semibold text-sm transition-all duration-150 font-['Inter',sans-serif] ${
-                      currentPage === page
-                        ? "text-white"
-                        : "bg-transparent text-slate-500 hover:bg-slate-50"
-                    }`}
-                    style={
-                      currentPage === page
-                        ? { background: "linear-gradient(135deg,#1D4771,#54B6C3)" }
-                        : undefined
-                    }
-                  >
-                    {page}
-                  </button>
-                ))}
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                  (page) => (
+                    <button
+                      key={page}
+                      onClick={() => setCurrentPage(page)}
+                      className={`w-8 h-8 rounded-lg border-none cursor-pointer font-semibold text-sm transition-all duration-150 font-['Inter',sans-serif] ${
+                        currentPage === page
+                          ? "text-white"
+                          : "bg-transparent text-slate-500 hover:bg-slate-50"
+                      }`}
+                      style={
+                        currentPage === page
+                          ? {
+                              background:
+                                "linear-gradient(135deg,#1D4771,#54B6C3)",
+                            }
+                          : undefined
+                      }
+                    >
+                      {page}
+                    </button>
+                  ),
+                )}
                 <button
                   onClick={() => setCurrentPage((p) => p + 1)}
                   disabled={currentPage === totalPages}
@@ -328,14 +563,14 @@ export function Drawer() {
           </div>
 
           {/* ── Payment Accounts ── */}
-          <div
-            className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden animate-[slideUp_0.5s_ease-out_0.35s_backwards]"
-          >
+          <div className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden animate-[slideUp_0.5s_ease-out_0.35s_backwards]">
             <div className="px-6 py-5 border-b border-slate-100">
               <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-lg text-slate-900 mb-0.5">
                 Payment Accounts
               </h2>
-              <p className="text-[0.8125rem] text-slate-400">Show customers where to send payments</p>
+              <p className="text-[0.8125rem] text-slate-400">
+                Show customers where to send payments
+              </p>
             </div>
             <div className="p-3.5">
               {PAYMENT_ACCOUNTS.map((acct) => {
@@ -345,7 +580,12 @@ export function Drawer() {
                     key={acct.method}
                     className="flex items-center gap-3 px-2.5 py-3.5 border-b border-slate-100 last:border-b-0"
                   >
-                    <MethodIconBox item={acct} boxSize={38} iconSize={17} className="rounded-[10px]" />
+                    <MethodIconBox
+                      item={acct}
+                      boxSize={38}
+                      iconSize={17}
+                      className="rounded-[10px]"
+                    />
                     <div className="flex-1 min-w-0">
                       <p
                         className="text-xs font-bold uppercase tracking-[0.05em] mb-0.5"
@@ -356,7 +596,9 @@ export function Drawer() {
                       <p className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900 text-[0.9375rem] tracking-[0.03em]">
                         {acct.value}
                       </p>
-                      <p className="text-xs text-slate-400 mt-0.5">{acct.name}</p>
+                      <p className="text-xs text-slate-400 mt-0.5">
+                        {acct.name}
+                      </p>
                     </div>
                     <button
                       onClick={() => handleCopy(acct.value, acct.method)}
@@ -379,16 +621,15 @@ export function Drawer() {
 
         {/* ── Right column ── */}
         <div className="flex flex-col gap-6">
-
           {/* Payment Breakdown */}
-          <div
-            className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.5s_ease-out_0.35s_backwards]"
-          >
+          <div className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.5s_ease-out_0.35s_backwards]">
             <div className="px-6 pt-6 pb-4 border-b border-slate-100">
               <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-lg text-slate-900 mb-0.5">
                 Payment Breakdown
               </h2>
-              <p className="text-[0.8125rem] text-slate-400">By payment method</p>
+              <p className="text-[0.8125rem] text-slate-400">
+                By payment method
+              </p>
             </div>
 
             <div className="p-3">
@@ -411,14 +652,17 @@ export function Drawer() {
                   className="grid grid-cols-[1fr_auto_auto] gap-2 items-center px-5 py-4 rounded-xl transition-colors duration-150 hover:bg-slate-50"
                 >
                   <div className="flex items-center gap-2.5">
-                    <MethodIconBox item={pm} boxSize={34} iconSize={16} className="rounded-[10px]" />
+                    <MethodIconBox
+                      item={pm}
+                      boxSize={34}
+                      iconSize={16}
+                      className="rounded-[10px]"
+                    />
                     <span className="font-semibold text-slate-700 text-[0.9375rem]">
                       {pm.label}
                     </span>
                   </div>
-                  <span
-                    className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-500 text-center min-w-[36px] text-[0.9375rem]"
-                  >
+                  <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-500 text-center min-w-[36px] text-[0.9375rem]">
                     {pm.count}
                   </span>
                   <span
@@ -446,9 +690,7 @@ export function Drawer() {
           </div>
 
           {/* Cash Summary */}
-          <div
-            className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden animate-[slideUp_0.5s_ease-out_0.42s_backwards]"
-          >
+          <div className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden animate-[slideUp_0.5s_ease-out_0.42s_backwards]">
             {/* Header bar */}
             <div
               className="px-6 py-5 flex items-center gap-3"
@@ -470,14 +712,26 @@ export function Drawer() {
 
             <div className="px-6 py-5 flex flex-col gap-0">
               {[
-                { label: "Opening Balance", value: OPENING_CASH,                        color: "#475569", bold: false },
-                { label: "Cash Collected",  value: `+ ${cashTotal.toLocaleString()}`,   color: "#10b981", bold: false },
+                {
+                  label: "Opening Balance",
+                  value: OPENING_CASH,
+                  color: "#475569",
+                  bold: false,
+                },
+                {
+                  label: "Cash Collected",
+                  value: `+ ${cashTotal.toLocaleString()}`,
+                  color: "#10b981",
+                  bold: false,
+                },
               ].map(({ label, value, color, bold }) => (
                 <div
                   key={label}
                   className="flex justify-between items-center py-3 border-b border-dashed border-slate-200"
                 >
-                  <span className="text-slate-500 text-[0.9375rem]">{label}</span>
+                  <span className="text-slate-500 text-[0.9375rem]">
+                    {label}
+                  </span>
                   <span
                     className={`font-['Plus_Jakarta_Sans',sans-serif] ${bold ? "font-extrabold" : "font-semibold"} text-[0.9375rem]`}
                     style={{ color }}
@@ -493,7 +747,8 @@ export function Drawer() {
               <div
                 className="flex justify-between items-center px-5 py-[1.125rem] mt-3 rounded-[14px]"
                 style={{
-                  background: "linear-gradient(135deg,rgba(29,71,113,0.06),rgba(84,182,195,0.06))",
+                  background:
+                    "linear-gradient(135deg,rgba(29,71,113,0.06),rgba(84,182,195,0.06))",
                   border: "1.5px solid rgba(84,182,195,0.25)",
                 }}
               >
@@ -501,7 +756,9 @@ export function Drawer() {
                   <p className="text-xs font-bold text-[#1D4771] uppercase tracking-[0.06em] mb-0.5">
                     Expected in Drawer
                   </p>
-                  <p className="text-xs text-slate-400">Opening + cash collected</p>
+                  <p className="text-xs text-slate-400">
+                    Opening + cash collected
+                  </p>
                 </div>
                 <div className="text-right">
                   <p className="font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-2xl text-[#1D4771] leading-tight">
@@ -515,7 +772,8 @@ export function Drawer() {
               <div
                 className="flex justify-between items-center px-5 py-[1.125rem] mt-3 rounded-[14px]"
                 style={{
-                  background: "linear-gradient(135deg,rgba(16,185,129,0.06),rgba(16,185,129,0.03))",
+                  background:
+                    "linear-gradient(135deg,rgba(16,185,129,0.06),rgba(16,185,129,0.03))",
                   border: "1.5px solid rgba(16,185,129,0.2)",
                 }}
               >

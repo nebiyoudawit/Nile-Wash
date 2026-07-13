@@ -1,31 +1,149 @@
 import { useState } from "react";
 import {
-  X, Search, Phone, Hash, CheckCircle, Waves, Package,
-  CreditCard, DollarSign, ArrowLeft, AlertTriangle, ChevronRight, BadgeCheck,
+  X,
+  Search,
+  Phone,
+  Hash,
+  CheckCircle,
+  Waves,
+  Package,
+  CreditCard,
+  DollarSign,
+  ArrowLeft,
+  AlertTriangle,
+  ChevronRight,
+  BadgeCheck,
 } from "lucide-react";
 
 const MOCK_ORDERS = [
-  { id: "LS-007", customerId: "C001", customerName: "Abebe Kebede",     customerPhone: "+251 911 234 567", status: "ready",   items: 5, total: 241, paidNow: 61,  balanceDue: 180, createdDate: "Feb 10, 2026", pickupDate: "Feb 17, 2026" },
-  { id: "LS-003", customerId: "C002", customerName: "Tigist Alemayehu", customerPhone: "+251 922 345 678", status: "washing", items: 2, total: 240, paidNow: 0,   balanceDue: 240, createdDate: "Feb 12, 2026", pickupDate: "Feb 18, 2026" },
-  { id: "LS-004", customerId: "C003", customerName: "Dawit Haile",      customerPhone: "+251 933 456 789", status: "new",     items: 1, total: 180, paidNow: 180, balanceDue: 0,   createdDate: "Feb 16, 2026", pickupDate: "Feb 19, 2026" },
-  { id: "LS-009", customerId: "C005", customerName: "Yonas Tesfaye",    customerPhone: "+251 955 678 901", status: "ready",   items: 4, total: 918, paidNow: 458, balanceDue: 460, createdDate: "Feb 17, 2026", pickupDate: "Feb 17, 2026" },
-  { id: "LS-011", customerId: "C007", customerName: "Biruk Tadesse",    customerPhone: "+251 977 890 123", status: "ready",   items: 1, total: 135, paidNow: 135, balanceDue: 0,   createdDate: "Feb 13, 2026", pickupDate: "Feb 17, 2026" },
-  { id: "LS-014", customerId: "C009", customerName: "Kedir Hussain",    customerPhone: "+251 999 012 345", status: "washing", items: 2, total: 200, paidNow: 50,  balanceDue: 150, createdDate: "Feb 14, 2026", pickupDate: "Feb 18, 2026" },
+  {
+    id: "LS-007",
+    customerId: "C001",
+    customerName: "Abebe Kebede",
+    customerPhone: "+251 911 234 567",
+    status: "ready",
+    items: 5,
+    total: 241,
+    paidNow: 61,
+    balanceDue: 180,
+    createdDate: "Feb 10, 2026",
+    pickupDate: "Feb 17, 2026",
+  },
+  {
+    id: "LS-003",
+    customerId: "C002",
+    customerName: "Tigist Alemayehu",
+    customerPhone: "+251 922 345 678",
+    status: "washing",
+    items: 2,
+    total: 240,
+    paidNow: 0,
+    balanceDue: 240,
+    createdDate: "Feb 12, 2026",
+    pickupDate: "Feb 18, 2026",
+  },
+  {
+    id: "LS-004",
+    customerId: "C003",
+    customerName: "Dawit Haile",
+    customerPhone: "+251 933 456 789",
+    status: "new",
+    items: 1,
+    total: 180,
+    paidNow: 180,
+    balanceDue: 0,
+    createdDate: "Feb 16, 2026",
+    pickupDate: "Feb 19, 2026",
+  },
+  {
+    id: "LS-009",
+    customerId: "C005",
+    customerName: "Yonas Tesfaye",
+    customerPhone: "+251 955 678 901",
+    status: "ready",
+    items: 4,
+    total: 918,
+    paidNow: 458,
+    balanceDue: 460,
+    createdDate: "Feb 17, 2026",
+    pickupDate: "Feb 17, 2026",
+  },
+  {
+    id: "LS-011",
+    customerId: "C007",
+    customerName: "Biruk Tadesse",
+    customerPhone: "+251 977 890 123",
+    status: "ready",
+    items: 1,
+    total: 135,
+    paidNow: 135,
+    balanceDue: 0,
+    createdDate: "Feb 13, 2026",
+    pickupDate: "Feb 17, 2026",
+  },
+  {
+    id: "LS-014",
+    customerId: "C009",
+    customerName: "Kedir Hussain",
+    customerPhone: "+251 999 012 345",
+    status: "washing",
+    items: 2,
+    total: 200,
+    paidNow: 50,
+    balanceDue: 150,
+    createdDate: "Feb 14, 2026",
+    pickupDate: "Feb 18, 2026",
+  },
 ];
 
-const BANKS = ["CBE Birr", "Telebirr", "Awash Bank", "Dashen Bank", "Abyssinia Bank"];
+const BANKS = [
+  "CBE Birr",
+  "Telebirr",
+  "Awash Bank",
+  "Dashen Bank",
+  "Abyssinia Bank",
+];
 
 // Status colors as Tailwind arbitrary classes
 const STATUS_META = {
-  ready:     { label: "Ready",     bg: "bg-[#d1fae5]", text: "text-[#065f46]", border: "border-[#6ee7b7]" },
-  washing:   { label: "Washing",   bg: "bg-[#fef3c7]", text: "text-[#92400e]", border: "border-[#fcd34d]" },
-  new:       { label: "Received",  bg: "bg-[#dbeafe]", text: "text-[#1e40af]", border: "border-[#93c5fd]" },
-  delivered: { label: "Delivered", bg: "bg-[#f1f5f9]", text: "text-[#475569]", border: "border-[#cbd5e1]" },
-  canceled:  { label: "Canceled",  bg: "bg-[#fee2e2]", text: "text-[#991b1b]", border: "border-[#fca5a5]" },
+  ready: {
+    label: "Ready",
+    bg: "bg-[#d1fae5]",
+    text: "text-[#065f46]",
+    border: "border-[#6ee7b7]",
+  },
+  washing: {
+    label: "Washing",
+    bg: "bg-[#fef3c7]",
+    text: "text-[#92400e]",
+    border: "border-[#fcd34d]",
+  },
+  new: {
+    label: "Received",
+    bg: "bg-[#dbeafe]",
+    text: "text-[#1e40af]",
+    border: "border-[#93c5fd]",
+  },
+  delivered: {
+    label: "Delivered",
+    bg: "bg-[#f1f5f9]",
+    text: "text-[#475569]",
+    border: "border-[#cbd5e1]",
+  },
+  canceled: {
+    label: "Canceled",
+    bg: "bg-[#fee2e2]",
+    text: "text-[#991b1b]",
+    border: "border-[#fca5a5]",
+  },
 };
 
 const STATUS_ICON = {
-  ready: CheckCircle, washing: Waves, new: Package, delivered: BadgeCheck, canceled: X,
+  ready: CheckCircle,
+  washing: Waves,
+  new: Package,
+  delivered: BadgeCheck,
+  canceled: X,
 };
 
 const sm = (s) => STATUS_META[s] || STATUS_META.new;
@@ -49,8 +167,14 @@ export function TakePaymentModal({ isOpen, onClose }) {
   const [bankAmount, setBankAmount] = useState("");
 
   const resetAll = () => {
-    setScreen("search"); setQuery(""); setResults(null); setSelectedOrder(null);
-    setPayMethod(""); setCashReceived(""); setSelectedBank(""); setBankAmount("");
+    setScreen("search");
+    setQuery("");
+    setResults(null);
+    setSelectedOrder(null);
+    setPayMethod("");
+    setCashReceived("");
+    setSelectedBank("");
+    setBankAmount("");
   };
 
   if (!isOpen) return null;
@@ -59,30 +183,43 @@ export function TakePaymentModal({ isOpen, onClose }) {
     const q = query.trim();
     if (!q) return;
     if (queryType === "id") {
-      const found = MOCK_ORDERS.find((o) => o.id.toLowerCase() === q.toLowerCase());
+      const found = MOCK_ORDERS.find(
+        (o) => o.id.toLowerCase() === q.toLowerCase(),
+      );
       setResults(found ? [found] : []);
     } else {
       const found = MOCK_ORDERS.filter(
         (o) =>
           o.customerPhone.replace(/\s/g, "").includes(q.replace(/\s/g, "")) ||
-          o.customerName.toLowerCase().includes(q.toLowerCase())
+          o.customerName.toLowerCase().includes(q.toLowerCase()),
       );
       found.sort((a, b) => b.balanceDue - a.balanceDue);
       setResults(found);
     }
   };
 
-  const handleSelectOrder = (order) => { setSelectedOrder(order); setScreen("main"); };
+  const handleSelectOrder = (order) => {
+    setSelectedOrder(order);
+    setScreen("main");
+  };
 
   const balanceDue = selectedOrder?.balanceDue ?? 0;
   const paymentAmount =
-    payMethod === "cash" ? Math.min(balanceDue, Number(cashReceived) || 0) :
-    payMethod === "bank" ? Math.min(balanceDue, Number(bankAmount) || 0) : 0;
-  const cashChange = payMethod === "cash" && cashReceived ? Math.max(0, Number(cashReceived) - balanceDue) : 0;
+    payMethod === "cash"
+      ? Math.min(balanceDue, Number(cashReceived) || 0)
+      : payMethod === "bank"
+        ? Math.min(balanceDue, Number(bankAmount) || 0)
+        : 0;
+  const cashChange =
+    payMethod === "cash" && cashReceived
+      ? Math.max(0, Number(cashReceived) - balanceDue)
+      : 0;
   const newBalanceDue = Math.max(0, balanceDue - paymentAmount);
   const canRecord = selectedOrder && payMethod && paymentAmount > 0;
 
-  const handleRecord = () => { if (canRecord) setScreen("done"); };
+  const handleRecord = () => {
+    if (canRecord) setScreen("done");
+  };
 
   const SectionHead = ({ icon, text }) => (
     <div className="flex items-center gap-2 mb-4">
@@ -118,7 +255,13 @@ export function TakePaymentModal({ isOpen, onClose }) {
           <div className="flex items-center gap-[0.875rem]">
             {screen === "main" && (
               <button
-                onClick={() => { setScreen("search"); setSelectedOrder(null); setPayMethod(""); setCashReceived(""); setBankAmount(""); }}
+                onClick={() => {
+                  setScreen("search");
+                  setSelectedOrder(null);
+                  setPayMethod("");
+                  setCashReceived("");
+                  setBankAmount("");
+                }}
                 className="w-8 h-8 rounded-lg border-none flex items-center justify-center mr-1 text-white cursor-pointer bg-[rgba(255,255,255,0.12)]"
               >
                 <ArrowLeft size={16} />
@@ -129,10 +272,18 @@ export function TakePaymentModal({ isOpen, onClose }) {
             </div>
             <div>
               <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-[1.1875rem] text-white">
-                {screen === "search" ? "Take Payment" : screen === "done" ? "Payment Recorded" : `Payment — ${selectedOrder?.id}`}
+                {screen === "search"
+                  ? "Take Payment"
+                  : screen === "done"
+                    ? "Payment Recorded"
+                    : `Payment — ${selectedOrder?.id}`}
               </h2>
               <p className="text-[0.8125rem] text-[rgba(255,255,255,0.45)] mt-[0.1rem]">
-                {screen === "search" ? "Search by phone or order ID" : screen === "done" ? "Balance updated" : selectedOrder?.customerName}
+                {screen === "search"
+                  ? "Search by phone or order ID"
+                  : screen === "done"
+                    ? "Balance updated"
+                    : selectedOrder?.customerName}
               </p>
             </div>
           </div>
@@ -150,12 +301,20 @@ export function TakePaymentModal({ isOpen, onClose }) {
             {/* Toggle */}
             <div className="flex gap-2 mb-[1.25rem] bg-slate-200 rounded-xl p-1">
               {[
-                { v: "phone", icon: <Phone size={14} />, label: "Phone / Name" },
+                {
+                  v: "phone",
+                  icon: <Phone size={14} />,
+                  label: "Phone / Name",
+                },
                 { v: "id", icon: <Hash size={14} />, label: "Order ID" },
               ].map((opt) => (
                 <button
                   key={opt.v}
-                  onClick={() => { setQueryType(opt.v); setQuery(""); setResults(null); }}
+                  onClick={() => {
+                    setQueryType(opt.v);
+                    setQuery("");
+                    setResults(null);
+                  }}
                   className={`flex-1 py-[0.625rem] px-[0.875rem] rounded-[9px] border-none font-semibold text-[0.875rem] cursor-pointer flex items-center justify-center gap-[0.375rem] transition-all duration-150 font-['Inter',sans-serif] ${
                     queryType === opt.v
                       ? "bg-white text-[#1D4771] shadow-[0_1px_4px_rgba(0,0,0,0.08)]"
@@ -184,7 +343,11 @@ export function TakePaymentModal({ isOpen, onClose }) {
                 )}
                 <input
                   className={`${inputBase} pl-10`}
-                  placeholder={queryType === "phone" ? "+251 9XX XXX XXX or name…" : "e.g. LS-007"}
+                  placeholder={
+                    queryType === "phone"
+                      ? "+251 9XX XXX XXX or name…"
+                      : "e.g. LS-007"
+                  }
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleSearch()}
@@ -201,7 +364,10 @@ export function TakePaymentModal({ isOpen, onClose }) {
             {/* Results: empty */}
             {results === null && (
               <div className="text-center py-12 px-4 text-slate-400">
-                <DollarSign size={44} className="mx-auto mb-4 opacity-25 block" />
+                <DollarSign
+                  size={44}
+                  className="mx-auto mb-4 opacity-25 block"
+                />
                 <p className="text-[0.9375rem]">
                   Enter a phone number, name, or order ID to search
                 </p>
@@ -211,9 +377,16 @@ export function TakePaymentModal({ isOpen, onClose }) {
             {/* Results: no match */}
             {results !== null && results.length === 0 && (
               <div className="text-center py-8 px-4">
-                <AlertTriangle size={38} className="mx-auto mb-3 text-amber-500 block" />
-                <p className="font-bold text-slate-900 mb-1.5">No order found</p>
-                <p className="text-slate-400 text-sm">Try a different phone number or order ID</p>
+                <AlertTriangle
+                  size={38}
+                  className="mx-auto mb-3 text-amber-500 block"
+                />
+                <p className="font-bold text-slate-900 mb-1.5">
+                  No order found
+                </p>
+                <p className="text-slate-400 text-sm">
+                  Try a different phone number or order ID
+                </p>
               </div>
             )}
 
@@ -234,7 +407,9 @@ export function TakePaymentModal({ isOpen, onClose }) {
                           : "border-slate-200 hover:border-[#1D4771] hover:shadow-[0_4px_16px_rgba(29,71,113,0.12)] hover:-translate-y-px bg-white"
                       }`}
                     >
-                      <div className={`w-[46px] h-[46px] rounded-[13px] border-[1.5px] flex items-center justify-center flex-shrink-0 ${s.bg} ${s.border}`}>
+                      <div
+                        className={`w-[46px] h-[46px] rounded-[13px] border-[1.5px] flex items-center justify-center flex-shrink-0 ${s.bg} ${s.border}`}
+                      >
                         <SIcon size={20} className={s.text} />
                       </div>
 
@@ -243,7 +418,9 @@ export function TakePaymentModal({ isOpen, onClose }) {
                           <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900 text-base">
                             {order.id}
                           </span>
-                          <span className={`px-[0.625rem] py-[0.2rem] rounded-[100px] text-[0.6875rem] font-bold uppercase tracking-[0.05em] ${s.bg} ${s.text}`}>
+                          <span
+                            className={`px-[0.625rem] py-[0.2rem] rounded-[100px] text-[0.6875rem] font-bold uppercase tracking-[0.05em] ${s.bg} ${s.text}`}
+                          >
                             {s.label}
                           </span>
                           {hasDue ? (
@@ -260,11 +437,16 @@ export function TakePaymentModal({ isOpen, onClose }) {
                           {order.customerName} · {order.customerPhone}
                         </p>
                         <p className="text-slate-400 text-[0.8125rem]">
-                          {order.items} items · Total: {order.total.toLocaleString()} Birr · Paid: {order.paidNow.toLocaleString()} Birr
+                          {order.items} items · Total:{" "}
+                          {order.total.toLocaleString()} Birr · Paid:{" "}
+                          {order.paidNow.toLocaleString()} Birr
                         </p>
                       </div>
 
-                      <ChevronRight size={18} className="text-slate-400 flex-shrink-0" />
+                      <ChevronRight
+                        size={18}
+                        className="text-slate-400 flex-shrink-0"
+                      />
                     </div>
                   );
                 })}
@@ -278,7 +460,10 @@ export function TakePaymentModal({ isOpen, onClose }) {
           <div className="flex-1 overflow-y-auto py-6 px-8 flex flex-col gap-[1.125rem] animate-[fadeSlide_0.22s_ease-out]">
             {/* Order details card */}
             <div className="bg-white rounded-2xl p-[1.375rem] border border-slate-200">
-              <SectionHead icon={<Package size={13} color="white" />} text="Order Details" />
+              <SectionHead
+                icon={<Package size={13} color="white" />}
+                text="Order Details"
+              />
               <div className="grid grid-cols-2 gap-[0.875rem] mb-4">
                 {[
                   { label: "Customer", value: selectedOrder.customerName },
@@ -289,7 +474,9 @@ export function TakePaymentModal({ isOpen, onClose }) {
                     value: (() => {
                       const s = sm(selectedOrder.status);
                       return (
-                        <span className={`px-[0.625rem] py-[0.2rem] rounded-[100px] text-xs font-bold uppercase tracking-[0.04em] ${s.bg} ${s.text}`}>
+                        <span
+                          className={`px-[0.625rem] py-[0.2rem] rounded-[100px] text-xs font-bold uppercase tracking-[0.04em] ${s.bg} ${s.text}`}
+                        >
                           {s.label}
                         </span>
                       );
@@ -300,7 +487,9 @@ export function TakePaymentModal({ isOpen, onClose }) {
                     <p className="text-xs font-bold text-slate-400 uppercase tracking-[0.06em] mb-[0.2rem]">
                       {label}
                     </p>
-                    <div className="font-semibold text-slate-900 text-[0.9375rem]">{value}</div>
+                    <div className="font-semibold text-slate-900 text-[0.9375rem]">
+                      {value}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -308,19 +497,36 @@ export function TakePaymentModal({ isOpen, onClose }) {
               {/* Payment summary boxes */}
               <div className="grid grid-cols-3 gap-3">
                 {[
-                  { label: "Order Total", value: `${selectedOrder.total.toLocaleString()} Birr`, color: "text-slate-900" },
-                  { label: "Already Paid", value: `${selectedOrder.paidNow.toLocaleString()} Birr`, color: "text-emerald-500" },
+                  {
+                    label: "Order Total",
+                    value: `${selectedOrder.total.toLocaleString()} Birr`,
+                    color: "text-slate-900",
+                  },
+                  {
+                    label: "Already Paid",
+                    value: `${selectedOrder.paidNow.toLocaleString()} Birr`,
+                    color: "text-emerald-500",
+                  },
                   {
                     label: "Balance Due",
-                    value: balanceDue > 0 ? `${balanceDue.toLocaleString()} Birr` : "Paid ✓",
-                    color: balanceDue > 0 ? "text-rose-600" : "text-emerald-500",
+                    value:
+                      balanceDue > 0
+                        ? `${balanceDue.toLocaleString()} Birr`
+                        : "Paid ✓",
+                    color:
+                      balanceDue > 0 ? "text-rose-600" : "text-emerald-500",
                   },
                 ].map(({ label, value, color }) => (
-                  <div key={label} className="p-[0.875rem] bg-slate-50 rounded-[10px] border border-slate-100">
+                  <div
+                    key={label}
+                    className="p-[0.875rem] bg-slate-50 rounded-[10px] border border-slate-100"
+                  >
                     <p className="text-xs font-bold text-slate-400 uppercase tracking-[0.06em] mb-[0.3rem]">
                       {label}
                     </p>
-                    <p className={`font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-lg ${color}`}>
+                    <p
+                      className={`font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-lg ${color}`}
+                    >
                       {value}
                     </p>
                   </div>
@@ -331,15 +537,28 @@ export function TakePaymentModal({ isOpen, onClose }) {
             {/* Payment section */}
             {balanceDue > 0 && (
               <div className="bg-white rounded-2xl p-[1.375rem] border border-slate-200">
-                <SectionHead icon={<CreditCard size={13} color="white" />} text="Record Payment" />
+                <SectionHead
+                  icon={<CreditCard size={13} color="white" />}
+                  text="Record Payment"
+                />
 
                 {/* Method selector */}
                 <div className="flex gap-[0.625rem] mb-[1.125rem]">
                   {[
                     {
-                      v: "cash", label: "Cash",
+                      v: "cash",
+                      label: "Cash",
                       icon: (
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <svg
+                          width="20"
+                          height="20"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
                           <rect x="2" y="6" width="20" height="12" rx="2" />
                           <circle cx="12" cy="12" r="3" />
                           <path d="M6 12h.01M18 12h.01" />
@@ -347,9 +566,19 @@ export function TakePaymentModal({ isOpen, onClose }) {
                       ),
                     },
                     {
-                      v: "bank", label: "Bank",
+                      v: "bank",
+                      label: "Bank",
                       icon: (
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <svg
+                          width="20"
+                          height="20"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
                           <path d="M3 9l9-7 9 7" />
                           <path d="M5 9v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V9" />
                         </svg>
@@ -365,10 +594,14 @@ export function TakePaymentModal({ isOpen, onClose }) {
                           : "border-slate-200 hover:border-slate-400 bg-white"
                       }`}
                     >
-                      <div className={`flex justify-center mb-[0.375rem] ${payMethod === opt.v ? "text-[#1D4771]" : "text-slate-500"}`}>
+                      <div
+                        className={`flex justify-center mb-[0.375rem] ${payMethod === opt.v ? "text-[#1D4771]" : "text-slate-500"}`}
+                      >
                         {opt.icon}
                       </div>
-                      <p className={`font-bold text-sm font-['Plus_Jakarta_Sans',sans-serif] ${payMethod === opt.v ? "text-[#1D4771]" : "text-slate-600"}`}>
+                      <p
+                        className={`font-bold text-sm font-['Plus_Jakarta_Sans',sans-serif] ${payMethod === opt.v ? "text-[#1D4771]" : "text-slate-600"}`}
+                      >
                         {opt.label}
                       </p>
                     </div>
@@ -404,7 +637,9 @@ export function TakePaymentModal({ isOpen, onClose }) {
                             : "bg-slate-50 text-slate-400 border-slate-200"
                         }`}
                       >
-                        {cashReceived ? `${cashChange.toLocaleString()} Birr` : "—"}
+                        {cashReceived
+                          ? `${cashChange.toLocaleString()} Birr`
+                          : "—"}
                       </div>
                     </div>
                   </div>
@@ -429,7 +664,9 @@ export function TakePaymentModal({ isOpen, onClose }) {
                       >
                         <option value="">Choose bank…</option>
                         {BANKS.map((b) => (
-                          <option key={b} value={b}>{b}</option>
+                          <option key={b} value={b}>
+                            {b}
+                          </option>
                         ))}
                       </select>
                     </div>
@@ -455,16 +692,22 @@ export function TakePaymentModal({ isOpen, onClose }) {
                 {payMethod && paymentAmount > 0 && (
                   <div className="mt-4 py-4 px-5 rounded-xl border-[1.5px] border-[rgba(16,185,129,0.2)] bg-[linear-gradient(135deg,rgba(16,185,129,0.08),rgba(16,185,129,0.03))]">
                     <div className="flex justify-between mb-2">
-                      <span className="text-emerald-600 font-semibold text-sm">Payment Amount</span>
+                      <span className="text-emerald-600 font-semibold text-sm">
+                        Payment Amount
+                      </span>
                       <span className="font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-emerald-500 text-xl">
                         {paymentAmount.toLocaleString()} Birr
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500 text-sm">New Balance Due</span>
+                      <span className="text-slate-500 text-sm">
+                        New Balance Due
+                      </span>
                       <span
                         className={`font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[1.0625rem] ${
-                          newBalanceDue > 0 ? "text-rose-600" : "text-emerald-500"
+                          newBalanceDue > 0
+                            ? "text-rose-600"
+                            : "text-emerald-500"
                         }`}
                       >
                         {newBalanceDue.toLocaleString()} Birr
@@ -478,10 +721,17 @@ export function TakePaymentModal({ isOpen, onClose }) {
             {/* Already paid note */}
             {balanceDue === 0 && (
               <div className="py-4 px-5 bg-emerald-50 rounded-xl border-[1.5px] border-[#86efac] flex items-center gap-[0.625rem]">
-                <CheckCircle size={18} className="text-emerald-600 flex-shrink-0" />
+                <CheckCircle
+                  size={18}
+                  className="text-emerald-600 flex-shrink-0"
+                />
                 <div>
-                  <p className="text-[0.9375rem] text-emerald-700 font-semibold">Order Fully Paid</p>
-                  <p className="text-sm text-emerald-600">This order has no outstanding balance.</p>
+                  <p className="text-[0.9375rem] text-emerald-700 font-semibold">
+                    Order Fully Paid
+                  </p>
+                  <p className="text-sm text-emerald-600">
+                    This order has no outstanding balance.
+                  </p>
                 </div>
               </div>
             )}
@@ -499,10 +749,18 @@ export function TakePaymentModal({ isOpen, onClose }) {
                 Payment Recorded!
               </h3>
               <p className="text-slate-500 mb-1">
-                Payment of <strong className="text-emerald-500">{paymentAmount.toLocaleString()} Birr</strong> recorded for
+                Payment of{" "}
+                <strong className="text-emerald-500">
+                  {paymentAmount.toLocaleString()} Birr
+                </strong>{" "}
+                recorded for
               </p>
-              <p className="font-bold text-slate-900 text-lg mb-1">{selectedOrder.customerName}</p>
-              <p className="text-slate-400 text-sm mb-2">Order {selectedOrder.id}</p>
+              <p className="font-bold text-slate-900 text-lg mb-1">
+                {selectedOrder.customerName}
+              </p>
+              <p className="text-slate-400 text-sm mb-2">
+                Order {selectedOrder.id}
+              </p>
               {newBalanceDue > 0 ? (
                 <div className="inline-flex items-center gap-[0.375rem] py-[0.375rem] px-[0.875rem] bg-amber-100 rounded-[100px] mb-2">
                   <span className="text-[0.8125rem] font-bold text-amber-700">
@@ -511,11 +769,14 @@ export function TakePaymentModal({ isOpen, onClose }) {
                 </div>
               ) : (
                 <div className="inline-flex items-center gap-[0.375rem] py-[0.375rem] px-[0.875rem] bg-emerald-50 rounded-[100px] mb-2">
-                  <span className="text-[0.8125rem] font-bold text-emerald-600">Fully Paid ✓</span>
+                  <span className="text-[0.8125rem] font-bold text-emerald-600">
+                    Fully Paid ✓
+                  </span>
                 </div>
               )}
               <p className="text-slate-500 text-[0.8125rem] mt-4">
-                Payment method: {payMethod === "cash" ? "Cash" : `Bank (${selectedBank})`}
+                Payment method:{" "}
+                {payMethod === "cash" ? "Cash" : `Bank (${selectedBank})`}
               </p>
             </div>
           </div>
@@ -531,13 +792,17 @@ export function TakePaymentModal({ isOpen, onClose }) {
           </button>
 
           {screen === "search" && (
-            <div className="text-slate-400 text-[0.8125rem]">Select an order to continue</div>
+            <div className="text-slate-400 text-[0.8125rem]">
+              Select an order to continue
+            </div>
           )}
 
           {screen === "main" && balanceDue > 0 && (
             <div className="flex items-center gap-[0.875rem]">
               {!canRecord && (
-                <p className="text-[0.8125rem] text-amber-500 font-semibold">⚠️ Enter payment details</p>
+                <p className="text-[0.8125rem] text-amber-500 font-semibold">
+                  ⚠️ Enter payment details
+                </p>
               )}
               <button
                 onClick={handleRecord}
@@ -554,7 +819,9 @@ export function TakePaymentModal({ isOpen, onClose }) {
           )}
 
           {screen === "main" && balanceDue === 0 && (
-            <div className="text-slate-400 text-[0.8125rem]">No payment needed</div>
+            <div className="text-slate-400 text-[0.8125rem]">
+              No payment needed
+            </div>
           )}
 
           {screen === "done" && (

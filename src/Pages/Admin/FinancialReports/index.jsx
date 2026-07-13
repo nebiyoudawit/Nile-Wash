@@ -1,8 +1,18 @@
 import { useState } from "react";
 import {
-  TrendingUp, DollarSign, Package, Users, Calendar,
-  Download, Printer, Filter, ArrowUpRight, ArrowDownRight,
-  PieChart, BarChart3, TrendingDown
+  TrendingUp,
+  DollarSign,
+  Package,
+  Users,
+  Calendar,
+  Download,
+  Printer,
+  Filter,
+  ArrowUpRight,
+  ArrowDownRight,
+  PieChart,
+  BarChart3,
+  TrendingDown,
 } from "lucide-react";
 
 // ── Mock data ──────────────────────────────────────────────
@@ -94,18 +104,25 @@ export function FinancialReports() {
   const data = PERIOD_DATA[selectedPeriod];
 
   // Select trend data based on period
-  const trendData = selectedPeriod === "week" ? WEEKLY_TREND : selectedPeriod === "year" ? YEARLY_TREND : MONTHLY_TREND;
+  const trendData =
+    selectedPeriod === "week"
+      ? WEEKLY_TREND
+      : selectedPeriod === "year"
+        ? YEARLY_TREND
+        : MONTHLY_TREND;
 
   const handlePrint = () => {
     window.print();
   };
 
   const handleExport = () => {
-    alert("Export to PDF functionality would be implemented here with a PDF generation library like jsPDF or by sending data to a backend endpoint.");
+    alert(
+      "Export to PDF functionality would be implemented here with a PDF generation library like jsPDF or by sending data to a backend endpoint.",
+    );
   };
 
   return (
-    <div style={{ animation:"fadeIn 0.4s ease-out" }}>
+    <div style={{ animation: "fadeIn 0.4s ease-out" }}>
       <style>{`
         @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
         .period-btn { padding:0.625rem 1.25rem; border:none; background:transparent; color:#64748b; fontWeight:600; fontSize:0.875rem; borderRadius:10px; cursor:pointer; transition:all 0.15s; fontFamily:'Inter',sans-serif; }
@@ -115,34 +132,95 @@ export function FinancialReports() {
       `}</style>
 
       {/* Header */}
-      <div style={{ marginBottom:"2rem", display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
+      <div
+        style={{
+          marginBottom: "2rem",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-start",
+        }}
+      >
         <div>
-          <h1 style={{ fontFamily:"'Plus Jakarta Sans',sans-serif", fontWeight:800, fontSize:"1.875rem", color:"#0f172a", marginBottom:"0.5rem" }}>
+          <h1
+            style={{
+              fontFamily: "'Plus Jakarta Sans',sans-serif",
+              fontWeight: 800,
+              fontSize: "1.875rem",
+              color: "#0f172a",
+              marginBottom: "0.5rem",
+            }}
+          >
             Financial Reports
           </h1>
-          <p style={{ color:"#64748b", fontSize:"0.9375rem" }}>
+          <p style={{ color: "#64748b", fontSize: "0.9375rem" }}>
             Comprehensive analytics and business insights
           </p>
         </div>
 
         {/* Export buttons */}
-        <div style={{ display:"flex", gap:"0.75rem" }}>
-          <button onClick={handlePrint} style={{ padding:"0.625rem 1.125rem", borderRadius:"10px", border:"2px solid #e2e8f0", background:"white", color:"#475569", fontWeight:600, fontSize:"0.875rem", cursor:"pointer", display:"flex", alignItems:"center", gap:"0.5rem", fontFamily:"'Inter',sans-serif" }}>
+        <div style={{ display: "flex", gap: "0.75rem" }}>
+          <button
+            onClick={handlePrint}
+            style={{
+              padding: "0.625rem 1.125rem",
+              borderRadius: "10px",
+              border: "2px solid #e2e8f0",
+              background: "white",
+              color: "#475569",
+              fontWeight: 600,
+              fontSize: "0.875rem",
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              gap: "0.5rem",
+              fontFamily: "'Inter',sans-serif",
+            }}
+          >
             <Printer size={16} /> Print
           </button>
-          <button onClick={handleExport} style={{ padding:"0.625rem 1.125rem", borderRadius:"10px", border:"none", background:"linear-gradient(135deg,#1D4771,#54B6C3)", color:"white", fontWeight:700, fontSize:"0.875rem", cursor:"pointer", display:"flex", alignItems:"center", gap:"0.5rem", fontFamily:"'Plus Jakarta Sans',sans-serif" }}>
+          <button
+            onClick={handleExport}
+            style={{
+              padding: "0.625rem 1.125rem",
+              borderRadius: "10px",
+              border: "none",
+              background: "linear-gradient(135deg,#1D4771,#54B6C3)",
+              color: "white",
+              fontWeight: 700,
+              fontSize: "0.875rem",
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              gap: "0.5rem",
+              fontFamily: "'Plus Jakarta Sans',sans-serif",
+            }}
+          >
             <Download size={16} /> Export PDF
           </button>
         </div>
       </div>
 
       {/* Period Selector */}
-      <div style={{ display:"flex", gap:"0.5rem", background:"#f8fafc", padding:"0.25rem", borderRadius:"12px", marginBottom:"1.5rem", width:"fit-content" }}>
-        {[{ v:"week", label:"This Week" }, { v:"month", label:"This Month" }, { v:"year", label:"This Year" }].map(opt => (
+      <div
+        style={{
+          display: "flex",
+          gap: "0.5rem",
+          background: "#f8fafc",
+          padding: "0.25rem",
+          borderRadius: "12px",
+          marginBottom: "1.5rem",
+          width: "fit-content",
+        }}
+      >
+        {[
+          { v: "week", label: "This Week" },
+          { v: "month", label: "This Month" },
+          { v: "year", label: "This Year" },
+        ].map((opt) => (
           <button
             key={opt.v}
             onClick={() => setSelectedPeriod(opt.v)}
-            className={`period-btn${selectedPeriod===opt.v?" active":""}`}
+            className={`period-btn${selectedPeriod === opt.v ? " active" : ""}`}
           >
             {opt.label}
           </button>
@@ -150,71 +228,198 @@ export function FinancialReports() {
       </div>
 
       {/* Key Metrics */}
-      <div style={{ display:"grid", gridTemplateColumns:"repeat(4, 1fr)", gap:"1.25rem", marginBottom:"2rem" }}>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(4, 1fr)",
+          gap: "1.25rem",
+          marginBottom: "2rem",
+        }}
+      >
         {[
-          { label:"Total Revenue", value:`${data.revenue.toLocaleString()} Birr`, icon:DollarSign, color:"#10b981", bg:"rgba(16,185,129,0.08)", trend:data.trend },
-          { label:"Total Orders", value:data.orders.toLocaleString(), icon:Package, color:"#3b82f6", bg:"rgba(59,130,246,0.08)", trend:data.trend-2 },
-          { label:"Avg Order Value", value:`${data.avgOrderValue} Birr`, icon:TrendingUp, color:"#8b5cf6", bg:"rgba(139,92,246,0.08)", trend:data.trend+3 },
-          { label:"Active Customers", value:data.customers.toLocaleString(), icon:Users, color:"#f59e0b", bg:"rgba(245,158,11,0.08)", trend:data.trend-5 },
+          {
+            label: "Total Revenue",
+            value: `${data.revenue.toLocaleString()} Birr`,
+            icon: DollarSign,
+            color: "#10b981",
+            bg: "rgba(16,185,129,0.08)",
+            trend: data.trend,
+          },
+          {
+            label: "Total Orders",
+            value: data.orders.toLocaleString(),
+            icon: Package,
+            color: "#3b82f6",
+            bg: "rgba(59,130,246,0.08)",
+            trend: data.trend - 2,
+          },
+          {
+            label: "Avg Order Value",
+            value: `${data.avgOrderValue} Birr`,
+            icon: TrendingUp,
+            color: "#8b5cf6",
+            bg: "rgba(139,92,246,0.08)",
+            trend: data.trend + 3,
+          },
+          {
+            label: "Active Customers",
+            value: data.customers.toLocaleString(),
+            icon: Users,
+            color: "#f59e0b",
+            bg: "rgba(245,158,11,0.08)",
+            trend: data.trend - 5,
+          },
         ].map((metric, i) => {
           const Icon = metric.icon;
           const isPositive = metric.trend >= 0;
           return (
-            <div key={i} style={{ background:"white", borderRadius:"16px", padding:"1.5rem", border:"1px solid #e2e8f0", animation:`fadeIn 0.4s ease-out ${i * 0.1}s backwards` }}>
-              <div style={{ display:"flex", alignItems:"center", gap:"0.75rem", marginBottom:"1rem" }}>
-                <div style={{ width:44, height:44, borderRadius:12, background:metric.bg, display:"flex", alignItems:"center", justifyContent:"center" }}>
-                  <Icon size={22} style={{ color:metric.color }} />
+            <div
+              key={i}
+              style={{
+                background: "white",
+                borderRadius: "16px",
+                padding: "1.5rem",
+                border: "1px solid #e2e8f0",
+                animation: `fadeIn 0.4s ease-out ${i * 0.1}s backwards`,
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.75rem",
+                  marginBottom: "1rem",
+                }}
+              >
+                <div
+                  style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: 12,
+                    background: metric.bg,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Icon size={22} style={{ color: metric.color }} />
                 </div>
-                <div style={{ marginLeft:"auto", display:"flex", alignItems:"center", gap:"0.25rem", fontSize:"0.8125rem", fontWeight:600, color:isPositive?"#10b981":"#ef4444" }}>
-                  {isPositive ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
+                <div
+                  style={{
+                    marginLeft: "auto",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.25rem",
+                    fontSize: "0.8125rem",
+                    fontWeight: 600,
+                    color: isPositive ? "#10b981" : "#ef4444",
+                  }}
+                >
+                  {isPositive ? (
+                    <ArrowUpRight size={14} />
+                  ) : (
+                    <ArrowDownRight size={14} />
+                  )}
                   {Math.abs(metric.trend)}%
                 </div>
               </div>
-              <p style={{ fontSize:"0.75rem", fontWeight:700, color:"#94a3b8", textTransform:"uppercase", letterSpacing:"0.06em", marginBottom:"0.375rem" }}>{metric.label}</p>
-              <p style={{ fontFamily:"'Plus Jakarta Sans',sans-serif", fontWeight:800, fontSize:"1.75rem", color:"#0f172a" }}>{metric.value}</p>
+              <p
+                style={{
+                  fontSize: "0.75rem",
+                  fontWeight: 700,
+                  color: "#94a3b8",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.06em",
+                  marginBottom: "0.375rem",
+                }}
+              >
+                {metric.label}
+              </p>
+              <p
+                style={{
+                  fontFamily: "'Plus Jakarta Sans',sans-serif",
+                  fontWeight: 800,
+                  fontSize: "1.75rem",
+                  color: "#0f172a",
+                }}
+              >
+                {metric.value}
+              </p>
             </div>
           );
         })}
       </div>
 
       {/* Revenue Trend Chart - LINE CHART */}
-      <div style={{ background:"white", borderRadius:"16px", padding:"1.5rem", border:"1px solid #e2e8f0", marginBottom:"1.5rem" }}>
-        <h3 style={{ fontFamily:"'Plus Jakarta Sans',sans-serif", fontWeight:700, fontSize:"1.125rem", color:"#0f172a", marginBottom:"1.5rem" }}>
-          {selectedPeriod === "week" ? "Weekly" : selectedPeriod === "year" ? "Quarterly" : "Monthly"} Revenue Trend
+      <div
+        style={{
+          background: "white",
+          borderRadius: "16px",
+          padding: "1.5rem",
+          border: "1px solid #e2e8f0",
+          marginBottom: "1.5rem",
+        }}
+      >
+        <h3
+          style={{
+            fontFamily: "'Plus Jakarta Sans',sans-serif",
+            fontWeight: 700,
+            fontSize: "1.125rem",
+            color: "#0f172a",
+            marginBottom: "1.5rem",
+          }}
+        >
+          {selectedPeriod === "week"
+            ? "Weekly"
+            : selectedPeriod === "year"
+              ? "Quarterly"
+              : "Monthly"}{" "}
+          Revenue Trend
         </h3>
-        <div style={{ height:"280px", padding:"1rem 0", position:"relative" }}>
+        <div
+          style={{ height: "280px", padding: "1rem 0", position: "relative" }}
+        >
           {(() => {
             const width = 800;
             const height = 240;
             const padding = { top: 20, right: 20, bottom: 40, left: 60 };
             const chartWidth = width - padding.left - padding.right;
             const chartHeight = height - padding.top - padding.bottom;
-            
-            const minRevenue = Math.min(...trendData.map(d => d.revenue));
-            const maxRevenue = Math.max(...trendData.map(d => d.revenue));
+
+            const minRevenue = Math.min(...trendData.map((d) => d.revenue));
+            const maxRevenue = Math.max(...trendData.map((d) => d.revenue));
             const revenueRange = maxRevenue - minRevenue;
-            
+
             // Create points for the line
             const points = trendData.map((item, i) => {
-              const x = padding.left + (i / (trendData.length - 1)) * chartWidth;
-              const y = padding.top + chartHeight - ((item.revenue - minRevenue) / revenueRange) * chartHeight;
+              const x =
+                padding.left + (i / (trendData.length - 1)) * chartWidth;
+              const y =
+                padding.top +
+                chartHeight -
+                ((item.revenue - minRevenue) / revenueRange) * chartHeight;
               return { x, y, ...item };
             });
-            
+
             // Create path string
-            const pathD = points.map((p, i) => 
-              `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`
-            ).join(' ');
-            
+            const pathD = points
+              .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`)
+              .join(" ");
+
             // Create area fill path
-            const areaD = `M ${points[0].x} ${padding.top + chartHeight} L ${points.map(p => `${p.x} ${p.y}`).join(' L ')} L ${points[points.length - 1].x} ${padding.top + chartHeight} Z`;
-            
+            const areaD = `M ${points[0].x} ${padding.top + chartHeight} L ${points.map((p) => `${p.x} ${p.y}`).join(" L ")} L ${points[points.length - 1].x} ${padding.top + chartHeight} Z`;
+
             return (
-              <svg width="100%" height="280" viewBox={`0 0 ${width} ${height}`} style={{ overflow:"visible" }}>
+              <svg
+                width="100%"
+                height="280"
+                viewBox={`0 0 ${width} ${height}`}
+                style={{ overflow: "visible" }}
+              >
                 {/* Grid lines */}
                 {[0, 0.25, 0.5, 0.75, 1].map((ratio, i) => {
-                  const y = padding.top + chartHeight - (ratio * chartHeight);
-                  const value = minRevenue + (revenueRange * ratio);
+                  const y = padding.top + chartHeight - ratio * chartHeight;
+                  const value = minRevenue + revenueRange * ratio;
                   return (
                     <g key={i}>
                       <line
@@ -238,22 +443,24 @@ export function FinancialReports() {
                     </g>
                   );
                 })}
-                
+
                 {/* Area fill */}
-                <path
-                  d={areaD}
-                  fill="url(#gradient)"
-                  opacity="0.2"
-                />
-                
+                <path d={areaD} fill="url(#gradient)" opacity="0.2" />
+
                 {/* Gradient definition */}
                 <defs>
-                  <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <linearGradient
+                    id="gradient"
+                    x1="0%"
+                    y1="0%"
+                    x2="0%"
+                    y2="100%"
+                  >
                     <stop offset="0%" stopColor="#1D4771" />
                     <stop offset="100%" stopColor="#54B6C3" />
                   </linearGradient>
                 </defs>
-                
+
                 {/* Line */}
                 <path
                   d={pathD}
@@ -263,14 +470,20 @@ export function FinancialReports() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-                
+
                 <defs>
-                  <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <linearGradient
+                    id="lineGradient"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="0%"
+                  >
                     <stop offset="0%" stopColor="#1D4771" />
                     <stop offset="100%" stopColor="#54B6C3" />
                   </linearGradient>
                 </defs>
-                
+
                 {/* Data points */}
                 {points.map((point, i) => (
                   <g key={i}>
@@ -281,19 +494,22 @@ export function FinancialReports() {
                       fill="white"
                       stroke="#1D4771"
                       strokeWidth="3"
-                      style={{ cursor:"pointer", transition:"all 0.2s" }}
-                      onMouseEnter={e => {
-                        e.currentTarget.setAttribute('r', '7');
-                        e.currentTarget.setAttribute('stroke-width', '4');
+                      style={{ cursor: "pointer", transition: "all 0.2s" }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.setAttribute("r", "7");
+                        e.currentTarget.setAttribute("stroke-width", "4");
                       }}
-                      onMouseLeave={e => {
-                        e.currentTarget.setAttribute('r', '5');
-                        e.currentTarget.setAttribute('stroke-width', '3');
+                      onMouseLeave={(e) => {
+                        e.currentTarget.setAttribute("r", "5");
+                        e.currentTarget.setAttribute("stroke-width", "3");
                       }}
                     >
-                      <title>{point.label || point.month}: {point.revenue.toLocaleString()} Birr</title>
+                      <title>
+                        {point.label || point.month}:{" "}
+                        {point.revenue.toLocaleString()} Birr
+                      </title>
                     </circle>
-                    
+
                     {/* X-axis labels */}
                     <text
                       x={point.x}
@@ -306,7 +522,7 @@ export function FinancialReports() {
                     >
                       {point.label || point.month}
                     </text>
-                    
+
                     {/* Value labels above points */}
                     <text
                       x={point.x}
@@ -328,25 +544,87 @@ export function FinancialReports() {
       </div>
 
       {/* Revenue Breakdown Row */}
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"1.5rem", marginBottom:"1.5rem" }}>
-        
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: "1.5rem",
+          marginBottom: "1.5rem",
+        }}
+      >
         {/* Revenue by Service */}
-        <div style={{ background:"white", borderRadius:"16px", padding:"1.5rem", border:"1px solid #e2e8f0" }}>
-          <h3 style={{ fontFamily:"'Plus Jakarta Sans',sans-serif", fontWeight:700, fontSize:"1.0625rem", color:"#0f172a", marginBottom:"1.25rem" }}>
+        <div
+          style={{
+            background: "white",
+            borderRadius: "16px",
+            padding: "1.5rem",
+            border: "1px solid #e2e8f0",
+          }}
+        >
+          <h3
+            style={{
+              fontFamily: "'Plus Jakarta Sans',sans-serif",
+              fontWeight: 700,
+              fontSize: "1.0625rem",
+              color: "#0f172a",
+              marginBottom: "1.25rem",
+            }}
+          >
             Revenue by Service
           </h3>
-          <div style={{ display:"flex", flexDirection:"column", gap:"1rem" }}>
-            {REVENUE_BY_SERVICE.map(item => (
+          <div
+            style={{ display: "flex", flexDirection: "column", gap: "1rem" }}
+          >
+            {REVENUE_BY_SERVICE.map((item) => (
               <div key={item.service}>
-                <div style={{ display:"flex", justifyContent:"space-between", marginBottom:"0.5rem" }}>
-                  <span style={{ fontSize:"0.9375rem", fontWeight:600, color:"#0f172a" }}>{item.service}</span>
-                  <div style={{ textAlign:"right" }}>
-                    <div style={{ fontSize:"0.875rem", fontWeight:700, color:"#1D4771" }}>{item.revenue.toLocaleString()} Birr</div>
-                    <div style={{ fontSize:"0.75rem", color:"#94a3b8" }}>{item.orders} orders · {item.percent}%</div>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    marginBottom: "0.5rem",
+                  }}
+                >
+                  <span
+                    style={{
+                      fontSize: "0.9375rem",
+                      fontWeight: 600,
+                      color: "#0f172a",
+                    }}
+                  >
+                    {item.service}
+                  </span>
+                  <div style={{ textAlign: "right" }}>
+                    <div
+                      style={{
+                        fontSize: "0.875rem",
+                        fontWeight: 700,
+                        color: "#1D4771",
+                      }}
+                    >
+                      {item.revenue.toLocaleString()} Birr
+                    </div>
+                    <div style={{ fontSize: "0.75rem", color: "#94a3b8" }}>
+                      {item.orders} orders · {item.percent}%
+                    </div>
                   </div>
                 </div>
-                <div style={{ height:"8px", background:"#f1f5f9", borderRadius:"100px", overflow:"hidden" }}>
-                  <div style={{ width:`${item.percent}%`, height:"100%", background:"linear-gradient(90deg, #1D4771, #54B6C3)", borderRadius:"100px", transition:"width 0.3s" }} />
+                <div
+                  style={{
+                    height: "8px",
+                    background: "#f1f5f9",
+                    borderRadius: "100px",
+                    overflow: "hidden",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: `${item.percent}%`,
+                      height: "100%",
+                      background: "linear-gradient(90deg, #1D4771, #54B6C3)",
+                      borderRadius: "100px",
+                      transition: "width 0.3s",
+                    }}
+                  />
                 </div>
               </div>
             ))}
@@ -354,20 +632,84 @@ export function FinancialReports() {
         </div>
 
         {/* Payment Methods */}
-        <div style={{ background:"white", borderRadius:"16px", padding:"1.5rem", border:"1px solid #e2e8f0" }}>
-          <h3 style={{ fontFamily:"'Plus Jakarta Sans',sans-serif", fontWeight:700, fontSize:"1.0625rem", color:"#0f172a", marginBottom:"1.25rem" }}>
+        <div
+          style={{
+            background: "white",
+            borderRadius: "16px",
+            padding: "1.5rem",
+            border: "1px solid #e2e8f0",
+          }}
+        >
+          <h3
+            style={{
+              fontFamily: "'Plus Jakarta Sans',sans-serif",
+              fontWeight: 700,
+              fontSize: "1.0625rem",
+              color: "#0f172a",
+              marginBottom: "1.25rem",
+            }}
+          >
             Payment Methods Breakdown
           </h3>
-          <div style={{ display:"flex", flexDirection:"column", gap:"0.875rem" }}>
-            {PAYMENT_METHODS.map(pm => (
-              <div key={pm.method} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"0.875rem 1rem", background:"#f8fafc", borderRadius:"10px", border:"1px solid #f1f5f9" }}>
-                <div style={{ display:"flex", alignItems:"center", gap:"0.75rem" }}>
-                  <div style={{ width:10, height:10, borderRadius:"50%", background:pm.color }} />
-                  <span style={{ fontWeight:600, color:"#0f172a", fontSize:"0.9375rem" }}>{pm.method}</span>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.875rem",
+            }}
+          >
+            {PAYMENT_METHODS.map((pm) => (
+              <div
+                key={pm.method}
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  padding: "0.875rem 1rem",
+                  background: "#f8fafc",
+                  borderRadius: "10px",
+                  border: "1px solid #f1f5f9",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.75rem",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 10,
+                      height: 10,
+                      borderRadius: "50%",
+                      background: pm.color,
+                    }}
+                  />
+                  <span
+                    style={{
+                      fontWeight: 600,
+                      color: "#0f172a",
+                      fontSize: "0.9375rem",
+                    }}
+                  >
+                    {pm.method}
+                  </span>
                 </div>
-                <div style={{ textAlign:"right" }}>
-                  <div style={{ fontFamily:"'Plus Jakarta Sans',sans-serif", fontWeight:700, color:pm.color, fontSize:"1rem" }}>{pm.amount.toLocaleString()} Birr</div>
-                  <div style={{ fontSize:"0.75rem", color:"#94a3b8" }}>{pm.percent}%</div>
+                <div style={{ textAlign: "right" }}>
+                  <div
+                    style={{
+                      fontFamily: "'Plus Jakarta Sans',sans-serif",
+                      fontWeight: 700,
+                      color: pm.color,
+                      fontSize: "1rem",
+                    }}
+                  >
+                    {pm.amount.toLocaleString()} Birr
+                  </div>
+                  <div style={{ fontSize: "0.75rem", color: "#94a3b8" }}>
+                    {pm.percent}%
+                  </div>
                 </div>
               </div>
             ))}
@@ -376,44 +718,157 @@ export function FinancialReports() {
       </div>
 
       {/* Bottom Row */}
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"1.5rem" }}>
-        
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: "1.5rem",
+        }}
+      >
         {/* Revenue by Item */}
-        <div style={{ background:"white", borderRadius:"16px", padding:"1.5rem", border:"1px solid #e2e8f0" }}>
-          <h3 style={{ fontFamily:"'Plus Jakarta Sans',sans-serif", fontWeight:700, fontSize:"1.0625rem", color:"#0f172a", marginBottom:"1.25rem" }}>
+        <div
+          style={{
+            background: "white",
+            borderRadius: "16px",
+            padding: "1.5rem",
+            border: "1px solid #e2e8f0",
+          }}
+        >
+          <h3
+            style={{
+              fontFamily: "'Plus Jakarta Sans',sans-serif",
+              fontWeight: 700,
+              fontSize: "1.0625rem",
+              color: "#0f172a",
+              marginBottom: "1.25rem",
+            }}
+          >
             Revenue by Item Type
           </h3>
-          <div style={{ display:"flex", flexDirection:"column", gap:"0.75rem" }}>
+          <div
+            style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}
+          >
             {REVENUE_BY_ITEM.map((item, i) => (
-              <div key={i} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"0.75rem 1rem", background:"#f8fafc", borderRadius:"10px", border:"1px solid #f1f5f9" }}>
+              <div
+                key={i}
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  padding: "0.75rem 1rem",
+                  background: "#f8fafc",
+                  borderRadius: "10px",
+                  border: "1px solid #f1f5f9",
+                }}
+              >
                 <div>
-                  <p style={{ fontWeight:600, color:"#0f172a", fontSize:"0.9375rem" }}>{item.item}</p>
-                  <p style={{ fontSize:"0.8125rem", color:"#64748b" }}>{item.count} items</p>
+                  <p
+                    style={{
+                      fontWeight: 600,
+                      color: "#0f172a",
+                      fontSize: "0.9375rem",
+                    }}
+                  >
+                    {item.item}
+                  </p>
+                  <p style={{ fontSize: "0.8125rem", color: "#64748b" }}>
+                    {item.count} items
+                  </p>
                 </div>
-                <span style={{ fontFamily:"'Plus Jakarta Sans',sans-serif", fontWeight:700, color:"#10b981", fontSize:"1rem" }}>{item.revenue.toLocaleString()} Birr</span>
+                <span
+                  style={{
+                    fontFamily: "'Plus Jakarta Sans',sans-serif",
+                    fontWeight: 700,
+                    color: "#10b981",
+                    fontSize: "1rem",
+                  }}
+                >
+                  {item.revenue.toLocaleString()} Birr
+                </span>
               </div>
             ))}
           </div>
         </div>
 
         {/* Top Customers */}
-        <div style={{ background:"white", borderRadius:"16px", padding:"1.5rem", border:"1px solid #e2e8f0" }}>
-          <h3 style={{ fontFamily:"'Plus Jakarta Sans',sans-serif", fontWeight:700, fontSize:"1.0625rem", color:"#0f172a", marginBottom:"1.25rem" }}>
+        <div
+          style={{
+            background: "white",
+            borderRadius: "16px",
+            padding: "1.5rem",
+            border: "1px solid #e2e8f0",
+          }}
+        >
+          <h3
+            style={{
+              fontFamily: "'Plus Jakarta Sans',sans-serif",
+              fontWeight: 700,
+              fontSize: "1.0625rem",
+              color: "#0f172a",
+              marginBottom: "1.25rem",
+            }}
+          >
             Top Customers by Revenue
           </h3>
-          <div style={{ display:"flex", flexDirection:"column", gap:"0.75rem" }}>
+          <div
+            style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}
+          >
             {TOP_CUSTOMERS.map((customer, i) => (
-              <div key={i} style={{ display:"flex", alignItems:"center", gap:"0.875rem", padding:"0.75rem 1rem", background:"#f8fafc", borderRadius:"10px", border:"1px solid #f1f5f9" }}>
-                <div style={{ width:32, height:32, borderRadius:"50%", background:"linear-gradient(135deg,#1D4771,#54B6C3)", display:"flex", alignItems:"center", justifyContent:"center", color:"white", fontWeight:700, fontSize:"0.875rem", flexShrink:0 }}>
+              <div
+                key={i}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.875rem",
+                  padding: "0.75rem 1rem",
+                  background: "#f8fafc",
+                  borderRadius: "10px",
+                  border: "1px solid #f1f5f9",
+                }}
+              >
+                <div
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: "50%",
+                    background: "linear-gradient(135deg,#1D4771,#54B6C3)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "white",
+                    fontWeight: 700,
+                    fontSize: "0.875rem",
+                    flexShrink: 0,
+                  }}
+                >
                   {customer.name.charAt(0)}
                 </div>
-                <div style={{ flex:1, minWidth:0 }}>
-                  <p style={{ fontWeight:600, color:"#0f172a", fontSize:"0.9375rem" }}>{customer.name}</p>
-                  <p style={{ fontSize:"0.8125rem", color:"#64748b" }}>{customer.orders} orders · Last visit: {customer.lastVisit}</p>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <p
+                    style={{
+                      fontWeight: 600,
+                      color: "#0f172a",
+                      fontSize: "0.9375rem",
+                    }}
+                  >
+                    {customer.name}
+                  </p>
+                  <p style={{ fontSize: "0.8125rem", color: "#64748b" }}>
+                    {customer.orders} orders · Last visit: {customer.lastVisit}
+                  </p>
                 </div>
-                <div style={{ textAlign:"right" }}>
-                  <p style={{ fontFamily:"'Plus Jakarta Sans',sans-serif", fontWeight:700, color:"#10b981", fontSize:"1rem" }}>{customer.spent.toLocaleString()}</p>
-                  <p style={{ fontSize:"0.75rem", color:"#94a3b8" }}>Birr</p>
+                <div style={{ textAlign: "right" }}>
+                  <p
+                    style={{
+                      fontFamily: "'Plus Jakarta Sans',sans-serif",
+                      fontWeight: 700,
+                      color: "#10b981",
+                      fontSize: "1rem",
+                    }}
+                  >
+                    {customer.spent.toLocaleString()}
+                  </p>
+                  <p style={{ fontSize: "0.75rem", color: "#94a3b8" }}>Birr</p>
                 </div>
               </div>
             ))}

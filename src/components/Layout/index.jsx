@@ -19,15 +19,39 @@ import {
 import logo from "../../assets/Logo.png";
 
 const menuItems = [
-  { icon: LayoutDashboard, label: "Dashboard", path: "/dashboard", type: "link" },
-  { icon: ShoppingCart, label: "New Order", path: "/new-order", type: "modal", modalName: "newOrder" },
+  {
+    icon: LayoutDashboard,
+    label: "Dashboard",
+    path: "/dashboard",
+    type: "link",
+  },
+  {
+    icon: ShoppingCart,
+    label: "New Order",
+    path: "/new-order",
+    type: "modal",
+    modalName: "newOrder",
+  },
   { icon: Package, label: "Orders", path: "/orders", type: "link" },
-  { icon: Truck, label: "Pickup", path: "/pickup", type: "modal", modalName: "pickup" },
+  {
+    icon: Truck,
+    label: "Pickup",
+    path: "/pickup",
+    type: "modal",
+    modalName: "pickup",
+  },
   { icon: Users, label: "Customer", path: "/customer", type: "link" },
   { icon: Wallet, label: "Drawer", path: "/drawer", type: "link" },
 ];
 
-export function Layout({ children, orders, onStatusChange, onOpenNewOrder, onOpenPickup, onOpenTakePayment }) {
+export function Layout({
+  children,
+  orders,
+  onStatusChange,
+  onOpenNewOrder,
+  onOpenPickup,
+  onOpenTakePayment,
+}) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const location = useLocation();
@@ -108,9 +132,11 @@ export function Layout({ children, orders, onStatusChange, onOpenNewOrder, onOpe
                 before:w-[3px] before:bg-gradient-to-b before:from-[#54B6C3] before:to-[#3d8a96]
                 before:opacity-0 before:transition-opacity before:duration-200
                 hover:bg-[rgba(84,182,195,0.15)] hover:text-white/95 hover:translate-x-[2px]
-                ${active
-                  ? "bg-[linear-gradient(135deg,rgba(84,182,195,0.25),rgba(29,71,113,0.3))] text-white shadow-[0_4px_12px_rgba(84,182,195,0.3)] before:opacity-100"
-                  : "text-white/70"}
+                ${
+                  active
+                    ? "bg-[linear-gradient(135deg,rgba(84,182,195,0.25),rgba(29,71,113,0.3))] text-white shadow-[0_4px_12px_rgba(84,182,195,0.3)] before:opacity-100"
+                    : "text-white/70"
+                }
               `;
 
               const iconSize = "[&_svg]:w-5 [&_svg]:h-5 [&_svg]:flex-shrink-0";

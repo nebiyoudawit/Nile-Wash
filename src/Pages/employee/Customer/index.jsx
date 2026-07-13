@@ -20,24 +20,189 @@ import {
 import { OrderDetailsModal } from "../../../components/OrderDetailsModal";
 
 const MOCK_CUSTOMERS = [
-  { id: "C001", name: "Abebe Kebede",     phone: "+251 911 234 567", email: "abebe@email.com",  address: "Bole, Addis Ababa",     totalOrders: 12, totalSpent: 3450, amountOwed: 180, joinDate: "Jan 15, 2024", orders: [{ id: "LS-001", items: 8, total: 320, date: "Feb 15, 2026", status: "delivered" }, { id: "LS-007", items: 5, total: 180, date: "Feb 10, 2026", status: "ready" }] },
-  { id: "C002", name: "Tigist Alemayehu", phone: "+251 922 345 678", email: "tigist@email.com", address: "Piazza, Addis Ababa",   totalOrders: 8,  totalSpent: 2100, amountOwed: 240, joinDate: "Feb 1, 2024",  orders: [{ id: "LS-003", items: 6, total: 240, date: "Feb 12, 2026", status: "washing" }] },
-  { id: "C003", name: "Dawit Haile",      phone: "+251 933 456 789", email: "dawit@email.com",  address: "Kazanchis, Addis Ababa",totalOrders: 15, totalSpent: 4200, amountOwed: 0,   joinDate: "Dec 10, 2023", orders: [{ id: "LS-004", items: 10, total: 420, date: "Feb 16, 2026", status: "new" }] },
-  { id: "C004", name: "Sara Mulugeta",    phone: "+251 944 567 890", email: "sara@email.com",   address: "CMC, Addis Ababa",      totalOrders: 5,  totalSpent: 1200, amountOwed: 0,   joinDate: "Mar 5, 2024",  orders: [] },
-  { id: "C005", name: "Yonas Tesfaye",    phone: "+251 955 678 901", email: "yonas@email.com",  address: "Megenagna, Addis Ababa",totalOrders: 20, totalSpent: 6800, amountOwed: 560, joinDate: "Sep 20, 2023", orders: [{ id: "LS-009", items: 12, total: 560, date: "Feb 17, 2026", status: "new" }] },
-  { id: "C006", name: "Hana Girma",       phone: "+251 966 789 012", email: "hana@email.com",   address: "Sarbet, Addis Ababa",   totalOrders: 3,  totalSpent: 680,  amountOwed: 0,   joinDate: "Jan 8, 2025",  orders: [] },
-  { id: "C007", name: "Biruk Tadesse",    phone: "+251 977 890 123", email: "biruk@email.com",  address: "Lideta, Addis Ababa",   totalOrders: 9,  totalSpent: 2750, amountOwed: 150, joinDate: "Jul 14, 2024", orders: [{ id: "LS-011", items: 7, total: 290, date: "Feb 13, 2026", status: "ready" }] },
-  { id: "C008", name: "Meron Bekele",     phone: "+251 988 901 234", email: "meron@email.com",  address: "Gerji, Addis Ababa",    totalOrders: 6,  totalSpent: 1550, amountOwed: 0,   joinDate: "Apr 22, 2024", orders: [] },
-  { id: "C009", name: "Kedir Hussain",    phone: "+251 999 012 345", email: "kedir@email.com",  address: "Mexico, Addis Ababa",   totalOrders: 11, totalSpent: 3100, amountOwed: 150, joinDate: "Nov 3, 2023",  orders: [{ id: "LS-014", items: 4, total: 160, date: "Feb 14, 2026", status: "washing" }] },
-  { id: "C010", name: "Liya Solomon",     phone: "+251 900 123 456", email: "liya@email.com",   address: "Ayat, Addis Ababa",     totalOrders: 4,  totalSpent: 920,  amountOwed: 0,   joinDate: "Jun 18, 2024", orders: [] },
+  {
+    id: "C001",
+    name: "Abebe Kebede",
+    phone: "+251 911 234 567",
+    email: "abebe@email.com",
+    address: "Bole, Addis Ababa",
+    totalOrders: 12,
+    totalSpent: 3450,
+    amountOwed: 180,
+    joinDate: "Jan 15, 2024",
+    orders: [
+      {
+        id: "LS-001",
+        items: 8,
+        total: 320,
+        date: "Feb 15, 2026",
+        status: "delivered",
+      },
+      {
+        id: "LS-007",
+        items: 5,
+        total: 180,
+        date: "Feb 10, 2026",
+        status: "ready",
+      },
+    ],
+  },
+  {
+    id: "C002",
+    name: "Tigist Alemayehu",
+    phone: "+251 922 345 678",
+    email: "tigist@email.com",
+    address: "Piazza, Addis Ababa",
+    totalOrders: 8,
+    totalSpent: 2100,
+    amountOwed: 240,
+    joinDate: "Feb 1, 2024",
+    orders: [
+      {
+        id: "LS-003",
+        items: 6,
+        total: 240,
+        date: "Feb 12, 2026",
+        status: "washing",
+      },
+    ],
+  },
+  {
+    id: "C003",
+    name: "Dawit Haile",
+    phone: "+251 933 456 789",
+    email: "dawit@email.com",
+    address: "Kazanchis, Addis Ababa",
+    totalOrders: 15,
+    totalSpent: 4200,
+    amountOwed: 0,
+    joinDate: "Dec 10, 2023",
+    orders: [
+      {
+        id: "LS-004",
+        items: 10,
+        total: 420,
+        date: "Feb 16, 2026",
+        status: "new",
+      },
+    ],
+  },
+  {
+    id: "C004",
+    name: "Sara Mulugeta",
+    phone: "+251 944 567 890",
+    email: "sara@email.com",
+    address: "CMC, Addis Ababa",
+    totalOrders: 5,
+    totalSpent: 1200,
+    amountOwed: 0,
+    joinDate: "Mar 5, 2024",
+    orders: [],
+  },
+  {
+    id: "C005",
+    name: "Yonas Tesfaye",
+    phone: "+251 955 678 901",
+    email: "yonas@email.com",
+    address: "Megenagna, Addis Ababa",
+    totalOrders: 20,
+    totalSpent: 6800,
+    amountOwed: 560,
+    joinDate: "Sep 20, 2023",
+    orders: [
+      {
+        id: "LS-009",
+        items: 12,
+        total: 560,
+        date: "Feb 17, 2026",
+        status: "new",
+      },
+    ],
+  },
+  {
+    id: "C006",
+    name: "Hana Girma",
+    phone: "+251 966 789 012",
+    email: "hana@email.com",
+    address: "Sarbet, Addis Ababa",
+    totalOrders: 3,
+    totalSpent: 680,
+    amountOwed: 0,
+    joinDate: "Jan 8, 2025",
+    orders: [],
+  },
+  {
+    id: "C007",
+    name: "Biruk Tadesse",
+    phone: "+251 977 890 123",
+    email: "biruk@email.com",
+    address: "Lideta, Addis Ababa",
+    totalOrders: 9,
+    totalSpent: 2750,
+    amountOwed: 150,
+    joinDate: "Jul 14, 2024",
+    orders: [
+      {
+        id: "LS-011",
+        items: 7,
+        total: 290,
+        date: "Feb 13, 2026",
+        status: "ready",
+      },
+    ],
+  },
+  {
+    id: "C008",
+    name: "Meron Bekele",
+    phone: "+251 988 901 234",
+    email: "meron@email.com",
+    address: "Gerji, Addis Ababa",
+    totalOrders: 6,
+    totalSpent: 1550,
+    amountOwed: 0,
+    joinDate: "Apr 22, 2024",
+    orders: [],
+  },
+  {
+    id: "C009",
+    name: "Kedir Hussain",
+    phone: "+251 999 012 345",
+    email: "kedir@email.com",
+    address: "Mexico, Addis Ababa",
+    totalOrders: 11,
+    totalSpent: 3100,
+    amountOwed: 150,
+    joinDate: "Nov 3, 2023",
+    orders: [
+      {
+        id: "LS-014",
+        items: 4,
+        total: 160,
+        date: "Feb 14, 2026",
+        status: "washing",
+      },
+    ],
+  },
+  {
+    id: "C010",
+    name: "Liya Solomon",
+    phone: "+251 900 123 456",
+    email: "liya@email.com",
+    address: "Ayat, Addis Ababa",
+    totalOrders: 4,
+    totalSpent: 920,
+    amountOwed: 0,
+    joinDate: "Jun 18, 2024",
+    orders: [],
+  },
 ];
 
 const STATUS_STYLES = {
-  new:       "bg-[#dbeafe] text-[#1e40af]",
-  washing:   "bg-[#fef3c7] text-[#92400e]",
-  ready:     "bg-[#d1fae5] text-[#065f46]",
+  new: "bg-[#dbeafe] text-[#1e40af]",
+  washing: "bg-[#fef3c7] text-[#92400e]",
+  ready: "bg-[#d1fae5] text-[#065f46]",
   delivered: "bg-[#f1f5f9] text-[#475569]",
-  canceled:  "bg-[#fee2e2] text-[#991b1b]",
+  canceled: "bg-[#fee2e2] text-[#991b1b]",
 };
 
 export function Customer({ customers: propCustomers, onOpenNewOrder }) {
@@ -55,11 +220,14 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
     (c) =>
       c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.phone.includes(searchQuery) ||
-      c.id.toLowerCase().includes(searchQuery.toLowerCase())
+      c.id.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const totalPages = Math.ceil(filtered.length / itemsPerPage);
-  const paginated = filtered.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+  const paginated = filtered.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage,
+  );
 
   const toggleRow = (id) => setExpandedRow(expandedRow === id ? null : id);
 
@@ -99,7 +267,9 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
             >
               Customers
             </h1>
-            <p className="text-slate-500 text-[0.9375rem]">{customers.length} total customers</p>
+            <p className="text-slate-500 text-[0.9375rem]">
+              {customers.length} total customers
+            </p>
           </div>
           <button
             onClick={() => setShowAddModal(true)}
@@ -161,7 +331,10 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
                     colSpan={7}
                     className="text-center py-12 px-4 text-slate-400 text-sm"
                   >
-                    <Package size={38} className="mx-auto mb-3 opacity-35 block" />
+                    <Package
+                      size={38}
+                      className="mx-auto mb-3 opacity-35 block"
+                    />
                     No customers found
                   </td>
                 </tr>
@@ -186,7 +359,10 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
                         <div className="flex items-center gap-3.5">
                           <div
                             className="w-10 h-10 rounded-xl text-white font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[0.9rem] flex items-center justify-center flex-shrink-0 shadow-[0_4px_10px_rgba(29,71,113,0.25)]"
-                            style={{ background: "linear-gradient(135deg,#1D4771,#54B6C3)" }}
+                            style={{
+                              background:
+                                "linear-gradient(135deg,#1D4771,#54B6C3)",
+                            }}
                           >
                             {initials}
                           </div>
@@ -194,7 +370,9 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
                             <p className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900 mb-0.5">
                               {customer.name}
                             </p>
-                            <p className="text-[0.8rem] text-slate-400">{customer.id}</p>
+                            <p className="text-[0.8rem] text-slate-400">
+                              {customer.id}
+                            </p>
                           </div>
                         </div>
                       </td>
@@ -212,16 +390,21 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
                       <td className="px-5 py-4 text-[0.9375rem] border-b border-slate-100 align-middle">
                         <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-emerald-500">
                           {customer.totalSpent.toLocaleString()}{" "}
-                          <span className="font-medium text-[0.8rem] text-slate-400">Birr</span>
+                          <span className="font-medium text-[0.8rem] text-slate-400">
+                            Birr
+                          </span>
                         </span>
                       </td>
                       {/* Amount owed */}
                       <td className="px-5 py-4 text-[0.9375rem] border-b border-slate-100 align-middle">
                         {(() => {
                           const pendingTotal = customer.orders
-                            .filter((o) => ["new", "washing", "ready"].includes(o.status))
+                            .filter((o) =>
+                              ["new", "washing", "ready"].includes(o.status),
+                            )
                             .reduce((sum, o) => sum + o.total, 0);
-                          const owed = customer.amountOwed ?? customer.balance ?? 0;
+                          const owed =
+                            customer.amountOwed ?? customer.balance ?? 0;
                           if (owed === 0) {
                             return (
                               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-[100px] text-[0.6875rem] font-bold uppercase tracking-[0.05em] whitespace-nowrap bg-emerald-50 text-emerald-600">
@@ -278,7 +461,9 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
                         <div
                           className="w-7 h-7 rounded-lg flex items-center justify-center transition-all duration-200"
                           style={{
-                            background: isOpen ? "rgba(29,71,113,0.08)" : "transparent",
+                            background: isOpen
+                              ? "rgba(29,71,113,0.08)"
+                              : "transparent",
                           }}
                         >
                           {isOpen ? (
@@ -298,9 +483,7 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
                           colSpan={7}
                           className="p-0 bg-slate-50 border-b-2 border-slate-200"
                         >
-                          <div
-                            className="px-8 pt-6 pb-7 animate-[expandRow_0.2s_ease-out]"
-                          >
+                          <div className="px-8 pt-6 pb-7 animate-[expandRow_0.2s_ease-out]">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                               {/* Contact info */}
                               <div>
@@ -309,9 +492,12 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
                                 </p>
                                 <div className="flex flex-col gap-2.5">
                                   {[
-                                    { Icon: Mail,     text: customer.email },
-                                    { Icon: MapPin,   text: customer.address },
-                                    { Icon: Calendar, text: `Member since ${customer.joinDate}` },
+                                    { Icon: Mail, text: customer.email },
+                                    { Icon: MapPin, text: customer.address },
+                                    {
+                                      Icon: Calendar,
+                                      text: `Member since ${customer.joinDate}`,
+                                    },
                                   ].map(({ Icon, text }) => (
                                     <div
                                       key={text}
@@ -319,9 +505,14 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
                                     >
                                       <div
                                         className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-                                        style={{ background: "rgba(84,182,195,0.12)" }}
+                                        style={{
+                                          background: "rgba(84,182,195,0.12)",
+                                        }}
                                       >
-                                        <Icon size={15} className="text-[#54B6C3]" />
+                                        <Icon
+                                          size={15}
+                                          className="text-[#54B6C3]"
+                                        />
                                       </div>
                                       <span>{text}</span>
                                     </div>
@@ -336,7 +527,9 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
                                 </p>
                                 {(() => {
                                   const pending = customer.orders.filter((o) =>
-                                    ["new", "washing", "ready"].includes(o.status)
+                                    ["new", "washing", "ready"].includes(
+                                      o.status,
+                                    ),
                                   );
                                   if (pending.length === 0) {
                                     return (
@@ -361,7 +554,10 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
                                               <p className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900 text-[0.9375rem]">
                                                 {order.id}
                                               </p>
-                                              <ExternalLink size={13} className="text-slate-400" />
+                                              <ExternalLink
+                                                size={13}
+                                                className="text-slate-400"
+                                              />
                                             </div>
                                             <p className="text-[0.8rem] text-slate-400">
                                               {order.date} · {order.items} items
@@ -386,7 +582,7 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
                             </div>
                           </div>
                         </td>
-                      </tr>
+                      </tr>,
                     );
                   }
 
@@ -404,8 +600,11 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
             <strong className="text-slate-700">
               {Math.min((currentPage - 1) * itemsPerPage + 1, filtered.length)}
             </strong>
-            –<strong className="text-slate-700">{Math.min(currentPage * itemsPerPage, filtered.length)}</strong> of{" "}
-            <strong className="text-slate-700">{filtered.length}</strong>
+            –
+            <strong className="text-slate-700">
+              {Math.min(currentPage * itemsPerPage, filtered.length)}
+            </strong>{" "}
+            of <strong className="text-slate-700">{filtered.length}</strong>
           </p>
           <div className="flex items-center gap-1.5">
             <button
@@ -420,7 +619,9 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
                 key={page}
                 onClick={() => setCurrentPage(page)}
                 className={`w-[34px] h-[34px] rounded-lg border-none cursor-pointer font-semibold text-sm transition-all duration-150 ${
-                  currentPage === page ? "text-white" : "bg-transparent text-slate-500 hover:bg-slate-50"
+                  currentPage === page
+                    ? "text-white"
+                    : "bg-transparent text-slate-500 hover:bg-slate-50"
                 }`}
                 style={
                   currentPage === page
@@ -494,13 +695,44 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
   );
 }
 
-function CustomerFormModal({ title, initialData, onClose, onSubmit, submitLabel, isNew }) {
+function CustomerFormModal({
+  title,
+  initialData,
+  onClose,
+  onSubmit,
+  submitLabel,
+  isNew,
+}) {
   const [form, setForm] = useState({ ...initialData });
   const fields = [
-    { label: "Full Name",    key: "name",    type: "text",  placeholder: "Full name",         required: true },
-    { label: "Phone Number", key: "phone",   type: "tel",   placeholder: "+251 XXX XXX XXX",  required: true },
-    { label: "Email",        key: "email",   type: "email", placeholder: "email@example.com", required: false },
-    { label: "Address",      key: "address", type: "text",  placeholder: "Address",           required: false },
+    {
+      label: "Full Name",
+      key: "name",
+      type: "text",
+      placeholder: "Full name",
+      required: true,
+    },
+    {
+      label: "Phone Number",
+      key: "phone",
+      type: "tel",
+      placeholder: "+251 XXX XXX XXX",
+      required: true,
+    },
+    {
+      label: "Email",
+      key: "email",
+      type: "email",
+      placeholder: "email@example.com",
+      required: false,
+    },
+    {
+      label: "Address",
+      key: "address",
+      type: "text",
+      placeholder: "Address",
+      required: false,
+    },
   ];
 
   return (
@@ -538,8 +770,7 @@ function CustomerFormModal({ title, initialData, onClose, onSubmit, submitLabel,
           {fields.map(({ label, key, type, placeholder, required }) => (
             <div key={key}>
               <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                {label}{" "}
-                {required && <span className="text-rose-500">*</span>}
+                {label} {required && <span className="text-rose-500">*</span>}
               </label>
               <input
                 type={type}

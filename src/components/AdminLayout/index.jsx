@@ -1,8 +1,18 @@
 import { useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router";
 import {
-  LayoutDashboard, Package, DollarSign, Tag, FileText,
-  Users, LogOut, Bell, Search, Menu, X, ChevronDown
+  LayoutDashboard,
+  Package,
+  DollarSign,
+  Tag,
+  FileText,
+  Users,
+  LogOut,
+  Bell,
+  Search,
+  Menu,
+  X,
+  ChevronDown,
 } from "lucide-react";
 import logoImg from "../../assets/Logo.png";
 
@@ -13,11 +23,11 @@ export function AdminLayout({ children }) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   const navItems = [
-    { path: "/admin/dashboard",   label: "Dashboard",         icon: LayoutDashboard },
-    { path: "/admin/orders",      label: "All Orders",        icon: Package },
-    { path: "/admin/cash",        label: "Cash Management",   icon: DollarSign },
-    { path: "/admin/pricing",     label: "Price Management",  icon: Tag },
-    { path: "/admin/reports",     label: "Financial Reports", icon: FileText },
+    { path: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { path: "/admin/orders", label: "All Orders", icon: Package },
+    { path: "/admin/cash", label: "Cash Management", icon: DollarSign },
+    { path: "/admin/pricing", label: "Price Management", icon: Tag },
+    { path: "/admin/reports", label: "Financial Reports", icon: FileText },
   ];
 
   const isActive = (path) => location.pathname === path;
@@ -543,7 +553,7 @@ export function AdminLayout({ children }) {
 
       <div className="admin-container">
         {/* Sidebar - Desktop & Mobile */}
-        <aside className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
+        <aside className={`admin-sidebar ${sidebarOpen ? "open" : ""}`}>
           <div className="sidebar-logo-section">
             <img src={logoImg} alt="Nile Wash" className="sidebar-logo" />
           </div>
@@ -552,13 +562,15 @@ export function AdminLayout({ children }) {
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.path);
-              
+
               return (
                 <Link
                   key={item.path}
                   to={item.path}
-                  onClick={() => window.innerWidth <= 1024 && setSidebarOpen(false)}
-                  className={`nav-item ${active ? 'active' : ''}`}
+                  onClick={() =>
+                    window.innerWidth <= 1024 && setSidebarOpen(false)
+                  }
+                  className={`nav-item ${active ? "active" : ""}`}
                 >
                   <Icon />
                   <span>{item.label}</span>
@@ -580,7 +592,10 @@ export function AdminLayout({ children }) {
 
         {/* Mobile Overlay */}
         {sidebarOpen && (
-          <div className="mobile-overlay" onClick={() => setSidebarOpen(false)} />
+          <div
+            className="mobile-overlay"
+            onClick={() => setSidebarOpen(false)}
+          />
         )}
 
         {/* Main Content */}
@@ -611,8 +626,8 @@ export function AdminLayout({ children }) {
                 <span className="notification-badge"></span>
               </button>
 
-              <div style={{ position: 'relative' }}>
-                <button 
+              <div style={{ position: "relative" }}>
+                <button
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
                   className="user-menu-btn"
                 >
@@ -623,15 +638,15 @@ export function AdminLayout({ children }) {
                   </div>
                   <ChevronDown size={16} />
                 </button>
-                
+
                 {userMenuOpen && (
                   <>
-                    <div 
+                    <div
                       className="dropdown-overlay"
                       onClick={() => setUserMenuOpen(false)}
                     />
                     <div className="user-dropdown">
-                      <button 
+                      <button
                         onClick={handleLogout}
                         className="dropdown-item logout"
                       >

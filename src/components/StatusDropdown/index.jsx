@@ -1,134 +1,102 @@
 import { useState, useRef, useEffect } from "react";
 import { ChevronDown } from "lucide-react";
 const STATUS_CONFIG = {
+  new: {
+    label: "New",
 
-    new: {
+    bg: "#ede9fe",
 
-        label: "New",
+    text: "#6d28d9",
 
-        bg: "#ede9fe",
+    border: "#c4b5fd",
 
-        text: "#6d28d9",
+    hover: "#ddd6fe",
+  },
 
-        border: "#c4b5fd",
+  washing: {
+    label: "Washing",
 
-        hover: "#ddd6fe",
+    bg: "#dbeafe",
 
-    },
+    text: "#1e40af",
 
-    washing: {
+    border: "#93c5fd",
 
-        label: "Washing",
+    hover: "#bfdbfe",
+  },
 
-        bg: "#dbeafe",
+  ready: {
+    label: "Ready",
 
-        text: "#1e40af",
+    bg: "#d1fae5",
 
-        border: "#93c5fd",
+    text: "#065f46",
 
-        hover: "#bfdbfe",
+    border: "#6ee7b7",
 
-    },
+    hover: "#a7f3d0",
+  },
 
-    ready: {
+  delivered: {
+    label: "Delivered",
 
-        label: "Ready",
+    bg: "#ccfbf1",
 
-        bg: "#d1fae5",
+    text: "#115e59",
 
-        text: "#065f46",
+    border: "#5eead4",
 
-        border: "#6ee7b7",
+    hover: "#99f6e4",
+  },
 
-        hover: "#a7f3d0",
+  canceled: {
+    label: "Canceled",
 
-    },
+    bg: "#fee2e2",
 
-    delivered: {
+    text: "#991b1b",
 
-        label: "Delivered",
+    border: "#fca5a5",
 
-        bg: "#ccfbf1",
-
-        text: "#115e59",
-
-        border: "#5eead4",
-
-        hover: "#99f6e4",
-
-    },
-
-    canceled: {
-
-        label: "Canceled",
-
-        bg: "#fee2e2",
-
-        text: "#991b1b",
-
-        border: "#fca5a5",
-
-        hover: "#fecaca",
-
-    },
-
+    hover: "#fecaca",
+  },
 };
-
 
 const STATUS_ORDER = ["new", "washing", "ready", "delivered", "canceled"];
 
-
 export function StatusDropdown({ value, onChange, size = "md" }) {
+  const [open, setOpen] = useState(false);
 
-    const [open, setOpen] = useState(false);
+  const ref = useRef(null);
 
-    const ref = useRef(null);
+  const config = STATUS_CONFIG[value] || STATUS_CONFIG.new;
 
-    const config = STATUS_CONFIG[value] || STATUS_CONFIG.new;
-
-
-    useEffect(() => {
-
-        const handleClick = (e) => {
-
-            if (ref.current && !ref.current.contains(e.target)) setOpen(false);
-
-        };
-
-        document.addEventListener("mousedown", handleClick);
-
-        return () => document.removeEventListener("mousedown", handleClick);
-
-    }, []);
-
-
-    const sizeClasses =
-
-        size === "sm"
-
-            ? { padding: "px-3 py-1", text: "text-[11px]", icon: 11 }
-
-            : { padding: "px-3.5 py-1.5", text: "text-xs", icon: 12 };
-
-
-    const handleSelect = (statusKey) => {
-
-        setOpen(false);
-
-        if (statusKey !== value) {
-
-            onChange(statusKey);
-
-        }
-
+  useEffect(() => {
+    const handleClick = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
     };
 
+    document.addEventListener("mousedown", handleClick);
 
-    return (
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
 
-        <div className="relative inline-block" ref={ref}>
+  const sizeClasses =
+    size === "sm"
+      ? { padding: "px-3 py-1", text: "text-[11px]", icon: 11 }
+      : { padding: "px-3.5 py-1.5", text: "text-xs", icon: 12 };
 
-            <style>{`
+  const handleSelect = (statusKey) => {
+    setOpen(false);
+
+    if (statusKey !== value) {
+      onChange(statusKey);
+    }
+  };
+
+  return (
+    <div className="relative inline-block" ref={ref}>
+      <style>{`
 
         @keyframes statusPopIn {
 
@@ -146,137 +114,82 @@ export function StatusDropdown({ value, onChange, size = "md" }) {
 
       `}</style>
 
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
 
-            <button
+          setOpen((o) => !o);
+        }}
+        className={`inline-flex items-center gap-1.5 ${sizeClasses.padding} rounded-full font-semibold uppercase tracking-wider ${sizeClasses.text} cursor-pointer transition-colors duration-150 focus:outline-none`}
+        style={{
+          backgroundColor: config.bg,
 
-                type="button"
+          color: config.text,
 
-                onClick={(e) => {
+          border: `1px solid ${config.border}`,
+        }}
+      >
+        <span>{config.label}</span>
+
+        <ChevronDown
+          size={sizeClasses.icon}
+          strokeWidth={2.5}
+          className={`transition-transform duration-200 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div
+          className="status-menu absolute left-0 mt-1.5 min-w-[140px] bg-white rounded-lg shadow-lg border border-slate-200 overflow-hidden z-50"
+          style={{ boxShadow: "0 4px 16px rgba(0,0,0,0.1)" }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="py-1">
+            {STATUS_ORDER.map((statusKey) => {
+              const opt = STATUS_CONFIG[statusKey];
+
+              const isActive = statusKey === value;
+
+              return (
+                <button
+                  key={statusKey}
+                  type="button"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
 
                     e.stopPropagation();
 
-                    setOpen((o) => !o);
+                    handleSelect(statusKey);
+                  }}
+                  className="w-full flex items-center px-3 py-2 text-left transition-colors duration-150"
+                  style={{
+                    backgroundColor: isActive ? opt.bg : "transparent",
 
-                }}
-
-                className={`inline-flex items-center gap-1.5 ${sizeClasses.padding} rounded-full font-semibold uppercase tracking-wider ${sizeClasses.text} cursor-pointer transition-colors duration-150 focus:outline-none`}
-
-                style={{
-
-                    backgroundColor: config.bg,
-
-                    color: config.text,
-
-                    border: `1px solid ${config.border}`,
-
-                }}
-
-            >
-
-                <span>{config.label}</span>
-
-                <ChevronDown
-
-                    size={sizeClasses.icon}
-
-                    strokeWidth={2.5}
-
-                    className={`transition-transform duration-200 ${open ? "rotate-180" : ""
-
-                        }`}
-
-                />
-
-            </button>
-
-
-            {open && (
-
-                <div
-
-                    className="status-menu absolute left-0 mt-1.5 min-w-[140px] bg-white rounded-lg shadow-lg border border-slate-200 overflow-hidden z-50"
-
-                    style={{ boxShadow: "0 4px 16px rgba(0,0,0,0.1)" }}
-
-                    onClick={(e) => e.stopPropagation()}
-
+                    color: opt.text,
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isActive)
+                      e.currentTarget.style.backgroundColor = opt.hover;
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isActive)
+                      e.currentTarget.style.backgroundColor = "transparent";
+                  }}
                 >
-
-                    <div className="py-1">
-
-                        {STATUS_ORDER.map((statusKey) => {
-
-                            const opt = STATUS_CONFIG[statusKey];
-
-                            const isActive = statusKey === value;
-
-                            return (
-
-                                <button
-
-                                    key={statusKey}
-
-                                    type="button"
-
-                                    onMouseDown={(e) => {
-
-                                        e.preventDefault();
-
-                                        e.stopPropagation();
-
-                                        handleSelect(statusKey);
-
-                                    }}
-
-                                    className="w-full flex items-center px-3 py-2 text-left transition-colors duration-150"
-
-                                    style={{
-
-                                        backgroundColor: isActive ? opt.bg : "transparent",
-
-                                        color: opt.text,
-
-                                    }}
-
-                                    onMouseEnter={(e) => {
-
-                                        if (!isActive) e.currentTarget.style.backgroundColor = opt.hover;
-
-                                    }}
-
-                                    onMouseLeave={(e) => {
-
-                                        if (!isActive)
-
-                                            e.currentTarget.style.backgroundColor = "transparent";
-
-                                    }}
-
-                                >
-
-                                    <span className="text-xs font-semibold uppercase tracking-wider">
-
-                                        {opt.label}
-
-                                    </span>
-
-                                </button>
-
-                            );
-
-                        })}
-
-                    </div>
-
-                </div>
-
-            )}
-
+                  <span className="text-xs font-semibold uppercase tracking-wider">
+                    {opt.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-
-    );
-
+      )}
+    </div>
+  );
 }
-
 
 export { STATUS_CONFIG, STATUS_ORDER };
