@@ -14,21 +14,27 @@ import {
   Copy,
 } from "lucide-react";
 
+import boa from "../../../assets/bank logos/boa.png";
+import cbeLogo from "../../../assets/bank logos/cbe.png";
+import zemenLogo from "../../../assets/bank logos/zemen.png";
+import dashenLogo from "../../../assets/bank logos/dashen.png";
+import telebirrLogo from "../../../assets/bank logos/tele.png";
+
 const PAYMENT_METHODS = [
-  { key: "cash",      label: "Cash",        icon: Banknote,   color: "#10b981", bg: "#f0fdf4" },
-  { key: "telebirr",  label: "Telebirr",    icon: Smartphone, color: "#8b5cf6", bg: "#f5f3ff" },
-  { key: "cbe",       label: "CBE Birr",    icon: Building2,  color: "#1D4771", bg: "#eff6ff" },
-  { key: "awash",     label: "Awash Bank",  icon: Building2,  color: "#f59e0b", bg: "#fffbeb" },
-  { key: "dashen",    label: "Dashen Bank", icon: Building2,  color: "#54B6C3", bg: "#f0f9ff" },
-  { key: "abyssinia", label: "Abyssinia",   icon: Building2,  color: "#ec4899", bg: "#fdf4ff" },
+  { key: "cash",      label: "Cash",        icon: Banknote,   color: "#2596BE", bg: "#f0fdf4" },
+  { key: "telebirr",  label: "Telebirr",    icon: Smartphone, logo: telebirrLogo, color: "#8b5cf6", bg: "#f5f3ff" },
+  { key: "cbe",       label: "CBE Birr",    icon: Building2,  logo: cbeLogo,      color: "#C79E70", bg: "#eff6ff" },
+  { key: "zemen",     label: "Zemen Bank",  icon: Building2,  logo: zemenLogo,    color: "#EC1C25", bg: "#fffbeb" },
+  { key: "dashen",    label: "Dashen Bank", icon: Building2,  logo: dashenLogo,   color: "#162365", bg: "#f0f9ff" },
+  { key: "abyssinia", label: "Abyssinia",   icon: Building2,  logo: boa,          color: "#EFAD14", bg: "#fdf4ff" },
 ];
 
 const PAYMENT_ACCOUNTS = [
-  { method: "telebirr",  type: "phone",   label: "Telebirr",     value: "+251 911 234 567",    name: "Nile Wash",     icon: Smartphone, color: "#8b5cf6", bg: "#f5f3ff" },
-  { method: "cbe",       type: "account", label: "CBE Birr",     value: "1000 4567 8901 2345", name: "Nile Wash PLC", icon: Building2,  color: "#1D4771", bg: "#eff6ff" },
-  { method: "awash",     type: "account", label: "Awash Bank",   value: "0123 4567 8901",      name: "Nile Wash PLC", icon: Building2,  color: "#f59e0b", bg: "#fffbeb" },
-  { method: "dashen",    type: "account", label: "Dashen Bank",  value: "0112 2334 4556",      name: "Nile Wash PLC", icon: Building2,  color: "#54B6C3", bg: "#f0f9ff" },
-  { method: "abyssinia", type: "account", label: "Abyssinia",    value: "1234 5678 9012",      name: "Nile Wash PLC", icon: Building2,  color: "#ec4899", bg: "#fdf4ff" },
+  { method: "telebirr",  type: "phone",   label: "Telebirr",     value: "+251 911 234 567",    name: "Nile Wash",     icon: Smartphone, logo: telebirrLogo, color: "#2596BE", bg: "#f5f3ff" },
+  { method: "cbe",       type: "account", label: "CBE Birr",     value: "1000 4567 8901 2345", name: "Nile Wash PLC", icon: Building2,  logo: cbeLogo,      color: "#C79E70", bg: "#eff6ff" },
+  { method: "Zemen",     type: "account", label: "Zemen Bank",   value: "0123 4567 8901",      name: "Nile Wash PLC", icon: Building2,  logo: zemenLogo,    color: "#EC1C25", bg: "#fffbeb" },
+  { method: "dashen",    type: "account", label: "Dashen Bank",  value: "0112 2334 4556",      name: "Nile Wash PLC", icon: Building2,  logo: dashenLogo,   color: "#162365", bg: "#f0f9ff" },
+  { method: "abyssinia", type: "account", label: "Abyssinia",    value: "1234 5678 9012",      name: "Nile Wash PLC", icon: Building2,  logo: boa,          color: "#EFAD14", bg: "#fdf4ff" },
 ];
 
 const MOCK_TRANSACTIONS = [
@@ -36,7 +42,7 @@ const MOCK_TRANSACTIONS = [
   { id: "TXN-002", time: "08:47", orderId: "LS-018", method: "telebirr",  amount: 180 },
   { id: "TXN-003", time: "09:03", orderId: "LS-022", method: "cbe",       amount: 450 },
   { id: "TXN-004", time: "09:31", orderId: "LS-019", method: "cash",      amount: 260 },
-  { id: "TXN-005", time: "10:05", orderId: "LS-023", method: "awash",     amount: 390 },
+  { id: "TXN-005", time: "10:05", orderId: "LS-023", method: "zemen",     amount: 390 },
   { id: "TXN-006", time: "10:28", orderId: "LS-015", method: "cash",      amount: 140 },
   { id: "TXN-007", time: "11:00", orderId: "LS-024", method: "telebirr",  amount: 510 },
   { id: "TXN-008", time: "11:42", orderId: "LS-020", method: "dashen",    amount: 220 },
@@ -45,11 +51,42 @@ const MOCK_TRANSACTIONS = [
   { id: "TXN-011", time: "13:44", orderId: "LS-027", method: "cbe",       amount: 480 },
   { id: "TXN-012", time: "14:20", orderId: "LS-028", method: "cash",      amount: 160 },
   { id: "TXN-013", time: "14:55", orderId: "LS-029", method: "telebirr",  amount: 340 },
-  { id: "TXN-014", time: "15:30", orderId: "LS-030", method: "awash",     amount: 270 },
+  { id: "TXN-014", time: "15:30", orderId: "LS-030", method: "zemen",     amount: 270 },
   { id: "TXN-015", time: "16:08", orderId: "LS-031", method: "cash",      amount: 430 },
 ];
 
 const OPENING_CASH = 1000;
+
+function MethodIcon({ item, size = 16 }) {
+  if (item.logo) {
+    return (
+      <img
+        src={item.logo}
+        alt={item.label}
+        style={{ width: "100%", height: "100%", objectFit: "contain" }}
+      />
+    );
+  }
+  const Icon = item.icon;
+  return <Icon size={size} style={{ color: item.color }} />;
+}
+
+function MethodIconBox({ item, boxSize = 34, iconSize = 16, className = "" }) {
+  const hasLogo = Boolean(item.logo);
+  return (
+    <div
+      className={`flex items-center justify-center flex-shrink-0 ${className}`}
+      style={{
+        width: boxSize,
+        height: boxSize,
+        background: hasLogo ? "transparent" : item.bg,
+        borderRadius: hasLogo ? 0 : 10,
+      }}
+    >
+      <MethodIcon item={item} size={iconSize} />
+    </div>
+  );
+}
 
 export function Drawer() {
   const [transactions] = useState(MOCK_TRANSACTIONS);
@@ -203,7 +240,6 @@ export function Drawer() {
                 <tbody>
                   {paginated.map((txn) => {
                     const m = methodMeta(txn.method);
-                    const Icon = m.icon;
                     return (
                       <tr
                         key={txn.id}
@@ -229,7 +265,7 @@ export function Drawer() {
                             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[100px] text-xs font-bold uppercase tracking-[0.05em] whitespace-nowrap"
                             style={{ background: m.bg, color: m.color }}
                           >
-                            <Icon size={12} />
+                            <MethodIconBox item={m} boxSize={14} iconSize={12} />
                             {m.label}
                           </span>
                         </td>
@@ -303,19 +339,13 @@ export function Drawer() {
             </div>
             <div className="p-3.5">
               {PAYMENT_ACCOUNTS.map((acct) => {
-                const Icon = acct.icon;
                 const isCopied = copiedKey === acct.method;
                 return (
                   <div
                     key={acct.method}
                     className="flex items-center gap-3 px-2.5 py-3.5 border-b border-slate-100 last:border-b-0"
                   >
-                    <div
-                      className="w-[38px] h-[38px] rounded-[10px] flex items-center justify-center flex-shrink-0"
-                      style={{ background: acct.bg }}
-                    >
-                      <Icon size={17} style={{ color: acct.color }} />
-                    </div>
+                    <MethodIconBox item={acct} boxSize={38} iconSize={17} className="rounded-[10px]" />
                     <div className="flex-1 min-w-0">
                       <p
                         className="text-xs font-bold uppercase tracking-[0.05em] mb-0.5"
@@ -375,38 +405,30 @@ export function Drawer() {
                 </span>
               </div>
 
-              {breakdown.map((pm) => {
-                const Icon = pm.icon;
-                return (
-                  <div
-                    key={pm.key}
-                    className="grid grid-cols-[1fr_auto_auto] gap-2 items-center px-5 py-4 rounded-xl transition-colors duration-150 hover:bg-slate-50"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div
-                        className="w-[34px] h-[34px] rounded-[10px] flex items-center justify-center flex-shrink-0"
-                        style={{ background: pm.bg }}
-                      >
-                        <Icon size={16} style={{ color: pm.color }} />
-                      </div>
-                      <span className="font-semibold text-slate-700 text-[0.9375rem]">
-                        {pm.label}
-                      </span>
-                    </div>
-                    <span
-                      className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-500 text-center min-w-[36px] text-[0.9375rem]"
-                    >
-                      {pm.count}
-                    </span>
-                    <span
-                      className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-right min-w-[80px] text-[0.9375rem]"
-                      style={{ color: pm.color }}
-                    >
-                      {pm.total.toLocaleString()}
+              {breakdown.map((pm) => (
+                <div
+                  key={pm.key}
+                  className="grid grid-cols-[1fr_auto_auto] gap-2 items-center px-5 py-4 rounded-xl transition-colors duration-150 hover:bg-slate-50"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <MethodIconBox item={pm} boxSize={34} iconSize={16} className="rounded-[10px]" />
+                    <span className="font-semibold text-slate-700 text-[0.9375rem]">
+                      {pm.label}
                     </span>
                   </div>
-                );
-              })}
+                  <span
+                    className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-500 text-center min-w-[36px] text-[0.9375rem]"
+                  >
+                    {pm.count}
+                  </span>
+                  <span
+                    className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-right min-w-[80px] text-[0.9375rem]"
+                    style={{ color: pm.color }}
+                  >
+                    {pm.total.toLocaleString()}
+                  </span>
+                </div>
+              ))}
 
               {/* Total row */}
               <div className="mt-2 px-2 pt-3.5 pb-2 border-t-2 border-slate-200 grid grid-cols-[1fr_auto_auto] gap-2 items-center">
