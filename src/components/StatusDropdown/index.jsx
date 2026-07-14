@@ -16,11 +16,11 @@ const STATUS_CONFIG = {
   washing: {
     label: "Washing",
 
-    bg: "#dbeafe",
+    bg: "#FDE68A",
 
-    text: "#1e40af",
+    text: "#334155",
 
-    border: "#93c5fd",
+    border: "#ffff",
 
     hover: "#bfdbfe",
   },
@@ -40,13 +40,13 @@ const STATUS_CONFIG = {
   delivered: {
     label: "Delivered",
 
-    bg: "#ccfbf1",
+    bg: "#f1f5f9",
 
-    text: "#115e59",
+    text: "#1A1A1A ",
 
-    border: "#5eead4",
+    border: "#94a3b8",
 
-    hover: "#99f6e4",
+    hover: "#bfdbfe",
   },
 
   canceled: {
