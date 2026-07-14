@@ -345,7 +345,7 @@ export function Dashboard({
           )}
         </div>
 
-        <div className="bg-white rounded-[20px] overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.04),0_10px_30px_rgba(0,0,0,0.03)] border border-slate-200/80 max-md:overflow-x-auto">
+        <div className="bg-white rounded-[20px] overflow-visble shadow-[0_1px_3px_rgba(0,0,0,0.04),0_10px_30px_rgba(0,0,0,0.03)] border border-slate-200/80 max-md:overflow-x-auto">
           <table className="w-full border-collapse">
             <thead className="bg-gradient-to-br from-slate-50 to-slate-100">
               <tr>
