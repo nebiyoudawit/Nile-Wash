@@ -17,6 +17,10 @@ import {
 
 import { OrderDetailsModal } from "../../../components/OrderDetailsModal";
 
+import { StatusDropdown } from "../../../components/StatusDropdown";
+
+import { StatusPill } from "../../../components/StatusPill";
+
 export function Orders({
   orders: propOrders,
 
@@ -147,6 +151,7 @@ export function Orders({
   const th =
     "p-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider border-b-2 border-slate-200";
 
+  // ✅ Reusable table with per-table bulk actions
 
   const OrderTable = ({
     orders,
@@ -164,6 +169,8 @@ export function Orders({
     showCheckbox = true,
 
     showBulkActions = true,
+
+    statusAlign = "down",
   }) => {
     const totalPages = Math.ceil(orders.length / itemsPerPage);
 
@@ -262,7 +269,7 @@ export function Orders({
           </div>
         )}
 
-        <div className="overflow-x-auto rounded-xl border border-slate-100">
+        <div className="overflow-visble rounded-xl border border-slate-100">
           <table className="w-full border-collapse">
             <thead className="bg-gradient-to-br from-slate-50 to-slate-100">
               <tr>
@@ -348,23 +355,13 @@ export function Orders({
                   </td>
 
                   <td className={td} onClick={(e) => e.stopPropagation()}>
-                    <select
+                    <StatusDropdown
                       value={order.status}
-                      onChange={(e) =>
-                        handleStatusChange(order.id, e.target.value)
+                      onChange={(newStatus) =>
+                        handleStatusChange(order.id, newStatus)
                       }
-                      className={`px-4 py-2 rounded-[100px] text-xs font-bold uppercase tracking-wider border-none cursor-pointer transition-all duration-200 focus:outline-none focus:shadow-[0_0_0_3px_rgba(0,0,0,0.1)] ${getStatusColor(order.status)}`}
-                    >
-                      <option value="new">New</option>
-
-                      <option value="washing">Washing</option>
-
-                      <option value="ready">Ready</option>
-
-                      <option value="delivered">Delivered</option>
-
-                      <option value="canceled">Canceled</option>
-                    </select>
+                      align={statusAlign}
+                    />
                   </td>
 
                   <td className={td}>
@@ -481,6 +478,11 @@ export function Orders({
           </div>
 
           <div className="flex gap-3 items-center max-md:w-full max-md:flex-col">
+            <button className="action-btn flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-[0.9375rem] cursor-pointer transition-all duration-300 border-none bg-white text-slate-500 border-2 border-slate-200 hover:bg-slate-50 hover:border-slate-300 [&_svg]:w-[18px] [&_svg]:h-[18px] max-md:w-full max-md:justify-center">
+              <Download />
+              Export
+            </button>
+
             <button
               onClick={onOpenNewOrder}
               className="action-btn flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-[0.9375rem] cursor-pointer transition-all duration-300 border-none text-white bg-gradient-to-br from-[#1D4771] to-[#54B6C3] shadow-[0_4px_12px_rgba(29,71,113,0.3)] hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(29,71,113,0.4)] [&_svg]:w-[18px] [&_svg]:h-[18px] max-md:w-full max-md:justify-center"
@@ -734,6 +736,7 @@ export function Orders({
           emptyMessage="No delivered orders"
           selectedIds={deliveredSelected}
           setSelectedIds={setDeliveredSelected}
+          statusAlign="up"
         />
       </div>
 
