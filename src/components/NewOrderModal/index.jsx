@@ -21,7 +21,7 @@ import {
 // ── Static data ────────────────────────────────────────────
 
 const EXISTING_CUSTOMERS = [
-  { id: "C001", name: "Abebe Kebede", phone: "+251 911 234 567" },
+  { id: "C001", name: "Abebe Kebede", phone: "0911234567" },
 
   { id: "C002", name: "Tigist Alemayehu", phone: "+251 922 345 678" },
 
@@ -158,33 +158,6 @@ const PAY_METHODS = [
       </svg>
     ),
   },
-
-  {
-    v: "half",
-    label: "Pay Half",
-
-    Icon: ({ active }) => (
-      <svg
-        width="28"
-        height="28"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke={active ? "#1D4771" : "#64748b"}
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <rect x="2" y="6" width="20" height="12" rx="2" />
-
-        <line x1="12" y1="6" x2="12" y2="18" strokeDasharray="2 2" />
-
-        <circle cx="7" cy="12" r="2" />
-
-        <path d="M15 10h3M15 14h3" />
-      </svg>
-    ),
-  },
-
   {
     v: "later",
     label: "Pay Later",
@@ -1621,49 +1594,6 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                     </div>
                   </div>
                 )}
-
-                {payMethod === "half" && (
-                  <div className="rounded-xl bg-[#f8fafc] p-[1.125rem]">
-                    <div className="mb-4 grid grid-cols-2 gap-3.5">
-                      <div>
-                        <label className="mb-1.5 block text-[0.8125rem] font-semibold text-[#475569]">
-                          Amount to Pay Now
-                        </label>
-
-                        <input
-                          className={FI_CLASS}
-                          type="number"
-                          placeholder={`Default: ${halfAmount}`}
-                          value={halfCustomAmount}
-                          onChange={(e) => setHalfCustomAmount(e.target.value)}
-                        />
-
-                        <p className="mt-[0.3rem] text-xs text-[#94a3b8]">
-                          Leave blank to use half ({halfAmount} Birr)
-                        </p>
-                      </div>
-
-                      <div>
-                        <label className="mb-1.5 block text-[0.8125rem] font-semibold text-[#475569]">
-                          Balance Due After
-                        </label>
-
-                        <div className="flex items-center rounded-[10px] border-[1.5px] border-[#fecaca] bg-[#fef2f2] py-[0.6875rem] px-3.5 font-['Plus_Jakarta_Sans',sans-serif] text-[1.0625rem] font-bold text-red-600">
-                          {balanceDue.toLocaleString()} Birr
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between rounded-[10px] border border-[#e2e8f0] bg-white px-4 py-3">
-                      <span className="text-sm text-[#64748b]">Paying now</span>
-
-                      <span className="font-['Plus_Jakarta_Sans',sans-serif] text-[1.0625rem] font-bold text-emerald-500">
-                        {paidNow.toLocaleString()} Birr
-                      </span>
-                    </div>
-                  </div>
-                )}
-
                 {payMethod === "later" && (
                   <div className="flex items-center gap-2.5 rounded-xl border-[1.5px] border-[#fde68a] bg-[#fffbeb] p-4">
                     <Timer size={18} className="shrink-0 text-amber-600" />
