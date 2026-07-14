@@ -219,7 +219,7 @@ const MOCK_ORDERS = [
 const BANKS = [
   "CBE Birr",
   "Telebirr",
-  "Awash Bank",
+  "Zemen Bank",
   "Dashen Bank",
   "Abyssinia Bank",
 ];
@@ -1176,7 +1176,7 @@ export function PickupModal({ isOpen, onClose }) {
                 {finalBalanceDue === 0 && (
                   <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[#f0fdf4] px-3.5 py-1.5">
                     <span className="text-[0.8125rem] font-bold text-emerald-600">
-                      Fully Paid ✓
+                      Fully Paid
                     </span>
                   </div>
                 )}

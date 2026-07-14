@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import { useNavigate } from "react-router";
 
@@ -24,6 +24,10 @@ export function Dashboard({
 
   onStatusChange: propOnStatusChange,
 
+  onBulkStatusChange: propOnBulkStatusChange,
+
+  onBulkDelete: propOnBulkDelete,
+
   onOpenNewOrder,
 
   onOpenPickup,
@@ -44,9 +48,14 @@ export function Dashboard({
 
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
 
-  // Use propOrders if provided, otherwise use local state
 
-  const orders = propOrders || localOrders;
+  useEffect(() => {
+    if (propOrders) setLocalOrders(propOrders);
+  }, [propOrders]);
+
+  // Prefer parent-provided orders, fall back to local
+
+  const orders = propOrders ?? localOrders;
 
   const itemsPerPage = 5;
 
@@ -89,77 +98,115 @@ export function Dashboard({
   const handleBulkAction = () => {
     if (!bulkAction || selectedOrders.length === 0) return;
 
-    if (bulkAction === "delete") {
-      if (
-        confirm(
-          `Are you sure you want to delete ${selectedOrders.length} orders?`,
-        )
-      ) {
-        if (propOnStatusChange) {
-          selectedOrders.forEach((id) => propOnStatusChange(id, "__delete__"));
-        } else {
-          setLocalOrders((prev) =>
-            prev.filter((order) => !selectedOrders.includes(order.id)),
-          );
-        }
+    // Snapshot the ids NOW so a re-render mid-call can't break us
 
-        setSelectedOrders([]);
+    const ids = [...selectedOrders];
 
-        setBulkAction("");
+    const action = bulkAction;
+
+    if (action === "delete") {
+      const ok = confirm(
+        `Are you sure you want to delete ${ids.length} orders?`,
+      );
+
+      if (!ok) return;
+
+      // Prefer a dedicated bulk-delete callback
+
+      if (propOnBulkDelete) {
+        propOnBulkDelete(ids);
+      } else if (propOnStatusChange) {
+        // Fallback: loop, but this is where your bug likely lives
+
+        ids.forEach((id) => propOnStatusChange(id, "__delete__"));
       }
-    } else {
-      if (propOnStatusChange) {
-        selectedOrders.forEach((id) => propOnStatusChange(id, bulkAction));
-      } else {
-        setLocalOrders((prev) =>
-          prev.map((order) =>
-            selectedOrders.includes(order.id)
-              ? { ...order, status: bulkAction }
-              : order,
-          ),
-        );
-      }
+
+      // Always update local fallback so UI reflects the change
+
+      setLocalOrders((prev) => prev.filter((order) => !ids.includes(order.id)));
 
       setSelectedOrders([]);
 
       setBulkAction("");
+
+      return;
     }
+
+    // Status change path (delivered / washing / ready / canceled)
+
+    if (propOnBulkStatusChange) {
+      propOnBulkStatusChange(ids, action);
+    } else if (propOnStatusChange) {
+      ids.forEach((id) => propOnStatusChange(id, action));
+    }
+
+    // Always update local fallback so UI reflects the change
+
+    setLocalOrders((prev) =>
+      prev.map((order) =>
+        ids.includes(order.id) ? { ...order, status: action } : order,
+      ),
+    );
+
+    setSelectedOrders([]);
+
+    setBulkAction("");
   };
 
   const recentActivities = [
     {
       id: 1,
+
       type: "new_order",
+
       message: "New order received from Abebe Kebede",
+
       time: "5 mins ago",
+
       icon: ShoppingCart,
+
       color: "violet",
     },
 
     {
       id: 2,
+
       type: "status_change",
+
       message: "Order LS-05 marked as ready",
+
       time: "12 mins ago",
+
       icon: CheckCircle,
+
       color: "emerald",
     },
 
     {
       id: 3,
+
       type: "delivery",
+
       message: "Order LS-03 delivered to customer",
+
       time: "25 mins ago",
+
       icon: Truck,
+
       color: "blue",
     },
 
     {
       id: 4,
+
       type: "new_order",
-      message: "New order received from Tigist Alemayehu",
+
+      message: "New order received from Tigust Alemayehu",
+
       time: "1 hour ago",
+
       icon: ShoppingCart,
+
       color: "violet",
     },
   ];
@@ -170,6 +217,7 @@ export function Dashboard({
 
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
 
+
         @keyframes fadeIn {
 
           from { opacity: 0; transform: translateY(10px); }
@@ -178,6 +226,7 @@ export function Dashboard({
 
         }
 
+
         @keyframes slideDown {
 
           from { opacity: 0; transform: translateY(-20px); }
@@ -185,6 +234,7 @@ export function Dashboard({
           to { opacity: 1; transform: translateY(0); }
 
         }
+
 
         @keyframes slideUp {
 
