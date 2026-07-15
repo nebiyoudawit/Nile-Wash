@@ -52,6 +52,8 @@ export function Orders({
 
   const [deliveredSelected, setDeliveredSelected] = useState([]);
 
+  const [canceledSelected, setCanceledSelected] = useState([]);
+
   const [newOrdersPage, setNewOrdersPage] = useState(1);
 
   const [dueTodayPage, setDueTodayPage] = useState(1);
@@ -61,6 +63,8 @@ export function Orders({
   const [readyPage, setReadyPage] = useState(1);
 
   const [deliveredPage, setDeliveredPage] = useState(1);
+
+  const [canceledPage, setCanceledPage] = useState(1);
 
   const itemsPerPage = 5;
 
@@ -82,6 +86,8 @@ export function Orders({
     setReadySelected([]);
 
     setDeliveredSelected([]);
+
+    setCanceledSelected([]);
   }, [orders]);
 
   const handleStatusChange = (orderId, newStatus) => {
@@ -121,6 +127,8 @@ export function Orders({
   const readyOrders = orders.filter((o) => o.status === "ready");
 
   const deliveredOrders = orders.filter((o) => o.status === "delivered");
+
+  const canceledOrders = orders.filter((o) => o.status === "canceled");
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -417,38 +425,100 @@ export function Orders({
 
     delivered: "bg-gradient-to-br from-slate-500 to-slate-600",
 
+    canceled: "bg-gradient-to-br from-red-500 to-red-600",
+
     today: "bg-gradient-to-br from-[#1D4771] to-[#54B6C3]",
+  };
+
+  // ✅ Reusable clickable stat card that scrolls to its section
+
+  const StatCard = ({
+    icon: Icon,
+    iconBg,
+    iconColor,
+    label,
+    count,
+    sectionId,
+  }) => {
+    const handleClick = () => {
+      if (!sectionId) return;
+
+      const el = document.getElementById(`section-${sectionId}`);
+
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    return (
+      <button
+        type="button"
+        onClick={handleClick}
+        disabled={!sectionId}
+        className={`text-left bg-white rounded-2xl p-6 border border-slate-200 flex items-center gap-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] w-full ${
+          sectionId ? "cursor-pointer" : "cursor-default"
+        }`}
+      >
+        <div
+          className={`w-12 h-12 rounded-xl flex items-center justify-center ${iconBg} ${iconColor}`}
+        >
+          <Icon size={24} />
+        </div>
+
+        <div>
+          <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+            {label}
+          </h3>
+
+          <p className="font-['Plus_Jakarta_Sans',sans-serif] text-[1.75rem] font-bold text-slate-800">
+            {count}
+          </p>
+        </div>
+      </button>
+    );
   };
 
   return (
     <div className="orders-page font-['Inter',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] animate-[fadeIn_0.6s_ease-out]">
       <style>{`
 
+
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+
 
         @keyframes fadeIn {
 
+
           from { opacity: 0; transform: translateY(10px); }
+
 
           to { opacity: 1; transform: translateY(0); }
 
+
         }
+
 
         @keyframes slideDown {
 
+
           from { opacity: 0; transform: translateY(-20px); }
+
 
           to { opacity: 1; transform: translateY(0); }
 
+
         }
+
 
         @keyframes slideUp {
 
+
           from { opacity: 0; transform: translateY(20px); }
+
 
           to { opacity: 1; transform: translateY(0); }
 
+
         }
+
 
       `}</style>
 
@@ -516,77 +586,61 @@ export function Orders({
         </div>
       </div>
 
-      {/* Stats Overview */}
+      {/* ✅ Stats Overview — cards double as jump-to-section buttons */}
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4 mb-8 animate-[slideUp_0.7s_ease-out_0.2s_backwards] max-md:grid-cols-1">
-        <div className="bg-white rounded-2xl p-6 border border-slate-200 flex items-center gap-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
-          <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-[linear-gradient(135deg,rgba(59,130,246,0.15),rgba(59,130,246,0.1))] text-blue-500">
-            <Package size={24} />
-          </div>
+        <StatCard
+          icon={Package}
+          iconBg="bg-[linear-gradient(135deg,rgba(59,130,246,0.15),rgba(59,130,246,0.1))]"
+          iconColor="text-blue-500"
+          label="New Orders"
+          count={newOrders.length}
+          sectionId="new"
+        />
 
-          <div>
-            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
-              New Orders
-            </h3>
+        <StatCard
+          icon={Loader}
+          iconBg="bg-[linear-gradient(135deg,rgba(245,158,11,0.15),rgba(245,158,11,0.1))]"
+          iconColor="text-amber-500"
+          label="In Washing"
+          count={washingOrders.length}
+          sectionId="washing"
+        />
 
-            <p className="font-['Plus_Jakarta_Sans',sans-serif] text-[1.75rem] font-bold text-slate-800">
-              {newOrders.length}
-            </p>
-          </div>
-        </div>
+        <StatCard
+          icon={CheckCircle}
+          iconBg="bg-[linear-gradient(135deg,rgba(16,185,129,0.15),rgba(16,185,129,0.1))]"
+          iconColor="text-emerald-500"
+          label="Ready"
+          count={readyOrders.length}
+          sectionId="ready"
+        />
 
-        <div className="bg-white rounded-2xl p-6 border border-slate-200 flex items-center gap-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
-          <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-[linear-gradient(135deg,rgba(245,158,11,0.15),rgba(245,158,11,0.1))] text-amber-500">
-            <Loader size={24} />
-          </div>
+        <StatCard
+          icon={CheckCircle}
+          iconBg="bg-[linear-gradient(135deg,rgba(100,116,139,0.15),rgba(100,116,139,0.1))]"
+          iconColor="text-slate-500"
+          label="Delivered"
+          count={deliveredOrders.length}
+          sectionId="delivered"
+        />
 
-          <div>
-            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
-              In Washing
-            </h3>
-
-            <p className="font-['Plus_Jakarta_Sans',sans-serif] text-[1.75rem] font-bold text-slate-800">
-              {washingOrders.length}
-            </p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl p-6 border border-slate-200 flex items-center gap-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
-          <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-[linear-gradient(135deg,rgba(16,185,129,0.15),rgba(16,185,129,0.1))] text-emerald-500">
-            <CheckCircle size={24} />
-          </div>
-
-          <div>
-            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
-              Ready
-            </h3>
-
-            <p className="font-['Plus_Jakarta_Sans',sans-serif] text-[1.75rem] font-bold text-slate-800">
-              {readyOrders.length}
-            </p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl p-6 border border-slate-200 flex items-center gap-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
-          <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-[linear-gradient(135deg,rgba(100,116,139,0.15),rgba(100,116,139,0.1))] text-slate-500">
-            <CheckCircle size={24} />
-          </div>
-
-          <div>
-            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
-              Delivered
-            </h3>
-
-            <p className="font-['Plus_Jakarta_Sans',sans-serif] text-[1.75rem] font-bold text-slate-800">
-              {deliveredOrders.length}
-            </p>
-          </div>
-        </div>
+        <StatCard
+          icon={XCircle}
+          iconBg="bg-[linear-gradient(135deg,rgba(239,68,68,0.15),rgba(239,68,68,0.1))]"
+          iconColor="text-red-500"
+          label="Canceled"
+          count={canceledOrders.length}
+          sectionId="canceled"
+        />
       </div>
 
       {/* Due Today Section */}
 
-      <div className="bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.3s_backwards] max-md:p-5">
+      <div
+        id="section-due-today"
+        className="scroll-mt-4 bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.3s_backwards] max-md:p-5"
+      >
         <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-slate-100 max-md:flex-col max-md:items-start max-md:gap-3">
           <div className="flex items-center gap-3">
             <div
@@ -617,7 +671,10 @@ export function Orders({
 
       {/* New Orders Section */}
 
-      <div className="bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.4s_backwards] max-md:p-5">
+      <div
+        id="section-new"
+        className="scroll-mt-4 bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.4s_backwards] max-md:p-5"
+      >
         <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-slate-100 max-md:flex-col max-md:items-start max-md:gap-3">
           <div className="flex items-center gap-3">
             <div
@@ -648,7 +705,10 @@ export function Orders({
 
       {/* Washing Section */}
 
-      <div className="bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.5s_backwards] max-md:p-5">
+      <div
+        id="section-washing"
+        className="scroll-mt-4 bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.5s_backwards] max-md:p-5"
+      >
         <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-slate-100 max-md:flex-col max-md:items-start max-md:gap-3">
           <div className="flex items-center gap-3">
             <div
@@ -679,7 +739,10 @@ export function Orders({
 
       {/* Ready Section */}
 
-      <div className="bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.6s_backwards] max-md:p-5">
+      <div
+        id="section-ready"
+        className="scroll-mt-4 bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.6s_backwards] max-md:p-5"
+      >
         <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-slate-100 max-md:flex-col max-md:items-start max-md:gap-3">
           <div className="flex items-center gap-3">
             <div
@@ -710,7 +773,10 @@ export function Orders({
 
       {/* Delivered Section */}
 
-      <div className="bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.7s_backwards] max-md:p-5">
+      <div
+        id="section-delivered"
+        className="scroll-mt-4 bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.7s_backwards] max-md:p-5"
+      >
         <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-slate-100 max-md:flex-col max-md:items-start max-md:gap-3">
           <div className="flex items-center gap-3">
             <div
@@ -736,6 +802,41 @@ export function Orders({
           emptyMessage="No delivered orders"
           selectedIds={deliveredSelected}
           setSelectedIds={setDeliveredSelected}
+          statusAlign="up"
+        />
+      </div>
+
+      {/* Canceled Section */}
+
+      <div
+        id="section-canceled"
+        className="scroll-mt-4 bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.8s_backwards] max-md:p-5"
+      >
+        <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-slate-100 max-md:flex-col max-md:items-start max-md:gap-3">
+          <div className="flex items-center gap-3">
+            <div
+              className={`w-9 h-9 rounded-[10px] flex items-center justify-center [&_svg]:w-5 [&_svg]:h-5 [&_svg]:text-white ${sectionIconClass.canceled}`}
+            >
+              <XCircle />
+            </div>
+
+            <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-xl font-bold text-slate-900">
+              Canceled
+            </h2>
+          </div>
+
+          <div className="px-3 py-1.5 rounded-[100px] text-sm font-bold bg-slate-100 text-slate-600">
+            {canceledOrders.length} Orders
+          </div>
+        </div>
+
+        <OrderTable
+          orders={canceledOrders}
+          currentPage={canceledPage}
+          setCurrentPage={setCanceledPage}
+          emptyMessage="No canceled orders"
+          selectedIds={canceledSelected}
+          setSelectedIds={setCanceledSelected}
           statusAlign="up"
         />
       </div>
