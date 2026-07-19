@@ -1,4 +1,7 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import { StatusDropdown, STATUS_CONFIG } from "../StatusDropdown";
+import { StatusPill } from "../StatusPill";
+import { TakePaymentModal } from "../TakePaymentModal";
 
 import {
   X,
@@ -12,31 +15,20 @@ import {
   Printer,
   DollarSign,
   CreditCard,
-  ChevronDown,
   MapPin,
 } from "lucide-react";
 
 // ── Mock order data ────────────────────────────────────────
-
 const MOCK_ORDER = {
   id: "LS-007",
-
   customerId: "C001",
-
   customerName: "Abebe Kebede",
-
   customerPhone: "+251 911 234 567",
-
   status: "washing",
-
   serviceType: "regular",
-
   createdDate: "Feb 10, 2026",
-
   createdTime: "09:30 AM",
-
   pickupDate: "Feb 17, 2026",
-
   items: [
     {
       id: 1,
@@ -46,7 +38,6 @@ const MOCK_ORDER = {
       unitPrice: 35,
       lineTotal: 105,
     },
-
     {
       id: 2,
       itemLabel: "Trouser",
@@ -56,15 +47,10 @@ const MOCK_ORDER = {
       lineTotal: 136,
     },
   ],
-
   subtotal: 241,
-
   total: 241,
-
   paidNow: 61,
-
   balanceDue: 180,
-
   paymentHistory: [
     {
       id: 1,
@@ -77,20 +63,7 @@ const MOCK_ORDER = {
   ],
 };
 
-const STATUSES = [
-  { value: "new", label: "New", color: "#1e40af", bg: "#dbeafe" },
-
-  { value: "washing", label: "Washing", color: "#92400e", bg: "#fef3c7" },
-
-  { value: "ready", label: "Ready", color: "#065f46", bg: "#d1fae5" },
-
-  { value: "delivered", label: "Delivered", color: "#475569", bg: "#f1f5f9" },
-
-  { value: "canceled", label: "Canceled", color: "#991b1b", bg: "#fee2e2" },
-];
-
 // ── Print Receipt Component ────────────────────────────────
-
 function PrintReceipt({ order, onClose }) {
   const receiptRef = useRef();
 
@@ -209,8 +182,7 @@ function PrintReceipt({ order, onClose }) {
             <div className="my-2 border-t border-dashed border-black" />
 
             <div className="mb-1.5 font-bold">Items:</div>
-
-            {order.items.map((item, i) => (
+              {order.items.map((item, i) => (
               <div key={i} className="mb-1.5">
                 <div className="flex justify-between">
                   <span className="font-bold">{item.itemLabel}</span>
@@ -294,69 +266,76 @@ function PrintReceipt({ order, onClose }) {
 }
 
 // ── Main Modal ─────────────────────────────────────────────
-
 export function OrderDetailsModal({
   isOpen,
   orderId,
   onClose,
-  onTakePayment,
   onPickup,
 }) {
-  const [order] = useState(MOCK_ORDER); // In real app, fetch by orderId
-
+  const [order, setOrder] = useState(MOCK_ORDER);
   const [editingStatus, setEditingStatus] = useState(false);
-
-  const [newStatus, setNewStatus] = useState(order.status);
-
   const [showPrint, setShowPrint] = useState(false);
+  const [showTakePayment, setShowTakePayment] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleSaveStatus = () => {
-    // Save newStatus to backend
-
+  const handleStatusChange = (newStatus) => {
+    setOrder((prev) => ({ ...prev, status: newStatus }));
     setEditingStatus(false);
   };
 
-  const currentStatus = STATUSES.find(
-    (s) => s.value === (editingStatus ? newStatus : order.status),
-  );
+  const handlePaymentRecorded = ({ amount, method, bank }) => {
+    setOrder((prev) => ({
+      ...prev,
+      paidNow: prev.paidNow + amount,
+      balanceDue: Math.max(0, prev.balanceDue - amount),
+      paymentHistory: [
+        ...prev.paymentHistory,
+        {
+          id: Date.now(),
+          date: new Date().toLocaleDateString("en-US", {
+            month: "short",
+            day: "2-digit",
+            year: "numeric",
+          }),
+          time: new Date().toLocaleTimeString("en-US", {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+          method: method === "cash" ? "Cash" : `Bank (${bank})`,
+          amount,
+          note: "Payment via Order Details",
+        },
+      ],
+    }));
+    setShowTakePayment(false);
+  };
 
   return (
     <>
       <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 p-4 backdrop-blur-md">
         <style>{`
-
           @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
-
           @keyframes modIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-
           @keyframes ppIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
-
-          .odsel{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 0.75rem center;padding-right:2.25rem!important}
-
         `}</style>
 
         <div className="flex max-h-[92vh] w-full max-w-[820px] animate-[modIn_0.28s_ease-out] flex-col overflow-hidden rounded-3xl bg-[#f8fafc] shadow-[0_24px_64px_rgba(0,0,0,0.2)]">
           {/* Header */}
-
           <div className="flex shrink-0 items-center justify-between bg-gradient-to-br from-[#1D4771] to-[#0f3355] px-8 py-[1.375rem]">
             <div className="flex items-center gap-3.5">
               <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[rgba(84,182,195,0.2)]">
                 <Package size={20} color="#54B6C3" />
               </div>
-
               <div>
                 <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-[1.1875rem] font-extrabold text-white">
                   Order Details
                 </h2>
-
                 <p className="mt-px text-[0.8125rem] text-white/45">
                   {order.id} · {order.customerName}
                 </p>
               </div>
             </div>
-
             <button
               onClick={onClose}
               className="flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-lg border-none bg-white/10 text-white hover:bg-white/20"
@@ -366,16 +345,13 @@ export function OrderDetailsModal({
           </div>
 
           {/* Body */}
-
           <div className="flex-1 overflow-y-auto px-8 py-6">
             {/* ── Basic Info ── */}
-
             <div className="mb-[1.125rem] rounded-2xl border border-[#e2e8f0] bg-white p-[1.375rem]">
               <div className="mb-[1.125rem] flex items-center gap-2">
                 <div className="flex h-[26px] w-[26px] items-center justify-center rounded-md bg-gradient-to-br from-[#1D4771] to-[#54B6C3]">
                   <Package size={13} color="white" />
                 </div>
-
                 <span className="font-['Plus_Jakarta_Sans',sans-serif] text-[0.8125rem] font-bold uppercase tracking-[0.07em] text-[#0f172a]">
                   Basic Information
                 </span>
@@ -386,31 +362,25 @@ export function OrderDetailsModal({
                   <p className="mb-[0.3rem] text-[0.75rem] font-bold uppercase tracking-[0.06em] text-[#94a3b8]">
                     Order ID
                   </p>
-
                   <p className="font-['Plus_Jakarta_Sans',sans-serif] text-base font-bold text-[#1D4771]">
                     {order.id}
                   </p>
                 </div>
-
                 <div>
                   <p className="mb-[0.3rem] text-[0.75rem] font-bold uppercase tracking-[0.06em] text-[#94a3b8]">
                     Customer
                   </p>
-
                   <p className="text-[0.9375rem] font-semibold text-[#0f172a]">
                     {order.customerName}
                   </p>
-
                   <p className="mt-0.5 text-[0.8125rem] text-[#64748b]">
                     {order.customerPhone}
                   </p>
                 </div>
-
                 <div>
                   <p className="mb-[0.3rem] text-[0.75rem] font-bold uppercase tracking-[0.06em] text-[#94a3b8]">
                     Service Type
                   </p>
-
                   <p className="text-[0.9375rem] font-semibold text-[#0f172a]">
                     {order.serviceType === "express" ? "⚡ Express" : "Regular"}
                   </p>
@@ -422,26 +392,21 @@ export function OrderDetailsModal({
                   <p className="mb-[0.3rem] text-[0.75rem] font-bold uppercase tracking-[0.06em] text-[#94a3b8]">
                     Created
                   </p>
-
                   <p className="text-[0.9375rem] font-semibold text-[#0f172a]">
                     {order.createdDate}
                   </p>
-
                   <p className="text-[0.8125rem] text-[#64748b]">
                     {order.createdTime}
                   </p>
                 </div>
-
                 <div>
                   <p className="mb-[0.3rem] text-[0.75rem] font-bold uppercase tracking-[0.06em] text-[#94a3b8]">
                     Pickup Date
                   </p>
-
                   <p className="text-[0.9375rem] font-semibold text-[#0f172a]">
                     {order.pickupDate}
                   </p>
                 </div>
-
                 <div>
                   <p className="mb-[0.3rem] text-[0.75rem] font-bold uppercase tracking-[0.06em] text-[#94a3b8]">
                     Current Status
@@ -449,16 +414,7 @@ export function OrderDetailsModal({
 
                   {!editingStatus ? (
                     <div className="flex items-center gap-2">
-                      <span
-                        className="rounded-full px-3 py-[0.3rem] text-[0.75rem] font-bold uppercase tracking-[0.04em]"
-                        style={{
-                          background: currentStatus.bg,
-                          color: currentStatus.color,
-                        }}
-                      >
-                        {currentStatus.label}
-                      </span>
-
+                      <StatusPill status={order.status} size="md" />
                       <button
                         onClick={() => setEditingStatus(true)}
                         className="flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-md border border-[#e2e8f0] bg-white text-[#64748b]"
@@ -467,32 +423,16 @@ export function OrderDetailsModal({
                       </button>
                     </div>
                   ) : (
-                    <div className="flex gap-2">
-                      <select
-                        className="odsel w-full rounded-[10px] border-[1.5px] border-[#e2e8f0] bg-white px-3 py-2 font-['Inter',sans-serif] text-[0.8125rem] font-normal outline-none transition-[border-color] duration-200"
-                        value={newStatus}
-                        onChange={(e) => setNewStatus(e.target.value)}
-                      >
-                        {STATUSES.map((s) => (
-                          <option key={s.value} value={s.value}>
-                            {s.label}
-                          </option>
-                        ))}
-                      </select>
-
+                    <div className="flex items-center gap-2">
+                      <StatusDropdown
+                        value={order.status}
+                        onChange={handleStatusChange}
+                        size="sm"
+                      />
                       <button
-                        onClick={handleSaveStatus}
-                        className="flex cursor-pointer items-center gap-1 rounded-lg border-none bg-gradient-to-br from-[#1D4771] to-[#54B6C3] px-3 py-2 font-['Inter',sans-serif] text-[0.75rem] font-semibold text-white"
-                      >
-                        <Check size={12} /> Save
-                      </button>
-
-                      <button
-                        onClick={() => {
-                          setEditingStatus(false);
-                          setNewStatus(order.status);
-                        }}
-                        className="flex cursor-pointer items-center justify-center rounded-lg border border-[#e2e8f0] bg-white px-3 py-2 font-['Inter',sans-serif] text-[0.75rem] font-semibold text-[#64748b]"
+                        onClick={() => setEditingStatus(false)}
+                        className="flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-md border border-[#e2e8f0] bg-white text-[#64748b]"
+                        title="Cancel"
                       >
                         <X size={12} />
                       </button>
@@ -503,13 +443,11 @@ export function OrderDetailsModal({
             </div>
 
             {/* ── Order Items ── */}
-
             <div className="mb-[1.125rem] rounded-2xl border border-[#e2e8f0] bg-white p-[1.375rem]">
               <div className="mb-4 flex items-center gap-2">
                 <div className="flex h-[26px] w-[26px] items-center justify-center rounded-md bg-gradient-to-br from-[#1D4771] to-[#54B6C3]">
                   <Package size={13} color="white" />
                 </div>
-
                 <span className="font-['Plus_Jakarta_Sans',sans-serif] text-[0.8125rem] font-bold uppercase tracking-[0.07em] text-[#0f172a]">
                   Order Items
                 </span>
@@ -517,16 +455,14 @@ export function OrderDetailsModal({
 
               <div className="mb-4 overflow-hidden rounded-xl border border-[#f1f5f9]">
                 <div className="grid grid-cols-[1.5fr_1fr_80px_100px_100px] gap-2 border-b border-[#e2e8f0] bg-[#f8fafc] px-4 py-[0.625rem]">
-                  {["Item", "Service", "Qty", "Unit Price", "Total"].map(
-                    (h) => (
-                      <span
-                        key={h}
-                        className="text-[0.6875rem] font-bold uppercase tracking-[0.06em] text-[#94a3b8]"
-                      >
-                        {h}
-                      </span>
-                    ),
-                  )}
+                  {["Item", "Service", "Qty", "Unit Price", "Total"].map((h) => (
+                    <span
+                      key={h}
+                      className="text-[0.6875rem] font-bold uppercase tracking-[0.06em] text-[#94a3b8]"
+                    >
+                      {h}
+                    </span>
+                  ))}
                 </div>
 
                 {order.items.map((item) => (
@@ -537,19 +473,9 @@ export function OrderDetailsModal({
                     <span className="text-[0.9375rem] font-semibold text-[#0f172a]">
                       {item.itemLabel}
                     </span>
-
-                    <span className="text-sm text-[#64748b]">
-                      {item.serviceLabel}
-                    </span>
-
-                    <span className="text-[0.9375rem] text-[#475569]">
-                      {item.qty}
-                    </span>
-
-                    <span className="text-sm text-[#64748b]">
-                      {item.unitPrice} Birr
-                    </span>
-
+                    <span className="text-sm text-[#64748b]">{item.serviceLabel}</span>
+                    <span className="text-[0.9375rem] text-[#475569]">{item.qty}</span>
+                    <span className="text-sm text-[#64748b]">{item.unitPrice} Birr</span>
                     <span className="font-['Plus_Jakarta_Sans',sans-serif] text-[0.9375rem] font-bold text-emerald-500">
                       {item.lineTotal} Birr
                     </span>
@@ -559,34 +485,24 @@ export function OrderDetailsModal({
 
               <div className="rounded-xl bg-[#f8fafc] p-4">
                 <div className="mb-2 flex justify-between">
-                  <span className="text-[0.9375rem] text-[#64748b]">
-                    Subtotal
-                  </span>
-
-                  <span className="font-semibold text-[#334155]">
-                    {order.subtotal} Birr
-                  </span>
+                  <span className="text-[0.9375rem] text-[#64748b]">Subtotal</span>
+                  <span className="font-semibold text-[#334155]">{order.subtotal} Birr</span>
                 </div>
-
                 {order.serviceType === "express" && (
                   <div className="mb-2 flex justify-between">
                     <span className="text-[0.9375rem] text-amber-500">
                       Express surcharge (×1.5)
                     </span>
-
                     <span className="font-semibold text-amber-500">
                       +{order.total - order.subtotal} Birr
                     </span>
                   </div>
                 )}
-
                 <div className="my-3 h-px bg-[#e2e8f0]" />
-
                 <div className="flex items-center justify-between">
                   <span className="font-['Plus_Jakarta_Sans',sans-serif] text-[1.0625rem] font-bold text-[#0f172a]">
                     Total
                   </span>
-
                   <span className="font-['Plus_Jakarta_Sans',sans-serif] text-[1.375rem] font-extrabold text-[#1D4771]">
                     {order.total} Birr
                   </span>
@@ -595,40 +511,23 @@ export function OrderDetailsModal({
             </div>
 
             {/* ── Payment Info ── */}
-
             <div className="mb-[1.125rem] rounded-2xl border border-[#e2e8f0] bg-white p-[1.375rem]">
               <div className="mb-4 flex items-center gap-2">
                 <div className="flex h-[26px] w-[26px] items-center justify-center rounded-md bg-gradient-to-br from-[#1D4771] to-[#54B6C3]">
                   <CreditCard size={13} color="white" />
                 </div>
-
                 <span className="font-['Plus_Jakarta_Sans',sans-serif] text-[0.8125rem] font-bold uppercase tracking-[0.07em] text-[#0f172a]">
                   Payment Information
                 </span>
               </div>
 
-              {/* Summary boxes */}
-
               <div className="mb-[1.125rem] grid grid-cols-3 gap-3">
                 {[
-                  {
-                    label: "Total Amount",
-                    value: `${order.total} Birr`,
-                    color: "#0f172a",
-                  },
-
-                  {
-                    label: "Paid to Date",
-                    value: `${order.paidNow} Birr`,
-                    color: "#10b981",
-                  },
-
+                  { label: "Total Amount", value: `${order.total} Birr`, color: "#0f172a" },
+                  { label: "Paid to Date", value: `${order.paidNow} Birr`, color: "#10b981" },
                   {
                     label: "Balance Due",
-                    value:
-                      order.balanceDue > 0
-                        ? `${order.balanceDue} Birr`
-                        : "Paid ✓",
+                    value: order.balanceDue > 0 ? `${order.balanceDue} Birr` : "Paid ✓",
                     color: order.balanceDue > 0 ? "#dc2626" : "#10b981",
                   },
                 ].map(({ label, value, color }) => (
@@ -639,7 +538,6 @@ export function OrderDetailsModal({
                     <p className="mb-[0.3rem] text-[0.75rem] font-bold uppercase tracking-[0.06em] text-[#94a3b8]">
                       {label}
                     </p>
-
                     <p
                       className="font-['Plus_Jakarta_Sans',sans-serif] text-lg font-extrabold"
                       style={{ color }}
@@ -650,13 +548,10 @@ export function OrderDetailsModal({
                 ))}
               </div>
 
-              {/* Payment history */}
-
               <div className="mb-2">
                 <p className="mb-2.5 text-[0.75rem] font-bold uppercase tracking-[0.06em] text-[#94a3b8]">
                   Payment History
                 </p>
-
                 {order.paymentHistory.length > 0 ? (
                   <div className="flex flex-col gap-2">
                     {order.paymentHistory.map((payment) => (
@@ -668,12 +563,10 @@ export function OrderDetailsModal({
                           <p className="mb-0.5 text-[0.9375rem] font-semibold text-[#0f172a]">
                             {payment.date} · {payment.time}
                           </p>
-
                           <p className="text-[0.8125rem] text-[#64748b]">
                             {payment.method} · {payment.note}
                           </p>
                         </div>
-
                         <span className="font-['Plus_Jakarta_Sans',sans-serif] text-base font-bold text-emerald-500">
                           +{payment.amount} Birr
                         </span>
@@ -681,16 +574,13 @@ export function OrderDetailsModal({
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm italic text-[#94a3b8]">
-                    No payments recorded yet.
-                  </p>
+                  <p className="text-sm italic text-[#94a3b8]">No payments recorded yet.</p>
                 )}
               </div>
             </div>
           </div>
 
           {/* Footer Actions */}
-
           <div className="flex shrink-0 items-center justify-between border-t border-[#e2e8f0] bg-white px-8 py-[1.125rem]">
             <button
               onClick={onClose}
@@ -700,26 +590,29 @@ export function OrderDetailsModal({
             </button>
 
             <div className="flex gap-2.5">
-              {/* Take Payment */}
-
               <button
-                onClick={() => onTakePayment?.(order.id)}
-                className="flex cursor-pointer items-center gap-2 rounded-[11px] border-2 border-[#e2e8f0] bg-white px-[1.125rem] py-[0.6875rem] font-['Inter',sans-serif] text-[0.9375rem] font-semibold text-[#475569]"
+                onClick={() => setShowTakePayment(true)}
+                disabled={order.balanceDue <= 0}
+                className={`flex items-center gap-2 rounded-[11px] px-[1.125rem] py-[0.6875rem] font-['Inter',sans-serif] text-[0.9375rem] font-semibold ${
+                  order.balanceDue > 0
+                    ? "cursor-pointer border-2 border-[#e2e8f0] bg-white text-[#475569] hover:border-[#1D4771] hover:text-[#1D4771]"
+                    : "cursor-not-allowed border-none bg-[#f1f5f9] text-[#cbd5e1]"
+                }`}
               >
                 <DollarSign size={15} /> Take Payment
               </button>
 
-              {/* Pickup */}
-
               <button
                 onClick={() => onPickup?.(order.id)}
                 disabled={order.status !== "ready"}
-                className={`flex items-center gap-2 rounded-[11px] px-[1.125rem] py-[0.6875rem] font-['Inter',sans-serif] text-[0.9375rem] font-semibold ${order.status === "ready" ? "cursor-pointer border-2 border-[#e2e8f0] bg-white text-[#475569]" : "cursor-not-allowed border-none bg-[#f1f5f9] text-[#cbd5e1]"}`}
+                className={`flex items-center gap-2 rounded-[11px] px-[1.125rem] py-[0.6875rem] font-['Inter',sans-serif] text-[0.9375rem] font-semibold ${
+                  order.status === "ready"
+                    ? "cursor-pointer border-2 border-[#e2e8f0] bg-white text-[#475569]"
+                    : "cursor-not-allowed border-none bg-[#f1f5f9] text-[#cbd5e1]"
+                }`}
               >
                 <Package size={15} /> Pickup
               </button>
-
-              {/* Print Receipt */}
 
               <button
                 onClick={() => setShowPrint(true)}
@@ -732,8 +625,15 @@ export function OrderDetailsModal({
         </div>
       </div>
 
-      {showPrint && (
-        <PrintReceipt order={order} onClose={() => setShowPrint(false)} />
+      {showPrint && <PrintReceipt order={order} onClose={() => setShowPrint(false)} />}
+
+      {showTakePayment && (
+        <TakePaymentModal
+          isOpen={showTakePayment}
+          onClose={() => setShowTakePayment(false)}
+          preselectedOrder={order}
+          onPaymentRecorded={handlePaymentRecorded}
+        />
       )}
     </>
   );

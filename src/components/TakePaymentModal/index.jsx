@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   X,
   Search,
@@ -104,7 +104,6 @@ const BANKS = [
   "Abyssinia Bank",
 ];
 
-// Status colors as Tailwind arbitrary classes
 const STATUS_META = {
   ready: {
     label: "Ready",
@@ -149,32 +148,48 @@ const STATUS_ICON = {
 const sm = (s) => STATUS_META[s] || STATUS_META.new;
 const smIcon = (s) => STATUS_ICON[s] || STATUS_ICON.new;
 
-// Reusable exact-pixel utility classes for inputs
 const inputBase =
   "w-full py-[0.6875rem] px-[0.875rem] border-[1.5px] border-slate-200 rounded-[10px] " +
   "text-[0.9375rem] font-['Inter',sans-serif] bg-white outline-none transition-[border-color,box-shadow] duration-200 " +
   "focus:border-[#54B6C3] focus:shadow-[0_0_0_3px_rgba(84,182,195,0.12)] box-border";
 
-export function TakePaymentModal({ isOpen, onClose }) {
-  const [screen, setScreen] = useState("search");
+export function TakePaymentModal({
+  isOpen,
+  onClose,
+  preselectedOrder = null,
+  onPaymentRecorded,
+}) {
+  const [screen, setScreen] = useState(preselectedOrder ? "main" : "search");
   const [query, setQuery] = useState("");
   const [queryType, setQueryType] = useState("phone");
   const [results, setResults] = useState(null);
-  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [selectedOrder, setSelectedOrder] = useState(preselectedOrder);
   const [payMethod, setPayMethod] = useState("");
   const [cashReceived, setCashReceived] = useState("");
   const [selectedBank, setSelectedBank] = useState("");
   const [bankAmount, setBankAmount] = useState("");
 
+  useEffect(() => {
+    if (preselectedOrder) {
+      setSelectedOrder(preselectedOrder);
+      setScreen("main");
+    }
+  }, [preselectedOrder]);
+
   const resetAll = () => {
-    setScreen("search");
+    setScreen(preselectedOrder ? "main" : "search");
     setQuery("");
     setResults(null);
-    setSelectedOrder(null);
+    if (!preselectedOrder) setSelectedOrder(null);
     setPayMethod("");
     setCashReceived("");
     setSelectedBank("");
     setBankAmount("");
+  };
+
+  const handleClose = () => {
+    resetAll();
+    onClose?.();
   };
 
   if (!isOpen) return null;
@@ -203,6 +218,14 @@ export function TakePaymentModal({ isOpen, onClose }) {
     setScreen("main");
   };
 
+  const handleBackToSearch = () => {
+    setScreen("search");
+    setSelectedOrder(null);
+    setPayMethod("");
+    setCashReceived("");
+    setBankAmount("");
+  };
+
   const balanceDue = selectedOrder?.balanceDue ?? 0;
   const paymentAmount =
     payMethod === "cash"
@@ -218,7 +241,14 @@ export function TakePaymentModal({ isOpen, onClose }) {
   const canRecord = selectedOrder && payMethod && paymentAmount > 0;
 
   const handleRecord = () => {
-    if (canRecord) setScreen("done");
+    if (!canRecord) return;
+    onPaymentRecorded?.({
+      amount: paymentAmount,
+      method: payMethod,
+      bank: selectedBank,
+      newBalanceDue,
+    });
+    setScreen("done");
   };
 
   const SectionHead = ({ icon, text }) => (
@@ -232,9 +262,11 @@ export function TakePaymentModal({ isOpen, onClose }) {
     </div>
   );
 
+  const showBackArrow = screen === "main" && !preselectedOrder;
+
   return (
     <div
-      onClick={onClose}
+      onClick={handleClose}
       className="fixed inset-0 bg-black/50 flex items-center justify-center z-[1000] p-4 backdrop-blur-[6px]"
     >
       <style>{`
@@ -253,15 +285,9 @@ export function TakePaymentModal({ isOpen, onClose }) {
         {/* Header */}
         <div className="py-[1.375rem] px-8 flex justify-between items-center flex-shrink-0 bg-[linear-gradient(135deg,#1D4771,#0f3355)]">
           <div className="flex items-center gap-[0.875rem]">
-            {screen === "main" && (
+            {showBackArrow && (
               <button
-                onClick={() => {
-                  setScreen("search");
-                  setSelectedOrder(null);
-                  setPayMethod("");
-                  setCashReceived("");
-                  setBankAmount("");
-                }}
+                onClick={handleBackToSearch}
                 className="w-8 h-8 rounded-lg border-none flex items-center justify-center mr-1 text-white cursor-pointer bg-[rgba(255,255,255,0.12)]"
               >
                 <ArrowLeft size={16} />
@@ -288,7 +314,7 @@ export function TakePaymentModal({ isOpen, onClose }) {
             </div>
           </div>
           <button
-            onClick={onClose}
+            onClick={handleClose}
             className="w-[34px] h-[34px] rounded-[9px] border-none flex items-center justify-center text-white cursor-pointer bg-[rgba(255,255,255,0.1)] hover:bg-[rgba(255,255,255,0.2)] transition-colors"
           >
             <X size={17} />
@@ -298,14 +324,9 @@ export function TakePaymentModal({ isOpen, onClose }) {
         {/* ══ SEARCH SCREEN ══ */}
         {screen === "search" && (
           <div className="flex-1 overflow-y-auto py-[1.75rem] px-8 animate-[fadeSlide_0.22s_ease-out]">
-            {/* Toggle */}
             <div className="flex gap-2 mb-[1.25rem] bg-slate-200 rounded-xl p-1">
               {[
-                {
-                  v: "phone",
-                  icon: <Phone size={14} />,
-                  label: "Phone / Name",
-                },
+                { v: "phone", icon: <Phone size={14} />, label: "Phone / Name" },
                 { v: "id", icon: <Hash size={14} />, label: "Order ID" },
               ].map((opt) => (
                 <button
@@ -327,7 +348,6 @@ export function TakePaymentModal({ isOpen, onClose }) {
               ))}
             </div>
 
-            {/* Search input + button */}
             <div className="flex gap-3 mb-6">
               <div className="flex-1 relative">
                 {queryType === "phone" ? (
@@ -361,36 +381,28 @@ export function TakePaymentModal({ isOpen, onClose }) {
               </button>
             </div>
 
-            {/* Results: empty */}
             {results === null && (
               <div className="text-center py-12 px-4 text-slate-400">
-                <DollarSign
-                  size={44}
-                  className="mx-auto mb-4 opacity-25 block"
-                />
+                <DollarSign size={44} className="mx-auto mb-4 opacity-25 block" />
                 <p className="text-[0.9375rem]">
                   Enter a phone number, name, or order ID to search
                 </p>
               </div>
             )}
 
-            {/* Results: no match */}
             {results !== null && results.length === 0 && (
               <div className="text-center py-8 px-4">
                 <AlertTriangle
                   size={38}
                   className="mx-auto mb-3 text-amber-500 block"
                 />
-                <p className="font-bold text-slate-900 mb-1.5">
-                  No order found
-                </p>
+                <p className="font-bold text-slate-900 mb-1.5">No order found</p>
                 <p className="text-slate-400 text-sm">
                   Try a different phone number or order ID
                 </p>
               </div>
             )}
 
-            {/* Results: matched */}
             {results !== null && results.length > 0 && (
               <div className="flex flex-col gap-3">
                 {results.map((order) => {
@@ -458,12 +470,8 @@ export function TakePaymentModal({ isOpen, onClose }) {
         {/* ══ MAIN PAYMENT SCREEN ══ */}
         {screen === "main" && selectedOrder && (
           <div className="flex-1 overflow-y-auto py-6 px-8 flex flex-col gap-[1.125rem] animate-[fadeSlide_0.22s_ease-out]">
-            {/* Order details card */}
             <div className="bg-white rounded-2xl p-[1.375rem] border border-slate-200">
-              <SectionHead
-                icon={<Package size={13} color="white" />}
-                text="Order Details"
-              />
+              <SectionHead icon={<Package size={13} color="white" />} text="Order Details" />
               <div className="grid grid-cols-2 gap-[0.875rem] mb-4">
                 {[
                   { label: "Customer", value: selectedOrder.customerName },
@@ -494,7 +502,6 @@ export function TakePaymentModal({ isOpen, onClose }) {
                 ))}
               </div>
 
-              {/* Payment summary boxes */}
               <div className="grid grid-cols-3 gap-3">
                 {[
                   {
@@ -509,12 +516,8 @@ export function TakePaymentModal({ isOpen, onClose }) {
                   },
                   {
                     label: "Balance Due",
-                    value:
-                      balanceDue > 0
-                        ? `${balanceDue.toLocaleString()} Birr`
-                        : "Paid ✓",
-                    color:
-                      balanceDue > 0 ? "text-rose-600" : "text-emerald-500",
+                    value: balanceDue > 0 ? `${balanceDue.toLocaleString()} Birr` : "Paid ✓",
+                    color: balanceDue > 0 ? "text-rose-600" : "text-emerald-500",
                   },
                 ].map(({ label, value, color }) => (
                   <div
@@ -534,7 +537,6 @@ export function TakePaymentModal({ isOpen, onClose }) {
               </div>
             </div>
 
-            {/* Payment section */}
             {balanceDue > 0 && (
               <div className="bg-white rounded-2xl p-[1.375rem] border border-slate-200">
                 <SectionHead
@@ -542,7 +544,6 @@ export function TakePaymentModal({ isOpen, onClose }) {
                   text="Record Payment"
                 />
 
-                {/* Method selector */}
                 <div className="flex gap-[0.625rem] mb-[1.125rem]">
                   {[
                     {
@@ -608,7 +609,6 @@ export function TakePaymentModal({ isOpen, onClose }) {
                   ))}
                 </div>
 
-                {/* Cash */}
                 {payMethod === "cash" && (
                   <div className="grid grid-cols-2 gap-3 p-[1.125rem] bg-slate-50 rounded-xl">
                     <div>
@@ -637,15 +637,12 @@ export function TakePaymentModal({ isOpen, onClose }) {
                             : "bg-slate-50 text-slate-400 border-slate-200"
                         }`}
                       >
-                        {cashReceived
-                          ? `${cashChange.toLocaleString()} Birr`
-                          : "—"}
+                        {cashReceived ? `${cashChange.toLocaleString()} Birr` : "—"}
                       </div>
                     </div>
                   </div>
                 )}
 
-                {/* Bank */}
                 {payMethod === "bank" && (
                   <div className="grid grid-cols-2 gap-3 p-[1.125rem] bg-slate-50 rounded-xl">
                     <div>
@@ -664,9 +661,7 @@ export function TakePaymentModal({ isOpen, onClose }) {
                       >
                         <option value="">Choose bank…</option>
                         {BANKS.map((b) => (
-                          <option key={b} value={b}>
-                            {b}
-                          </option>
+                          <option key={b} value={b}>{b}</option>
                         ))}
                       </select>
                     </div>
@@ -688,7 +683,6 @@ export function TakePaymentModal({ isOpen, onClose }) {
                   </div>
                 )}
 
-                {/* Payment summary preview */}
                 {payMethod && paymentAmount > 0 && (
                   <div className="mt-4 py-4 px-5 rounded-xl border-[1.5px] border-[rgba(16,185,129,0.2)] bg-[linear-gradient(135deg,rgba(16,185,129,0.08),rgba(16,185,129,0.03))]">
                     <div className="flex justify-between mb-2">
@@ -700,14 +694,10 @@ export function TakePaymentModal({ isOpen, onClose }) {
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500 text-sm">
-                        New Balance Due
-                      </span>
+                      <span className="text-slate-500 text-sm">New Balance Due</span>
                       <span
                         className={`font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[1.0625rem] ${
-                          newBalanceDue > 0
-                            ? "text-rose-600"
-                            : "text-emerald-500"
+                          newBalanceDue > 0 ? "text-rose-600" : "text-emerald-500"
                         }`}
                       >
                         {newBalanceDue.toLocaleString()} Birr
@@ -718,13 +708,9 @@ export function TakePaymentModal({ isOpen, onClose }) {
               </div>
             )}
 
-            {/* Already paid note */}
             {balanceDue === 0 && (
               <div className="py-4 px-5 bg-emerald-50 rounded-xl border-[1.5px] border-[#86efac] flex items-center gap-[0.625rem]">
-                <CheckCircle
-                  size={18}
-                  className="text-emerald-600 flex-shrink-0"
-                />
+                <CheckCircle size={18} className="text-emerald-600 flex-shrink-0" />
                 <div>
                   <p className="text-[0.9375rem] text-emerald-700 font-semibold">
                     Order Fully Paid
@@ -758,9 +744,7 @@ export function TakePaymentModal({ isOpen, onClose }) {
               <p className="font-bold text-slate-900 text-lg mb-1">
                 {selectedOrder.customerName}
               </p>
-              <p className="text-slate-400 text-sm mb-2">
-                Order {selectedOrder.id}
-              </p>
+              <p className="text-slate-400 text-sm mb-2">Order {selectedOrder.id}</p>
               {newBalanceDue > 0 ? (
                 <div className="inline-flex items-center gap-[0.375rem] py-[0.375rem] px-[0.875rem] bg-amber-100 rounded-[100px] mb-2">
                   <span className="text-[0.8125rem] font-bold text-amber-700">
@@ -785,7 +769,7 @@ export function TakePaymentModal({ isOpen, onClose }) {
         {/* Footer */}
         <div className="py-[1.125rem] px-8 bg-white border-t border-slate-200 flex justify-between items-center flex-shrink-0">
           <button
-            onClick={onClose}
+            onClick={handleClose}
             className="py-[0.6875rem] px-[1.125rem] rounded-[11px] border-2 border-slate-200 bg-white text-slate-500 font-semibold text-[0.9375rem] cursor-pointer font-['Inter',sans-serif] hover:bg-slate-50 transition-colors duration-150"
           >
             Cancel
@@ -819,9 +803,7 @@ export function TakePaymentModal({ isOpen, onClose }) {
           )}
 
           {screen === "main" && balanceDue === 0 && (
-            <div className="text-slate-400 text-[0.8125rem]">
-              No payment needed
-            </div>
+            <div className="text-slate-400 text-[0.8125rem]">No payment needed</div>
           )}
 
           {screen === "done" && (

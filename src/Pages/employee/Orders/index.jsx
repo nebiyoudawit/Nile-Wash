@@ -548,10 +548,6 @@ export function Orders({
           </div>
 
           <div className="flex gap-3 items-center max-md:w-full max-md:flex-col">
-            <button className="action-btn flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-[0.9375rem] cursor-pointer transition-all duration-300 border-none bg-white text-slate-500 border-2 border-slate-200 hover:bg-slate-50 hover:border-slate-300 [&_svg]:w-[18px] [&_svg]:h-[18px] max-md:w-full max-md:justify-center">
-              <Download />
-              Export
-            </button>
 
             <button
               onClick={onOpenNewOrder}
