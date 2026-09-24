@@ -7,6 +7,7 @@ import { useNavigate, Link } from "react-router";
 import { Eye, EyeOff, Loader2, ChevronDown, ArrowRight } from "lucide-react";
 
 import logo from "../../assets/Logo2.png";
+import "./index.css";
 
 export function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -58,29 +59,17 @@ export function Login() {
 
       <div
         aria-hidden
-        className="pointer-events-none absolute -left-32 -top-32 h-[460px] w-[460px] rounded-full opacity-90 blur-[2px]"
-        style={{
-          background:
-            "radial-gradient(circle at 30% 30%, #A8B5FF 0%, #8193F5 45%, transparent 70%)",
-        }}
+        className="login-organic-gradient-blobs pointer-events-none absolute -left-32 -top-32 h-[460px] w-[460px] rounded-full opacity-90 blur-[2px]"
       />
 
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-40 -right-32 h-[500px] w-[500px] rounded-full opacity-80"
-        style={{
-          background:
-            "radial-gradient(circle at 70% 70%, #C7D2FE 0%, #A5B4FC 45%, transparent 70%)",
-        }}
+        className="login-page pointer-events-none absolute -bottom-40 -right-32 h-[500px] w-[500px] rounded-full opacity-80"
       />
 
       <div
         aria-hidden
-        className="pointer-events-none absolute right-1/4 top-1/3 h-[260px] w-[260px] rounded-full opacity-50"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 50%, #E0E7FF 0%, transparent 70%)",
-        }}
+        className="login-page-2 pointer-events-none absolute right-1/4 top-1/3 h-[260px] w-[260px] rounded-full opacity-50"
       />
 
       {/* Main container */}
@@ -91,11 +80,7 @@ export function Login() {
 
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-y-0 left-0 hidden w-1/2 lg:block"
-            style={{
-              background:
-                "radial-gradient(ellipse 80% 70% at 30% 50%, #EEF2FF 0%, #FFFFFF 60%, transparent 100%)",
-            }}
+            className="login-soft-internal-background pointer-events-none absolute inset-y-0 left-0 hidden w-1/2 lg:block"
           />
 
           <div className="relative grid w-full grid-cols-1 lg:grid-cols-2">

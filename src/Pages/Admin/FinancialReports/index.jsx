@@ -14,6 +14,7 @@ import {
   BarChart3,
   TrendingDown,
 } from "lucide-react";
+import "./index.css";
 
 // ── Mock data ──────────────────────────────────────────────
 const PERIOD_DATA = {
@@ -122,78 +123,24 @@ export function FinancialReports() {
   };
 
   return (
-    <div style={{ animation: "fadeIn 0.4s ease-out" }}>
-      <style>{`
-        @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
-        .period-btn { padding:0.625rem 1.25rem; border:none; background:transparent; color:#64748b; fontWeight:600; fontSize:0.875rem; borderRadius:10px; cursor:pointer; transition:all 0.15s; fontFamily:'Inter',sans-serif; }
-        .period-btn.active { background:white; color:#1D4771; boxShadow:0 1px 3px rgba(0,0,0,0.08); }
-        .chart-bar { transition: all 0.3s ease; }
-        .chart-bar:hover { opacity: 0.8; }
-      `}</style>
-
+    <div className="financial-reports-page">
       {/* Header */}
-      <div
-        style={{
-          marginBottom: "2rem",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-        }}
-      >
+      <div className="financial-reports-header">
         <div>
-          <h1
-            style={{
-              fontFamily: "'Plus Jakarta Sans',sans-serif",
-              fontWeight: 800,
-              fontSize: "1.875rem",
-              color: "#0f172a",
-              marginBottom: "0.5rem",
-            }}
-          >
-            Financial Reports
-          </h1>
-          <p style={{ color: "#64748b", fontSize: "0.9375rem" }}>
+          <h1 className="financial-reports-title">Financial Reports</h1>
+          <p className="financial-reports-comprehensive-analytics-and">
             Comprehensive analytics and business insights
           </p>
         </div>
 
         {/* Export buttons */}
-        <div style={{ display: "flex", gap: "0.75rem" }}>
-          <button
-            onClick={handlePrint}
-            style={{
-              padding: "0.625rem 1.125rem",
-              borderRadius: "10px",
-              border: "2px solid #e2e8f0",
-              background: "white",
-              color: "#475569",
-              fontWeight: 600,
-              fontSize: "0.875rem",
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: "0.5rem",
-              fontFamily: "'Inter',sans-serif",
-            }}
-          >
+        <div className="financial-reports-export-buttons">
+          <button onClick={handlePrint} className="financial-reports-print">
             <Printer size={16} /> Print
           </button>
           <button
             onClick={handleExport}
-            style={{
-              padding: "0.625rem 1.125rem",
-              borderRadius: "10px",
-              border: "none",
-              background: "linear-gradient(135deg,#1D4771,#54B6C3)",
-              color: "white",
-              fontWeight: 700,
-              fontSize: "0.875rem",
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: "0.5rem",
-              fontFamily: "'Plus Jakarta Sans',sans-serif",
-            }}
+            className="financial-reports-export-pdf"
           >
             <Download size={16} /> Export PDF
           </button>
@@ -201,17 +148,7 @@ export function FinancialReports() {
       </div>
 
       {/* Period Selector */}
-      <div
-        style={{
-          display: "flex",
-          gap: "0.5rem",
-          background: "#f8fafc",
-          padding: "0.25rem",
-          borderRadius: "12px",
-          marginBottom: "1.5rem",
-          width: "fit-content",
-        }}
-      >
+      <div className="financial-reports-period-selector">
         {[
           { v: "week", label: "This Week" },
           { v: "month", label: "This Month" },
@@ -228,14 +165,7 @@ export function FinancialReports() {
       </div>
 
       {/* Key Metrics */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(4, 1fr)",
-          gap: "1.25rem",
-          marginBottom: "2rem",
-        }}
-      >
+      <div className="financial-reports-key-metrics">
         {[
           {
             label: "Total Revenue",
@@ -275,45 +205,21 @@ export function FinancialReports() {
           return (
             <div
               key={i}
+              className="financial-reports-key-metrics-div"
               style={{
-                background: "white",
-                borderRadius: "16px",
-                padding: "1.5rem",
-                border: "1px solid #e2e8f0",
-                animation: `fadeIn 0.4s ease-out ${i * 0.1}s backwards`,
+                animation: `financial-reports-fadeIn 0.4s ease-out ${i * 0.1}s backwards`,
               }}
             >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.75rem",
-                  marginBottom: "1rem",
-                }}
-              >
+              <div className="financial-reports-key-metrics-div-2">
                 <div
-                  style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 12,
-                    background: metric.bg,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
+                  className="financial-reports-key-metrics-div-3"
+                  style={{ background: metric.bg }}
                 >
                   <Icon size={22} style={{ color: metric.color }} />
                 </div>
                 <div
-                  style={{
-                    marginLeft: "auto",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.25rem",
-                    fontSize: "0.8125rem",
-                    fontWeight: 600,
-                    color: isPositive ? "#10b981" : "#ef4444",
-                  }}
+                  className="financial-reports-key-metrics-div-4"
+                  style={{ color: isPositive ? "#10b981" : "#ef4444" }}
                 >
                   {isPositive ? (
                     <ArrowUpRight size={14} />
@@ -323,26 +229,8 @@ export function FinancialReports() {
                   {Math.abs(metric.trend)}%
                 </div>
               </div>
-              <p
-                style={{
-                  fontSize: "0.75rem",
-                  fontWeight: 700,
-                  color: "#94a3b8",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.06em",
-                  marginBottom: "0.375rem",
-                }}
-              >
-                {metric.label}
-              </p>
-              <p
-                style={{
-                  fontFamily: "'Plus Jakarta Sans',sans-serif",
-                  fontWeight: 800,
-                  fontSize: "1.75rem",
-                  color: "#0f172a",
-                }}
-              >
+              <p className="financial-reports-key-metrics-p">{metric.label}</p>
+              <p className="financial-reports-key-metrics-p-2">
                 {metric.value}
               </p>
             </div>
@@ -351,24 +239,8 @@ export function FinancialReports() {
       </div>
 
       {/* Revenue Trend Chart - LINE CHART */}
-      <div
-        style={{
-          background: "white",
-          borderRadius: "16px",
-          padding: "1.5rem",
-          border: "1px solid #e2e8f0",
-          marginBottom: "1.5rem",
-        }}
-      >
-        <h3
-          style={{
-            fontFamily: "'Plus Jakarta Sans',sans-serif",
-            fontWeight: 700,
-            fontSize: "1.125rem",
-            color: "#0f172a",
-            marginBottom: "1.5rem",
-          }}
-        >
+      <div className="financial-reports-revenue-trend-chart">
+        <h3 className="financial-reports-revenue-trend">
           {selectedPeriod === "week"
             ? "Weekly"
             : selectedPeriod === "year"
@@ -376,9 +248,7 @@ export function FinancialReports() {
               : "Monthly"}{" "}
           Revenue Trend
         </h3>
-        <div
-          style={{ height: "280px", padding: "1rem 0", position: "relative" }}
-        >
+        <div className="financial-reports-revenue-trend-chart-div">
           {(() => {
             const width = 800;
             const height = 240;
@@ -414,7 +284,7 @@ export function FinancialReports() {
                 width="100%"
                 height="280"
                 viewBox={`0 0 ${width} ${height}`}
-                style={{ overflow: "visible" }}
+                className="financial-reports-revenue-trend-chart-svg"
               >
                 {/* Grid lines */}
                 {[0, 0.25, 0.5, 0.75, 1].map((ratio, i) => {
@@ -494,7 +364,7 @@ export function FinancialReports() {
                       fill="white"
                       stroke="#1D4771"
                       strokeWidth="3"
-                      style={{ cursor: "pointer", transition: "all 0.2s" }}
+                      className="financial-reports-revenue-trend-chart-circle"
                       onMouseEnter={(e) => {
                         e.currentTarget.setAttribute("r", "7");
                         e.currentTarget.setAttribute("stroke-width", "4");
@@ -544,86 +414,32 @@ export function FinancialReports() {
       </div>
 
       {/* Revenue Breakdown Row */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          gap: "1.5rem",
-          marginBottom: "1.5rem",
-        }}
-      >
+      <div className="financial-reports-revenue-breakdown-row">
         {/* Revenue by Service */}
-        <div
-          style={{
-            background: "white",
-            borderRadius: "16px",
-            padding: "1.5rem",
-            border: "1px solid #e2e8f0",
-          }}
-        >
-          <h3
-            style={{
-              fontFamily: "'Plus Jakarta Sans',sans-serif",
-              fontWeight: 700,
-              fontSize: "1.0625rem",
-              color: "#0f172a",
-              marginBottom: "1.25rem",
-            }}
-          >
+        <div className="financial-reports-key-metrics-div">
+          <h3 className="financial-reports-revenue-by-service">
             Revenue by Service
           </h3>
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "1rem" }}
-          >
+          <div className="financial-reports-revenue-by-service-div">
             {REVENUE_BY_SERVICE.map((item) => (
               <div key={item.service}>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    marginBottom: "0.5rem",
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: "0.9375rem",
-                      fontWeight: 600,
-                      color: "#0f172a",
-                    }}
-                  >
+                <div className="financial-reports-revenue-by-service-div-2">
+                  <span className="financial-reports-revenue-by-service-span">
                     {item.service}
                   </span>
-                  <div style={{ textAlign: "right" }}>
-                    <div
-                      style={{
-                        fontSize: "0.875rem",
-                        fontWeight: 700,
-                        color: "#1D4771",
-                      }}
-                    >
+                  <div className="financial-reports-revenue-by-service-div-3">
+                    <div className="financial-reports-birr">
                       {item.revenue.toLocaleString()} Birr
                     </div>
-                    <div style={{ fontSize: "0.75rem", color: "#94a3b8" }}>
+                    <div className="financial-reports-orders">
                       {item.orders} orders · {item.percent}%
                     </div>
                   </div>
                 </div>
-                <div
-                  style={{
-                    height: "8px",
-                    background: "#f1f5f9",
-                    borderRadius: "100px",
-                    overflow: "hidden",
-                  }}
-                >
+                <div className="financial-reports-revenue-by-service-div-4">
                   <div
-                    style={{
-                      width: `${item.percent}%`,
-                      height: "100%",
-                      background: "linear-gradient(90deg, #1D4771, #54B6C3)",
-                      borderRadius: "100px",
-                      transition: "width 0.3s",
-                    }}
+                    className="financial-reports-revenue-by-service-div-5"
+                    style={{ width: `${item.percent}%` }}
                   />
                 </div>
               </div>
@@ -632,84 +448,33 @@ export function FinancialReports() {
         </div>
 
         {/* Payment Methods */}
-        <div
-          style={{
-            background: "white",
-            borderRadius: "16px",
-            padding: "1.5rem",
-            border: "1px solid #e2e8f0",
-          }}
-        >
-          <h3
-            style={{
-              fontFamily: "'Plus Jakarta Sans',sans-serif",
-              fontWeight: 700,
-              fontSize: "1.0625rem",
-              color: "#0f172a",
-              marginBottom: "1.25rem",
-            }}
-          >
+        <div className="financial-reports-key-metrics-div">
+          <h3 className="financial-reports-revenue-by-service">
             Payment Methods Breakdown
           </h3>
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "0.875rem",
-            }}
-          >
+          <div className="financial-reports-payment-methods-div">
             {PAYMENT_METHODS.map((pm) => (
               <div
                 key={pm.method}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "0.875rem 1rem",
-                  background: "#f8fafc",
-                  borderRadius: "10px",
-                  border: "1px solid #f1f5f9",
-                }}
+                className="financial-reports-payment-methods-div-2"
               >
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.75rem",
-                  }}
-                >
+                <div className="financial-reports-payment-methods-div-3">
                   <div
-                    style={{
-                      width: 10,
-                      height: 10,
-                      borderRadius: "50%",
-                      background: pm.color,
-                    }}
+                    className="financial-reports-payment-methods-div-4"
+                    style={{ background: pm.color }}
                   />
-                  <span
-                    style={{
-                      fontWeight: 600,
-                      color: "#0f172a",
-                      fontSize: "0.9375rem",
-                    }}
-                  >
+                  <span className="financial-reports-payment-methods-span">
                     {pm.method}
                   </span>
                 </div>
-                <div style={{ textAlign: "right" }}>
+                <div className="financial-reports-revenue-by-service-div-3">
                   <div
-                    style={{
-                      fontFamily: "'Plus Jakarta Sans',sans-serif",
-                      fontWeight: 700,
-                      color: pm.color,
-                      fontSize: "1rem",
-                    }}
+                    className="financial-reports-birr-2"
+                    style={{ color: pm.color }}
                   >
                     {pm.amount.toLocaleString()} Birr
                   </div>
-                  <div style={{ fontSize: "0.75rem", color: "#94a3b8" }}>
-                    {pm.percent}%
-                  </div>
+                  <div className="financial-reports-orders">{pm.percent}%</div>
                 </div>
               </div>
             ))}
@@ -718,71 +483,22 @@ export function FinancialReports() {
       </div>
 
       {/* Bottom Row */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          gap: "1.5rem",
-        }}
-      >
+      <div className="financial-reports-bottom-row">
         {/* Revenue by Item */}
-        <div
-          style={{
-            background: "white",
-            borderRadius: "16px",
-            padding: "1.5rem",
-            border: "1px solid #e2e8f0",
-          }}
-        >
-          <h3
-            style={{
-              fontFamily: "'Plus Jakarta Sans',sans-serif",
-              fontWeight: 700,
-              fontSize: "1.0625rem",
-              color: "#0f172a",
-              marginBottom: "1.25rem",
-            }}
-          >
+        <div className="financial-reports-key-metrics-div">
+          <h3 className="financial-reports-revenue-by-service">
             Revenue by Item Type
           </h3>
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}
-          >
+          <div className="financial-reports-revenue-by-item-div">
             {REVENUE_BY_ITEM.map((item, i) => (
-              <div
-                key={i}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "0.75rem 1rem",
-                  background: "#f8fafc",
-                  borderRadius: "10px",
-                  border: "1px solid #f1f5f9",
-                }}
-              >
+              <div key={i} className="financial-reports-revenue-by-item-div-2">
                 <div>
-                  <p
-                    style={{
-                      fontWeight: 600,
-                      color: "#0f172a",
-                      fontSize: "0.9375rem",
-                    }}
-                  >
+                  <p className="financial-reports-payment-methods-span">
                     {item.item}
                   </p>
-                  <p style={{ fontSize: "0.8125rem", color: "#64748b" }}>
-                    {item.count} items
-                  </p>
+                  <p className="financial-reports-items">{item.count} items</p>
                 </div>
-                <span
-                  style={{
-                    fontFamily: "'Plus Jakarta Sans',sans-serif",
-                    fontWeight: 700,
-                    color: "#10b981",
-                    fontSize: "1rem",
-                  }}
-                >
+                <span className="financial-reports-birr-3">
                   {item.revenue.toLocaleString()} Birr
                 </span>
               </div>
@@ -791,84 +507,29 @@ export function FinancialReports() {
         </div>
 
         {/* Top Customers */}
-        <div
-          style={{
-            background: "white",
-            borderRadius: "16px",
-            padding: "1.5rem",
-            border: "1px solid #e2e8f0",
-          }}
-        >
-          <h3
-            style={{
-              fontFamily: "'Plus Jakarta Sans',sans-serif",
-              fontWeight: 700,
-              fontSize: "1.0625rem",
-              color: "#0f172a",
-              marginBottom: "1.25rem",
-            }}
-          >
+        <div className="financial-reports-key-metrics-div">
+          <h3 className="financial-reports-revenue-by-service">
             Top Customers by Revenue
           </h3>
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}
-          >
+          <div className="financial-reports-revenue-by-item-div">
             {TOP_CUSTOMERS.map((customer, i) => (
-              <div
-                key={i}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.875rem",
-                  padding: "0.75rem 1rem",
-                  background: "#f8fafc",
-                  borderRadius: "10px",
-                  border: "1px solid #f1f5f9",
-                }}
-              >
-                <div
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: "50%",
-                    background: "linear-gradient(135deg,#1D4771,#54B6C3)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: "white",
-                    fontWeight: 700,
-                    fontSize: "0.875rem",
-                    flexShrink: 0,
-                  }}
-                >
+              <div key={i} className="financial-reports-top-customers-div">
+                <div className="financial-reports-top-customers-div-2">
                   {customer.name.charAt(0)}
                 </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <p
-                    style={{
-                      fontWeight: 600,
-                      color: "#0f172a",
-                      fontSize: "0.9375rem",
-                    }}
-                  >
+                <div className="financial-reports-top-customers-div-3">
+                  <p className="financial-reports-payment-methods-span">
                     {customer.name}
                   </p>
-                  <p style={{ fontSize: "0.8125rem", color: "#64748b" }}>
+                  <p className="financial-reports-items">
                     {customer.orders} orders · Last visit: {customer.lastVisit}
                   </p>
                 </div>
-                <div style={{ textAlign: "right" }}>
-                  <p
-                    style={{
-                      fontFamily: "'Plus Jakarta Sans',sans-serif",
-                      fontWeight: 700,
-                      color: "#10b981",
-                      fontSize: "1rem",
-                    }}
-                  >
+                <div className="financial-reports-revenue-by-service-div-3">
+                  <p className="financial-reports-birr-3">
                     {customer.spent.toLocaleString()}
                   </p>
-                  <p style={{ fontSize: "0.75rem", color: "#94a3b8" }}>Birr</p>
+                  <p className="financial-reports-orders">Birr</p>
                 </div>
               </div>
             ))}

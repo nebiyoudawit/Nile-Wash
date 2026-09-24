@@ -20,6 +20,7 @@ import { OrderDetailsModal } from "../../../components/OrderDetailsModal";
 import { StatusDropdown } from "../../../components/StatusDropdown";
 
 import { StatusPill } from "../../../components/StatusPill";
+import "./index.css";
 
 export function Orders({
   orders: propOrders,
@@ -477,68 +478,14 @@ export function Orders({
   };
 
   return (
-    <div className="orders-page font-['Inter',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] animate-[fadeIn_0.6s_ease-out]">
-      <style>{`
-
-
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
-
-
-        @keyframes fadeIn {
-
-
-          from { opacity: 0; transform: translateY(10px); }
-
-
-          to { opacity: 1; transform: translateY(0); }
-
-
-        }
-
-
-        @keyframes slideDown {
-
-
-          from { opacity: 0; transform: translateY(-20px); }
-
-
-          to { opacity: 1; transform: translateY(0); }
-
-
-        }
-
-
-        @keyframes slideUp {
-
-
-          from { opacity: 0; transform: translateY(20px); }
-
-
-          to { opacity: 1; transform: translateY(0); }
-
-
-        }
-
-
-      `}</style>
+    <div className="orders-page font-['Inter',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] animate-[employee-orders-fadeIn_0.6s_ease-out]">
 
       {/* Page Header */}
 
-      <div className="mb-8 animate-[slideDown_0.7s_ease-out]">
+      <div className="mb-8 animate-[employee-orders-slideDown_0.7s_ease-out]">
         <div className="flex justify-between items-start mb-6 flex-wrap gap-4 max-md:flex-col">
           <div>
-            <h1
-              className="font-['Plus_Jakarta_Sans',sans-serif] text-4xl font-extrabold mb-2 tracking-[-0.02em]"
-              style={{
-                background: "linear-gradient(135deg, #1D4771 0%, #54B6C3 100%)",
-
-                WebkitBackgroundClip: "text",
-
-                WebkitTextFillColor: "transparent",
-
-                backgroundClip: "text",
-              }}
-            >
+            <h1 className="employee-orders-orders-management font-['Plus_Jakarta_Sans',sans-serif] text-4xl font-extrabold mb-2 tracking-[-0.02em]">
               Orders Management
             </h1>
 
@@ -584,7 +531,7 @@ export function Orders({
 
       {/* ✅ Stats Overview — cards double as jump-to-section buttons */}
 
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4 mb-8 animate-[slideUp_0.7s_ease-out_0.2s_backwards] max-md:grid-cols-1">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4 mb-8 animate-[employee-orders-slideUp_0.7s_ease-out_0.2s_backwards] max-md:grid-cols-1">
         <StatCard
           icon={Package}
           iconBg="bg-[linear-gradient(135deg,rgba(59,130,246,0.15),rgba(59,130,246,0.1))]"
@@ -635,7 +582,7 @@ export function Orders({
 
       <div
         id="section-due-today"
-        className="scroll-mt-4 bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.3s_backwards] max-md:p-5"
+        className="scroll-mt-4 bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[employee-orders-slideUp_0.7s_ease-out_0.3s_backwards] max-md:p-5"
       >
         <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-slate-100 max-md:flex-col max-md:items-start max-md:gap-3">
           <div className="flex items-center gap-3">
@@ -669,7 +616,7 @@ export function Orders({
 
       <div
         id="section-new"
-        className="scroll-mt-4 bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.4s_backwards] max-md:p-5"
+        className="scroll-mt-4 bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[employee-orders-slideUp_0.7s_ease-out_0.4s_backwards] max-md:p-5"
       >
         <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-slate-100 max-md:flex-col max-md:items-start max-md:gap-3">
           <div className="flex items-center gap-3">
@@ -703,7 +650,7 @@ export function Orders({
 
       <div
         id="section-washing"
-        className="scroll-mt-4 bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.5s_backwards] max-md:p-5"
+        className="scroll-mt-4 bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[employee-orders-slideUp_0.7s_ease-out_0.5s_backwards] max-md:p-5"
       >
         <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-slate-100 max-md:flex-col max-md:items-start max-md:gap-3">
           <div className="flex items-center gap-3">
@@ -737,7 +684,7 @@ export function Orders({
 
       <div
         id="section-ready"
-        className="scroll-mt-4 bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.6s_backwards] max-md:p-5"
+        className="scroll-mt-4 bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[employee-orders-slideUp_0.7s_ease-out_0.6s_backwards] max-md:p-5"
       >
         <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-slate-100 max-md:flex-col max-md:items-start max-md:gap-3">
           <div className="flex items-center gap-3">
@@ -771,7 +718,7 @@ export function Orders({
 
       <div
         id="section-delivered"
-        className="scroll-mt-4 bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.7s_backwards] max-md:p-5"
+        className="scroll-mt-4 bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[employee-orders-slideUp_0.7s_ease-out_0.7s_backwards] max-md:p-5"
       >
         <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-slate-100 max-md:flex-col max-md:items-start max-md:gap-3">
           <div className="flex items-center gap-3">
@@ -806,7 +753,7 @@ export function Orders({
 
       <div
         id="section-canceled"
-        className="scroll-mt-4 bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.7s_ease-out_0.8s_backwards] max-md:p-5"
+        className="scroll-mt-4 bg-white rounded-[20px] p-8 mb-8 border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[employee-orders-slideUp_0.7s_ease-out_0.8s_backwards] max-md:p-5"
       >
         <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-slate-100 max-md:flex-col max-md:items-start max-md:gap-3">
           <div className="flex items-center gap-3">

@@ -18,6 +18,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { OrderDetailsModal } from "../../../components/OrderDetailsModal";
+import "./index.css";
 
 const MOCK_CUSTOMERS = [
   {
@@ -244,27 +245,12 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
   };
 
   return (
-    <div className="font-['Inter',sans-serif] animate-[fadeIn_0.5s_ease-out]">
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
-        @keyframes fadeIn    { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
-        @keyframes expandRow { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
-        @keyframes modalIn   { from { opacity:0; transform:scale(0.96) translateY(8px); } to { opacity:1; transform:scale(1) translateY(0); } }
-      `}</style>
-
+    <div className="font-['Inter',sans-serif] animate-[customer-fadeIn_0.5s_ease-out]">
       {/* ── Header ── */}
       <div className="mb-7">
         <div className="flex justify-between items-start mb-5 flex-wrap gap-4">
           <div>
-            <h1
-              className="font-['Plus_Jakarta_Sans',sans-serif] text-4xl font-extrabold mb-1 tracking-[-0.02em]"
-              style={{
-                background: "linear-gradient(135deg,#1D4771,#54B6C3)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                backgroundClip: "text",
-              }}
-            >
+            <h1 className="customer-customers font-['Plus_Jakarta_Sans',sans-serif] text-4xl font-extrabold mb-1 tracking-[-0.02em]">
               Customers
             </h1>
             <p className="text-slate-500 text-[0.9375rem]">
@@ -273,8 +259,7 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
           </div>
           <button
             onClick={() => setShowAddModal(true)}
-            className="px-[1.375rem] py-3 rounded-[11px] font-semibold text-[0.9375rem] cursor-pointer border-none inline-flex items-center gap-2 transition-all duration-200 text-white hover:-translate-y-px hover:shadow-[0_6px_16px_rgba(29,71,113,0.28)]"
-            style={{ background: "linear-gradient(135deg,#1D4771,#54B6C3)" }}
+            className="customer-add-customer px-[1.375rem] py-3 rounded-[11px] font-semibold text-[0.9375rem] cursor-pointer border-none inline-flex items-center gap-2 transition-all duration-200 text-white hover:-translate-y-px hover:shadow-[0_6px_16px_rgba(29,71,113,0.28)]"
           >
             <UserPlus size={17} />
             Add Customer
@@ -357,13 +342,7 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
                       {/* Customer */}
                       <td className="px-5 py-4 text-[0.9375rem] border-b border-slate-100 align-middle">
                         <div className="flex items-center gap-3.5">
-                          <div
-                            className="w-10 h-10 rounded-xl text-white font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[0.9rem] flex items-center justify-center flex-shrink-0 shadow-[0_4px_10px_rgba(29,71,113,0.25)]"
-                            style={{
-                              background:
-                                "linear-gradient(135deg,#1D4771,#54B6C3)",
-                            }}
-                          >
+                          <div className="customer-add-customer w-10 h-10 rounded-xl text-white font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[0.9rem] flex items-center justify-center flex-shrink-0 shadow-[0_4px_10px_rgba(29,71,113,0.25)]">
                             {initials}
                           </div>
                           <div>
@@ -503,12 +482,7 @@ export function Customer({ customers: propCustomers, onOpenNewOrder }) {
                                       key={text}
                                       className="flex items-center gap-2.5 text-slate-500 text-[0.9375rem]"
                                     >
-                                      <div
-                                        className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-                                        style={{
-                                          background: "rgba(84,182,195,0.12)",
-                                        }}
-                                      >
+                                      <div className="customer-contact-info-div w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0">
                                         <Icon
                                           size={15}
                                           className="text-[#54B6C3]"
@@ -742,15 +716,12 @@ function CustomerFormModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-[22px] w-full max-w-[500px] overflow-hidden animate-[modalIn_0.25s_ease-out]"
+        className="bg-white rounded-[22px] w-full max-w-[500px] overflow-hidden animate-[customer-modalIn_0.25s_ease-out]"
       >
         {/* Header */}
         <div className="px-7 pt-[1.625rem] pb-5 border-b border-slate-100 flex justify-between items-center">
           <div className="flex items-center gap-3">
-            <div
-              className="w-[38px] h-[38px] rounded-[10px] flex items-center justify-center"
-              style={{ background: "linear-gradient(135deg,#1D4771,#54B6C3)" }}
-            >
+            <div className="customer-add-customer w-[38px] h-[38px] rounded-[10px] flex items-center justify-center">
               <UserPlus size={18} color="white" />
             </div>
             <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-xl text-slate-900">
@@ -794,8 +765,7 @@ function CustomerFormModal({
           <button
             disabled={!form.name || !form.phone}
             onClick={() => onSubmit(form)}
-            className="px-[1.375rem] py-3 rounded-[11px] font-semibold text-[0.9375rem] cursor-pointer border-none inline-flex items-center gap-2 transition-all duration-200 text-white hover:-translate-y-px hover:shadow-[0_6px_16px_rgba(29,71,113,0.28)] disabled:opacity-50 disabled:cursor-not-allowed disabled:translate-y-0 disabled:shadow-none"
-            style={{ background: "linear-gradient(135deg,#1D4771,#54B6C3)" }}
+            className="customer-add-customer px-[1.375rem] py-3 rounded-[11px] font-semibold text-[0.9375rem] cursor-pointer border-none inline-flex items-center gap-2 transition-all duration-200 text-white hover:-translate-y-px hover:shadow-[0_6px_16px_rgba(29,71,113,0.28)] disabled:opacity-50 disabled:cursor-not-allowed disabled:translate-y-0 disabled:shadow-none"
           >
             {isNew && <UserPlus size={16} />}
             {submitLabel}

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 
 import { ChevronDown } from "lucide-react";
+import "./index.css";
 
 
 const STATUS_CONFIG = {
@@ -136,25 +137,6 @@ export function StatusDropdown({ value, onChange, size = "md", align = "down" })
 
     <div className="relative inline-block" ref={ref}>
 
-      <style>{`
-
-        @keyframes statusPopIn {
-
-          from { opacity: 0; transform: translateY(-4px); }
-
-          to { opacity: 1; transform: translateY(0); }
-
-        }
-
-        .status-menu {
-
-          animation: statusPopIn 0.15s ease-out forwards;
-
-          transform-origin: top left;
-
-        }
-
-      `}</style>
 
 
       <button
@@ -206,13 +188,11 @@ export function StatusDropdown({ value, onChange, size = "md", align = "down" })
 
         <div
 
-          className={`status-menu absolute left-0 min-w-[140px] bg-white rounded-lg shadow-lg border border-slate-200 overflow-visible z-50 ${
+          className={`status-dropdown-menu status-menu absolute left-0 min-w-[140px] bg-white rounded-lg shadow-lg border border-slate-200 overflow-visible z-50 ${
 
             align === "up" ? "bottom-full mb-1.5" : "top-full mt-1.5"
 
           }`}
-
-          style={{ boxShadow: "0 4px 16px rgba(0,0,0,0.1)" }}
 
           onClick={(e) => e.stopPropagation()}
 

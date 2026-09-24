@@ -17,6 +17,7 @@ import {
   CreditCard,
   MapPin,
 } from "lucide-react";
+import "./index.css";
 
 // ── Mock order data ────────────────────────────────────────
 const MOCK_ORDER = {
@@ -109,7 +110,7 @@ function PrintReceipt({ order, onClose }) {
 
   return (
     <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/60 p-4 backdrop-blur-md">
-      <div className="w-full max-w-[500px] animate-[ppIn_0.22s_ease-out] overflow-hidden rounded-[20px] bg-white shadow-[0_32px_80px_rgba(0,0,0,0.3)]">
+      <div className="w-full max-w-[500px] animate-[order-details-ppIn_0.22s_ease-out] overflow-hidden rounded-[20px] bg-white shadow-[0_32px_80px_rgba(0,0,0,0.3)]">
         <div className="flex items-center justify-between bg-[#0f172a] px-6 py-[1.125rem]">
           <div className="flex items-center gap-2.5">
             <Printer size={17} color="#54B6C3" />
@@ -314,13 +315,8 @@ export function OrderDetailsModal({
   return (
     <>
       <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 p-4 backdrop-blur-md">
-        <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
-          @keyframes modIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-          @keyframes ppIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
-        `}</style>
 
-        <div className="flex max-h-[92vh] w-full max-w-[820px] animate-[modIn_0.28s_ease-out] flex-col overflow-hidden rounded-3xl bg-[#f8fafc] shadow-[0_24px_64px_rgba(0,0,0,0.2)]">
+        <div className="flex max-h-[92vh] w-full max-w-[820px] animate-[order-details-modIn_0.28s_ease-out] flex-col overflow-hidden rounded-3xl bg-[#f8fafc] shadow-[0_24px_64px_rgba(0,0,0,0.2)]">
           {/* Header */}
           <div className="flex shrink-0 items-center justify-between bg-gradient-to-br from-[#1D4771] to-[#0f3355] px-8 py-[1.375rem]">
             <div className="flex items-center gap-3.5">

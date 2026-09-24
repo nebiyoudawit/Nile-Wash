@@ -17,6 +17,7 @@ import {
   Settings,
 } from "lucide-react";
 import logo from "../../assets/Logo.png";
+import "./index.css";
 
 const menuItems = [
   {
@@ -83,10 +84,6 @@ export function Layout({
 
   return (
     <>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
-      `}</style>
-
       <div className="min-h-screen bg-slate-50 font-['Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif]">
         {/* Sidebar */}
         <aside
@@ -189,7 +186,7 @@ export function Layout({
         {/* Mobile Overlay */}
         {sidebarOpen && (
           <div
-            className="fixed inset-0 bg-black/50 z-30 animate-[fadeIn_0.2s_ease-out] lg:hidden"
+            className="fixed inset-0 bg-black/50 z-30 animate-[layout-fadeIn_0.2s_ease-out] lg:hidden"
             onClick={() => setSidebarOpen(false)}
           />
         )}
@@ -263,17 +260,6 @@ export function Layout({
           <main className="p-8 max-lg:p-4">{children}</main>
         </div>
       </div>
-
-      <style>{`
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        @keyframes dropdownSlide {
-          from { opacity: 0; transform: translateY(-10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
     </>
   );
 }

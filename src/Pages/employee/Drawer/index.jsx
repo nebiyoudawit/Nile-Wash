@@ -19,6 +19,7 @@ import cbeLogo from "../../../assets/bank logos/cbe.png";
 import zemenLogo from "../../../assets/bank logos/zemen.png";
 import dashenLogo from "../../../assets/bank logos/dashen.png";
 import telebirrLogo from "../../../assets/bank logos/tele.png";
+import "./index.css";
 
 const PAYMENT_METHODS = [
   {
@@ -154,7 +155,7 @@ function MethodIcon({ item, size = 16 }) {
       <img
         src={item.logo}
         alt={item.label}
-        style={{ width: "100%", height: "100%", objectFit: "contain" }}
+        className="drawer-img"
       />
     );
   }
@@ -238,24 +239,11 @@ export function Drawer() {
     PAYMENT_METHODS.find((p) => p.key === key) || PAYMENT_METHODS[0];
 
   return (
-    <div className="font-['Inter',sans-serif] animate-[fadeIn_0.5s_ease-out] w-full max-w-full overflow-x-hidden">
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
-        @keyframes fadeIn  { from { opacity:0; transform:translateY(8px);  } to { opacity:1; transform:translateY(0); } }
-        @keyframes slideUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
-      `}</style>
+    <div className="font-['Inter',sans-serif] animate-[drawer-fadeIn_0.5s_ease-out] w-full max-w-full overflow-x-hidden">
 
       {/* ── Header ── */}
       <div className="mb-6 sm:mb-8">
-        <h1
-          className="font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl lg:text-4xl font-extrabold mb-1.5 tracking-[-0.02em]"
-          style={{
-            background: "linear-gradient(135deg,#1D4771,#54B6C3)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
+        <h1 className="drawer-title font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl lg:text-4xl font-extrabold mb-1.5 tracking-[-0.02em]">
           Drawer
         </h1>
         <div className="flex items-center gap-2 text-slate-500 text-sm sm:text-[0.9375rem]">
@@ -298,7 +286,7 @@ export function Drawer() {
         ].map(({ label, value, icon: Icon, iconColor, bg }, i) => (
           <div
             key={label}
-            className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-4 sm:p-6 flex items-center gap-3 sm:gap-4 animate-[slideUp_0.5s_ease-out_backwards]"
+            className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] p-4 sm:p-6 flex items-center gap-3 sm:gap-4 animate-[drawer-slideUp_0.5s_ease-out_backwards]"
             style={{ animationDelay: `${i * 0.07}s` }}
           >
             <div
@@ -325,7 +313,7 @@ export function Drawer() {
         {/* ── Left column ── */}
         <div className="flex flex-col gap-4 sm:gap-6 min-w-0">
           {/* ── Transactions Table ── */}
-          <div className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.5s_ease-out_0.28s_backwards]">
+          <div className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[drawer-slideUp_0.5s_ease-out_0.28s_backwards]">
             <div className="px-4 sm:px-6 pt-5 sm:pt-6 pb-4 sm:pb-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
               <div className="min-w-0">
                 <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-base sm:text-lg text-slate-900 mb-0.5">
@@ -521,7 +509,7 @@ export function Drawer() {
           </div>
 
           {/* ── Payment Accounts ── */}
-          <div className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden animate-[slideUp_0.5s_ease-out_0.35s_backwards]">
+          <div className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden animate-[drawer-slideUp_0.5s_ease-out_0.35s_backwards]">
             <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-100">
               <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-base sm:text-lg text-slate-900 mb-0.5">
                 Payment Accounts
@@ -585,7 +573,7 @@ export function Drawer() {
         {/* ── Right column ── */}
         <div className="flex flex-col gap-4 sm:gap-6 min-w-0">
           {/* Payment Breakdown */}
-          <div className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[slideUp_0.5s_ease-out_0.35s_backwards]">
+          <div className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[drawer-slideUp_0.5s_ease-out_0.35s_backwards]">
             <div className="px-4 sm:px-6 pt-5 sm:pt-6 pb-3 sm:pb-4 border-b border-slate-100">
               <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-base sm:text-lg text-slate-900 mb-0.5">
                 Payment Breakdown
@@ -666,16 +654,10 @@ export function Drawer() {
           </div>
 
           {/* Cash Summary */}
-          <div className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden animate-[slideUp_0.5s_ease-out_0.42s_backwards]">
+          <div className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden animate-[drawer-slideUp_0.5s_ease-out_0.42s_backwards]">
             {/* Header bar */}
-            <div
-              className="px-4 sm:px-6 py-4 sm:py-5 flex items-center gap-3"
-              style={{ background: "linear-gradient(135deg,#1D4771,#0f3355)" }}
-            >
-              <div
-                className="w-9 h-9 sm:w-[38px] sm:h-[38px] rounded-[10px] flex items-center justify-center flex-shrink-0"
-                style={{ background: "rgba(84,182,195,0.2)" }}
-              >
+            <div className="drawer-header-bar px-4 sm:px-6 py-4 sm:py-5 flex items-center gap-3">
+              <div className="drawer-header-bar-div w-9 h-9 sm:w-[38px] sm:h-[38px] rounded-[10px] flex items-center justify-center flex-shrink-0">
                 <Wallet size={18} className="text-[#54B6C3] sm:hidden" />
                 <Wallet size={20} className="text-[#54B6C3] hidden sm:block" />
               </div>
@@ -723,14 +705,7 @@ export function Drawer() {
               ))}
 
               {/* Expected total */}
-              <div
-                className="flex justify-between items-center px-3.5 sm:px-5 py-3 sm:py-[1.125rem] mt-3 rounded-[14px] gap-3"
-                style={{
-                  background:
-                    "linear-gradient(135deg,rgba(29,71,113,0.06),rgba(84,182,195,0.06))",
-                  border: "1.5px solid rgba(84,182,195,0.25)",
-                }}
-              >
+              <div className="drawer-expected-total flex justify-between items-center px-3.5 sm:px-5 py-3 sm:py-[1.125rem] mt-3 rounded-[14px] gap-3">
                 <div className="min-w-0">
                   <p className="text-[0.65rem] sm:text-xs font-bold text-[#1D4771] uppercase tracking-[0.06em] mb-0.5">
                     Expected in Drawer
@@ -750,14 +725,7 @@ export function Drawer() {
               </div>
 
               {/* Today's total revenue */}
-              <div
-                className="flex justify-between items-center px-3.5 sm:px-5 py-3 sm:py-[1.125rem] mt-3 rounded-[14px] gap-3"
-                style={{
-                  background:
-                    "linear-gradient(135deg,rgba(16,185,129,0.06),rgba(16,185,129,0.03))",
-                  border: "1.5px solid rgba(16,185,129,0.2)",
-                }}
-              >
+              <div className="drawer-today-s-total flex justify-between items-center px-3.5 sm:px-5 py-3 sm:py-[1.125rem] mt-3 rounded-[14px] gap-3">
                 <div className="min-w-0">
                   <p className="text-[0.65rem] sm:text-xs font-bold text-emerald-600 uppercase tracking-[0.06em] mb-0.5">
                     Today's Total Revenue

@@ -14,6 +14,7 @@ import {
   ChevronRight,
   BadgeCheck,
 } from "lucide-react";
+import "./index.css";
 
 const MOCK_ORDERS = [
   {
@@ -269,16 +270,10 @@ export function TakePaymentModal({
       onClick={handleClose}
       className="fixed inset-0 bg-black/50 flex items-center justify-center z-[1000] p-4 backdrop-blur-[6px]"
     >
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
-        @keyframes modIn     { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
-        @keyframes fadeSlide { from { opacity:0; transform:translateX(12px); } to { opacity:1; transform:translateX(0); } }
-        @keyframes popIn     { from { opacity:0; transform:scale(0.92); } to { opacity:1; transform:scale(1); } }
-      `}</style>
 
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`bg-slate-50 rounded-[24px] w-full max-h-[92vh] flex flex-col animate-[modIn_0.28s_ease-out] overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,0.2)] transition-[max-width] duration-300 ease-out ${
+        className={`bg-slate-50 rounded-[24px] w-full max-h-[92vh] flex flex-col animate-[take-payment-modIn_0.28s_ease-out] overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,0.2)] transition-[max-width] duration-300 ease-out ${
           screen === "search" ? "max-w-[640px]" : "max-w-[720px]"
         }`}
       >
@@ -323,7 +318,7 @@ export function TakePaymentModal({
 
         {/* ══ SEARCH SCREEN ══ */}
         {screen === "search" && (
-          <div className="flex-1 overflow-y-auto py-[1.75rem] px-8 animate-[fadeSlide_0.22s_ease-out]">
+          <div className="flex-1 overflow-y-auto py-[1.75rem] px-8 animate-[take-payment-fadeSlide_0.22s_ease-out]">
             <div className="flex gap-2 mb-[1.25rem] bg-slate-200 rounded-xl p-1">
               {[
                 { v: "phone", icon: <Phone size={14} />, label: "Phone / Name" },
@@ -469,7 +464,7 @@ export function TakePaymentModal({
 
         {/* ══ MAIN PAYMENT SCREEN ══ */}
         {screen === "main" && selectedOrder && (
-          <div className="flex-1 overflow-y-auto py-6 px-8 flex flex-col gap-[1.125rem] animate-[fadeSlide_0.22s_ease-out]">
+          <div className="flex-1 overflow-y-auto py-6 px-8 flex flex-col gap-[1.125rem] animate-[take-payment-fadeSlide_0.22s_ease-out]">
             <div className="bg-white rounded-2xl p-[1.375rem] border border-slate-200">
               <SectionHead icon={<Package size={13} color="white" />} text="Order Details" />
               <div className="grid grid-cols-2 gap-[0.875rem] mb-4">
@@ -650,12 +645,7 @@ export function TakePaymentModal({
                         Bank / Service
                       </label>
                       <select
-                        className={`${inputBase} appearance-none bg-no-repeat pr-9`}
-                        style={{
-                          backgroundImage:
-                            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")",
-                          backgroundPosition: "right 0.75rem center",
-                        }}
+                        className={`take-payment-select ${inputBase} appearance-none bg-no-repeat pr-9`}
                         value={selectedBank}
                         onChange={(e) => setSelectedBank(e.target.value)}
                       >
@@ -726,7 +716,7 @@ export function TakePaymentModal({
 
         {/* ══ DONE SCREEN ══ */}
         {screen === "done" && selectedOrder && (
-          <div className="flex-1 flex items-center justify-center py-10 px-8 animate-[popIn_0.22s_ease-out]">
+          <div className="flex-1 flex items-center justify-center py-10 px-8 animate-[take-payment-popIn_0.22s_ease-out]">
             <div className="text-center max-w-[380px]">
               <div className="w-[76px] h-[76px] rounded-full bg-[linear-gradient(135deg,#10b981,#059669)] flex items-center justify-center mx-auto mb-6 shadow-[0_8px_24px_rgba(16,185,129,0.3)]">
                 <CheckCircle size={38} color="white" />

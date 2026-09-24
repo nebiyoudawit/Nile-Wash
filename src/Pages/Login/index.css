@@ -1,0 +1,15 @@
+.login-organic-gradient-blobs {
+  background: radial-gradient(circle at 30% 30%, #A8B5FF 0%, #8193F5 45%, transparent 70%);
+}
+
+.login-page {
+  background: radial-gradient(circle at 70% 70%, #C7D2FE 0%, #A5B4FC 45%, transparent 70%);
+}
+
+.login-page-2 {
+  background: radial-gradient(circle at 50% 50%, #E0E7FF 0%, transparent 70%);
+}
+
+.login-soft-internal-background {
+  background: radial-gradient(ellipse 80% 70% at 30% 50%, #EEF2FF 0%, #FFFFFF 60%, transparent 100%);
+}

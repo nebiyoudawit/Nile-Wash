@@ -11,6 +11,7 @@ import {
   Filter,
   Search,
 } from "lucide-react";
+import "./index.css";
 
 // ── Mock data ──────────────────────────────────────────────
 const ORDERS = [
@@ -153,90 +154,28 @@ export function AllOrders() {
   };
 
   return (
-    <div style={{ animation: "fadeIn 0.4s ease-out" }}>
-      <style>{`
-        @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
-        .order-row { transition: all 0.15s; }
-        .order-row:hover { background: #f8fafc !important; }
-        .bulk-btn { padding:0.5rem 1rem; border-radius:10px; border:2px solid #e2e8f0; background:white; color:#475569; font-weight:600; font-size:0.875rem; cursor:pointer; display:flex; align-items:center; gap:0.5rem; font-family:'Inter',sans-serif; transition:all 0.15s; }
-        .bulk-btn:hover { border-color:#1D4771; color:#1D4771; }
-      `}</style>
-
+    <div className="all-orders-page">
       {/* Header */}
-      <div style={{ marginBottom: "2rem" }}>
-        <h1
-          style={{
-            fontFamily: "'Plus Jakarta Sans',sans-serif",
-            fontWeight: 800,
-            fontSize: "1.875rem",
-            color: "#0f172a",
-            marginBottom: "0.5rem",
-          }}
-        >
-          All Orders
-        </h1>
-        <p style={{ color: "#64748b", fontSize: "0.9375rem" }}>
+      <div className="all-orders-header">
+        <h1 className="all-orders-title">All Orders</h1>
+        <p className="all-orders-view-and-manage">
           View and manage orders by date with bulk actions
         </p>
       </div>
 
       {/* Filters & Actions */}
-      <div
-        style={{
-          background: "white",
-          borderRadius: "16px",
-          padding: "1.5rem",
-          border: "1px solid #e2e8f0",
-          marginBottom: "1.5rem",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            gap: "1rem",
-            marginBottom: "1.25rem",
-            flexWrap: "wrap",
-          }}
-        >
+      <div className="all-orders-filters-actions">
+        <div className="all-orders-filters-actions-div">
           {/* Date picker */}
-          <div style={{ flex: "0 0 200px" }}>
-            <label
-              style={{
-                display: "block",
-                fontSize: "0.8125rem",
-                fontWeight: 600,
-                color: "#475569",
-                marginBottom: "0.375rem",
-              }}
-            >
-              Date
-            </label>
-            <div style={{ position: "relative" }}>
-              <Calendar
-                size={16}
-                style={{
-                  position: "absolute",
-                  left: "0.875rem",
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  color: "#94a3b8",
-                  pointerEvents: "none",
-                }}
-              />
+          <div className="all-orders-date-picker">
+            <label className="all-orders-date">Date</label>
+            <div className="all-orders-date-picker-div">
+              <Calendar size={16} className="all-orders-date-picker-icon" />
               <input
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                style={{
-                  width: "100%",
-                  padding: "0.625rem 0.875rem 0.625rem 2.5rem",
-                  border: "1.5px solid #e2e8f0",
-                  borderRadius: "10px",
-                  fontSize: "0.9375rem",
-                  fontFamily: "'Inter',sans-serif",
-                  outline: "none",
-                  transition: "all 0.2s",
-                }}
+                className="all-orders-date-picker-input"
                 onFocus={(e) => (e.target.style.borderColor = "#54B6C3")}
                 onBlur={(e) => (e.target.style.borderColor = "#e2e8f0")}
               />
@@ -244,47 +183,14 @@ export function AllOrders() {
           </div>
 
           {/* Status filter */}
-          <div style={{ flex: "0 0 180px" }}>
-            <label
-              style={{
-                display: "block",
-                fontSize: "0.8125rem",
-                fontWeight: 600,
-                color: "#475569",
-                marginBottom: "0.375rem",
-              }}
-            >
-              Status
-            </label>
-            <div style={{ position: "relative" }}>
-              <Filter
-                size={16}
-                style={{
-                  position: "absolute",
-                  left: "0.875rem",
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  color: "#94a3b8",
-                  pointerEvents: "none",
-                }}
-              />
+          <div className="all-orders-status-filter">
+            <label className="all-orders-date">Status</label>
+            <div className="all-orders-date-picker-div">
+              <Filter size={16} className="all-orders-date-picker-icon" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                style={{
-                  width: "100%",
-                  padding: "0.625rem 2.5rem 0.625rem 2.5rem",
-                  border: "1.5px solid #e2e8f0",
-                  borderRadius: "10px",
-                  fontSize: "0.9375rem",
-                  fontFamily: "'Inter',sans-serif",
-                  outline: "none",
-                  appearance: "none",
-                  backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
-                  backgroundRepeat: "no-repeat",
-                  backgroundPosition: "right 0.75rem center",
-                  transition: "all 0.2s",
-                }}
+                className="all-orders-status-filter-select"
                 onFocus={(e) => (e.target.style.borderColor = "#54B6C3")}
                 onBlur={(e) => (e.target.style.borderColor = "#e2e8f0")}
               >
@@ -299,44 +205,15 @@ export function AllOrders() {
           </div>
 
           {/* Search */}
-          <div style={{ flex: 1, minWidth: "240px" }}>
-            <label
-              style={{
-                display: "block",
-                fontSize: "0.8125rem",
-                fontWeight: 600,
-                color: "#475569",
-                marginBottom: "0.375rem",
-              }}
-            >
-              Search
-            </label>
-            <div style={{ position: "relative" }}>
-              <Search
-                size={16}
-                style={{
-                  position: "absolute",
-                  left: "0.875rem",
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  color: "#94a3b8",
-                  pointerEvents: "none",
-                }}
-              />
+          <div className="all-orders-search">
+            <label className="all-orders-date">Search</label>
+            <div className="all-orders-date-picker-div">
+              <Search size={16} className="all-orders-date-picker-icon" />
               <input
                 placeholder="Order ID, customer, phone..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                style={{
-                  width: "100%",
-                  padding: "0.625rem 0.875rem 0.625rem 2.5rem",
-                  border: "1.5px solid #e2e8f0",
-                  borderRadius: "10px",
-                  fontSize: "0.9375rem",
-                  fontFamily: "'Inter',sans-serif",
-                  outline: "none",
-                  transition: "all 0.2s",
-                }}
+                className="all-orders-date-picker-input"
                 onFocus={(e) => (e.target.style.borderColor = "#54B6C3")}
                 onBlur={(e) => (e.target.style.borderColor = "#e2e8f0")}
               />
@@ -346,38 +223,18 @@ export function AllOrders() {
 
         {/* Bulk actions */}
         {selectedOrders.length > 0 && (
-          <div
-            style={{
-              display: "flex",
-              gap: "0.75rem",
-              padding: "1rem",
-              background: "#f8fafc",
-              borderRadius: "12px",
-              border: "1px solid #e2e8f0",
-            }}
-          >
-            <span
-              style={{
-                fontSize: "0.875rem",
-                fontWeight: 600,
-                color: "#0f172a",
-                display: "flex",
-                alignItems: "center",
-              }}
-            >
+          <div className="all-orders-filters-actions-div-2">
+            <span className="all-orders-selected">
               {selectedOrders.length} selected
             </span>
-            <div style={{ flex: 1 }} />
+            <div className="all-orders-filters-actions-div-3" />
             <button className="bulk-btn">
               <Printer size={16} /> Print
             </button>
             <button className="bulk-btn">
               <Download size={16} /> Export
             </button>
-            <button
-              className="bulk-btn"
-              style={{ color: "#dc2626", borderColor: "#fecaca" }}
-            >
+            <button className="all-orders-delete bulk-btn">
               <Trash2 size={16} /> Delete
             </button>
           </div>
@@ -385,36 +242,15 @@ export function AllOrders() {
       </div>
 
       {/* Orders table */}
-      <div
-        style={{
-          background: "white",
-          borderRadius: "16px",
-          border: "1px solid #e2e8f0",
-          overflow: "hidden",
-          marginBottom: "1.5rem",
-        }}
-      >
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+      <div className="all-orders-orders-table">
+        <div className="all-orders-orders-table-div">
+          <table className="all-orders-orders-table-table">
             <thead>
-              <tr
-                style={{
-                  background: "#f8fafc",
-                  borderBottom: "1px solid #e2e8f0",
-                }}
-              >
-                <th
-                  style={{ padding: "1rem", textAlign: "left", width: "40px" }}
-                >
+              <tr className="all-orders-orders-table-tr">
+                <th className="all-orders-orders-table-th">
                   <button
                     onClick={toggleAll}
-                    style={{
-                      border: "none",
-                      background: "none",
-                      cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                    }}
+                    className="all-orders-orders-table-button"
                   >
                     {allSelected ? (
                       <CheckSquare size={18} color="#1D4771" />
@@ -433,18 +269,7 @@ export function AllOrders() {
                   "Paid",
                   "Due",
                 ].map((h) => (
-                  <th
-                    key={h}
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      fontSize: "0.75rem",
-                      fontWeight: 700,
-                      color: "#94a3b8",
-                      textTransform: "uppercase",
-                      letterSpacing: "0.06em",
-                    }}
-                  >
+                  <th key={h} className="all-orders-orders-table-th-2">
                     {h}
                   </th>
                 ))}
@@ -457,22 +282,13 @@ export function AllOrders() {
                 return (
                   <tr
                     key={order.id}
-                    className="order-row"
-                    style={{
-                      borderBottom: "1px solid #f1f5f9",
-                      background: isSelected ? "#f0f9ff" : "white",
-                    }}
+                    className="all-orders-orders-table-tr-2 order-row"
+                    style={{ background: isSelected ? "#f0f9ff" : "white" }}
                   >
-                    <td style={{ padding: "1rem" }}>
+                    <td className="all-orders-orders-table-td">
                       <button
                         onClick={() => toggleOrder(order.id)}
-                        style={{
-                          border: "none",
-                          background: "none",
-                          cursor: "pointer",
-                          display: "flex",
-                          alignItems: "center",
-                        }}
+                        className="all-orders-orders-table-button"
                       >
                         {isSelected ? (
                           <CheckSquare size={18} color="#1D4771" />
@@ -481,85 +297,48 @@ export function AllOrders() {
                         )}
                       </button>
                     </td>
-                    <td style={{ padding: "1rem" }}>
-                      <span
-                        style={{
-                          fontFamily: "'Plus Jakarta Sans',sans-serif",
-                          fontWeight: 700,
-                          color: "#1D4771",
-                          fontSize: "0.9375rem",
-                        }}
-                      >
+                    <td className="all-orders-orders-table-td">
+                      <span className="all-orders-orders-table-span">
                         {order.id}
                       </span>
                     </td>
-                    <td style={{ padding: "1rem" }}>
-                      <span
-                        style={{
-                          fontWeight: 600,
-                          color: "#0f172a",
-                          fontSize: "0.9375rem",
-                        }}
-                      >
+                    <td className="all-orders-orders-table-td">
+                      <span className="all-orders-orders-table-span-2">
                         {order.customer}
                       </span>
                     </td>
-                    <td style={{ padding: "1rem" }}>
-                      <span style={{ color: "#64748b", fontSize: "0.875rem" }}>
+                    <td className="all-orders-orders-table-td">
+                      <span className="all-orders-orders-table-span-3">
                         {order.phone}
                       </span>
                     </td>
-                    <td style={{ padding: "1rem" }}>
+                    <td className="all-orders-orders-table-td">
                       <span
-                        style={{
-                          padding: "0.25rem 0.625rem",
-                          borderRadius: "100px",
-                          fontSize: "0.75rem",
-                          fontWeight: 700,
-                          background: s.bg,
-                          color: s.color,
-                          textTransform: "uppercase",
-                          letterSpacing: "0.04em",
-                        }}
+                        className="all-orders-orders-table-span-4"
+                        style={{ background: s.bg, color: s.color }}
                       >
                         {s.label}
                       </span>
                     </td>
-                    <td style={{ padding: "1rem" }}>
-                      <span style={{ color: "#475569", fontSize: "0.9375rem" }}>
+                    <td className="all-orders-orders-table-td">
+                      <span className="all-orders-orders-table-span-5">
                         {order.items}
                       </span>
                     </td>
-                    <td style={{ padding: "1rem" }}>
-                      <span
-                        style={{
-                          fontFamily: "'Plus Jakarta Sans',sans-serif",
-                          fontWeight: 700,
-                          color: "#0f172a",
-                          fontSize: "0.9375rem",
-                        }}
-                      >
+                    <td className="all-orders-orders-table-td">
+                      <span className="all-orders-birr">
                         {order.total.toLocaleString()} Birr
                       </span>
                     </td>
-                    <td style={{ padding: "1rem" }}>
-                      <span
-                        style={{
-                          fontWeight: 600,
-                          color: "#10b981",
-                          fontSize: "0.9375rem",
-                        }}
-                      >
+                    <td className="all-orders-orders-table-td">
+                      <span className="all-orders-birr-2">
                         {order.paid.toLocaleString()} Birr
                       </span>
                     </td>
-                    <td style={{ padding: "1rem" }}>
+                    <td className="all-orders-orders-table-td">
                       <span
-                        style={{
-                          fontWeight: 700,
-                          color: order.due > 0 ? "#dc2626" : "#10b981",
-                          fontSize: "0.9375rem",
-                        }}
+                        className="all-orders-orders-table-span-6"
+                        style={{ color: order.due > 0 ? "#dc2626" : "#10b981" }}
                       >
                         {order.due > 0
                           ? `${order.due.toLocaleString()} Birr`
@@ -574,19 +353,10 @@ export function AllOrders() {
         </div>
 
         {filteredOrders.length === 0 && (
-          <div
-            style={{
-              padding: "4rem 2rem",
-              textAlign: "center",
-              color: "#94a3b8",
-            }}
-          >
-            <Package
-              size={48}
-              style={{ margin: "0 auto 1rem", opacity: 0.3 }}
-            />
-            <p style={{ fontSize: "1rem", fontWeight: 600 }}>No orders found</p>
-            <p style={{ fontSize: "0.875rem", marginTop: "0.25rem" }}>
+          <div className="all-orders-orders-table-div-2">
+            <Package size={48} className="all-orders-orders-table-icon" />
+            <p className="all-orders-no-orders-found">No orders found</p>
+            <p className="all-orders-try-adjusting-your">
               Try adjusting your filters or search query
             </p>
           </div>
@@ -594,23 +364,8 @@ export function AllOrders() {
       </div>
 
       {/* Summary */}
-      <div
-        style={{
-          background: "white",
-          borderRadius: "16px",
-          padding: "1.5rem",
-          border: "1px solid #e2e8f0",
-        }}
-      >
-        <h3
-          style={{
-            fontFamily: "'Plus Jakarta Sans',sans-serif",
-            fontWeight: 700,
-            fontSize: "1rem",
-            color: "#0f172a",
-            marginBottom: "1.25rem",
-          }}
-        >
+      <div className="all-orders-summary">
+        <h3 className="all-orders-summary-for">
           Summary for{" "}
           {new Date(selectedDate).toLocaleDateString("en-US", {
             month: "long",
@@ -618,13 +373,7 @@ export function AllOrders() {
             year: "numeric",
           })}
         </h3>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-            gap: "1.25rem",
-          }}
-        >
+        <div className="all-orders-summary-div">
           {[
             {
               label: "Total Orders",
@@ -652,34 +401,11 @@ export function AllOrders() {
               color: "#dc2626",
             },
           ].map((stat, i) => (
-            <div
-              key={i}
-              style={{
-                padding: "1rem",
-                background: "#f8fafc",
-                borderRadius: "12px",
-                border: "1px solid #f1f5f9",
-              }}
-            >
+            <div key={i} className="all-orders-summary-div-2">
+              <p className="all-orders-summary-p">{stat.label}</p>
               <p
-                style={{
-                  fontSize: "0.75rem",
-                  fontWeight: 700,
-                  color: "#94a3b8",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.06em",
-                  marginBottom: "0.5rem",
-                }}
-              >
-                {stat.label}
-              </p>
-              <p
-                style={{
-                  fontFamily: "'Plus Jakarta Sans',sans-serif",
-                  fontWeight: 800,
-                  color: stat.color,
-                  fontSize: "1.375rem",
-                }}
+                className="all-orders-summary-p-2"
+                style={{ color: stat.color }}
               >
                 {stat.value}
               </p>

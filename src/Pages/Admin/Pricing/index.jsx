@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+import "./index.css";
 
 // ── Mock data ──────────────────────────────────────────────
 const INITIAL_ITEMS = [
@@ -118,124 +119,28 @@ export function Pricing() {
     setTimeout(() => setSaved(false), 3000);
   };
 
-  // Fixed input style with proper CSS properties
-  const inputStyle = {
-    width: "100%",
-    padding: "0.625rem 0.875rem",
-    border: "1.5px solid #e2e8f0",
-    borderRadius: "8px",
-    fontSize: "0.9375rem",
-    fontFamily: "'Inter', sans-serif",
-    outline: "none",
-    transition: "all 0.2s",
-  };
-
   return (
-    <div style={{ animation: "fadeIn 0.4s ease-out" }}>
-      <style>{`
-        @keyframes fadeIn { 
-          from {
-            opacity: 0;
-            transform: translateY(12px);
-          } 
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          } 
-        }
-        .price-input:focus { 
-          border-color: #54B6C3 !important; 
-          box-shadow: 0 0 0 3px rgba(84,182,195,0.12) !important; 
-        }
-        .edit-btn { 
-          width: 32px; 
-          height: 32px; 
-          border-radius: 8px; 
-          border: 1px solid #e2e8f0; 
-          background: white; 
-          color: #64748b; 
-          cursor: pointer; 
-          display: flex; 
-          align-items: center; 
-          justify-content: center; 
-          transition: all 0.15s; 
-        }
-        .edit-btn:hover { 
-          border-color: #1D4771; 
-          color: #1D4771; 
-        }
-      `}</style>
-
+    <div className="pricing-page">
       {/* Header */}
-      <div
-        style={{
-          marginBottom: "2rem",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-        }}
-      >
+      <div className="pricing-header">
         <div>
-          <h1
-            style={{
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
-              fontWeight: 800,
-              fontSize: "1.875rem",
-              color: "#0f172a",
-              marginBottom: "0.5rem",
-            }}
-          >
-            Price Management
-          </h1>
-          <p style={{ color: "#64748b", fontSize: "0.9375rem" }}>
+          <h1 className="pricing-price-management">Price Management</h1>
+          <p className="pricing-configure-item-prices">
             Configure item prices, service multipliers, and express pricing
           </p>
         </div>
 
         {/* Save button */}
         {hasChanges && (
-          <button
-            onClick={handleSaveAll}
-            style={{
-              padding: "0.875rem 1.5rem",
-              borderRadius: "12px",
-              border: "none",
-              background: "linear-gradient(135deg,#10b981,#059669)",
-              color: "white",
-              fontWeight: 700,
-              fontSize: "0.9375rem",
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: "0.5rem",
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
-              boxShadow: "0 4px 12px rgba(16,185,129,0.3)",
-            }}
-          >
+          <button onClick={handleSaveAll} className="pricing-save-all-changes">
             <Save size={18} /> Save All Changes
           </button>
         )}
 
         {saved && (
-          <div
-            style={{
-              padding: "0.875rem 1.25rem",
-              background: "#f0fdf4",
-              border: "1.5px solid #86efac",
-              borderRadius: "12px",
-              display: "flex",
-              alignItems: "center",
-              gap: "0.625rem",
-            }}
-          >
-            <CheckCircle size={18} style={{ color: "#10b981" }} />
-            <span
-              style={{
-                fontWeight: 600,
-                color: "#15803d",
-                fontSize: "0.9375rem",
-              }}
-            >
+          <div className="pricing-header-div">
+            <CheckCircle size={18} className="pricing-header-icon" />
+            <span className="pricing-changes-saved-successfully">
               Changes saved successfully!
             </span>
           </div>
@@ -243,98 +148,32 @@ export function Pricing() {
       </div>
 
       {/* Express Service Settings */}
-      <div
-        style={{
-          background: "white",
-          borderRadius: "16px",
-          padding: "1.5rem",
-          border: "1px solid #e2e8f0",
-          marginBottom: "1.5rem",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "0.625rem",
-            marginBottom: "1.25rem",
-          }}
-        >
-          <div
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 9,
-              background: "linear-gradient(135deg,#1D4771,#54B6C3)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
+      <div className="pricing-express-service-settings">
+        <div className="pricing-express-service-settings-div">
+          <div className="pricing-express-service-settings-div-2">
             <Tag size={16} color="white" />
           </div>
-          <h2
-            style={{
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
-              fontWeight: 700,
-              fontSize: "1.125rem",
-              color: "#0f172a",
-            }}
-          >
+          <h2 className="pricing-express-service-pricing">
             Express Service Pricing
           </h2>
         </div>
 
-        <div
-          style={{
-            padding: "1.25rem",
-            background: "#f8fafc",
-            borderRadius: "12px",
-            border: "1px solid #f1f5f9",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "1.5rem" }}>
-            <div style={{ flex: 1 }}>
-              <p
-                style={{
-                  fontSize: "0.875rem",
-                  color: "#64748b",
-                  marginBottom: "0.375rem",
-                }}
-              >
+        <div className="pricing-express-service-settings-div-3">
+          <div className="pricing-express-service-settings-div-4">
+            <div className="pricing-express-service-settings-div-5">
+              <p className="pricing-express-service-multiplier">
                 Express service multiplier applied to all orders
               </p>
-              <p style={{ fontSize: "0.8125rem", color: "#94a3b8" }}>
+              <p className="pricing-example-100-birr">
                 Example: 100 Birr order × {expressMultiplier} ={" "}
                 {(100 * expressMultiplier).toFixed(0)} Birr
               </p>
             </div>
 
             {!editingExpress ? (
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.75rem",
-                }}
-              >
-                <div
-                  style={{
-                    padding: "0.75rem 1.25rem",
-                    background:
-                      "linear-gradient(135deg,rgba(245,158,11,0.1),rgba(245,158,11,0.05))",
-                    border: "1.5px solid rgba(245,158,11,0.3)",
-                    borderRadius: "10px",
-                  }}
-                >
-                  <span
-                    style={{
-                      fontFamily: "'Plus Jakarta Sans', sans-serif",
-                      fontWeight: 800,
-                      color: "#f59e0b",
-                      fontSize: "1.5rem",
-                    }}
-                  >
+              <div className="pricing-express-service-settings-div-6">
+                <div className="pricing-express-service-settings-div-7">
+                  <span className="pricing-express-service-settings-span">
                     ×{expressMultiplier}
                   </span>
                 </div>
@@ -346,16 +185,8 @@ export function Pricing() {
                 </button>
               </div>
             ) : (
-              <div
-                style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}
-              >
-                <span
-                  style={{
-                    fontSize: "1.25rem",
-                    fontWeight: 700,
-                    color: "#0f172a",
-                  }}
-                >
+              <div className="pricing-express-service-settings-div-8">
+                <span className="pricing-express-service-settings-span-2">
                   ×
                 </span>
                 <input
@@ -363,29 +194,11 @@ export function Pricing() {
                   step="0.1"
                   value={expressMultiplier}
                   onChange={(e) => setExpressMultiplier(Number(e.target.value))}
-                  className="price-input"
-                  style={{
-                    ...inputStyle,
-                    width: "80px",
-                    textAlign: "center",
-                    fontWeight: 700,
-                    fontSize: "1rem",
-                  }}
+                  className="price-input pricing-multiplier-input pricing-express-input"
                 />
                 <button
                   onClick={handleSaveExpress}
-                  style={{
-                    padding: "0.5rem 0.75rem",
-                    borderRadius: 8,
-                    border: "none",
-                    background: "linear-gradient(135deg,#1D4771,#54B6C3)",
-                    color: "white",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.25rem",
-                  }}
+                  className="pricing-express-service-settings-button"
                 >
                   <Save size={14} />
                 </button>
@@ -394,14 +207,7 @@ export function Pricing() {
                     setExpressMultiplier(INITIAL_EXPRESS);
                     setEditingExpress(false);
                   }}
-                  style={{
-                    padding: "0.5rem",
-                    borderRadius: 8,
-                    border: "1px solid #e2e8f0",
-                    background: "white",
-                    color: "#64748b",
-                    cursor: "pointer",
-                  }}
+                  className="pricing-express-service-settings-button-2"
                 >
                   <X size={14} />
                 </button>
@@ -411,105 +217,34 @@ export function Pricing() {
         </div>
       </div>
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          gap: "1.5rem",
-        }}
-      >
+      <div className="pricing-page-2">
         {/* ═══ ITEMS ═══ */}
-        <div
-          style={{
-            background: "white",
-            borderRadius: "16px",
-            padding: "1.5rem",
-            border: "1px solid #e2e8f0",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: "1.25rem",
-            }}
-          >
-            <div
-              style={{ display: "flex", alignItems: "center", gap: "0.625rem" }}
-            >
-              <div
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 9,
-                  background: "linear-gradient(135deg,#1D4771,#54B6C3)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
+        <div className="pricing-items">
+          <div className="pricing-items-div">
+            <div className="pricing-items-div-2">
+              <div className="pricing-express-service-settings-div-2">
                 <Tag size={16} color="white" />
               </div>
-              <h2
-                style={{
-                  fontFamily: "'Plus Jakarta Sans', sans-serif",
-                  fontWeight: 700,
-                  fontSize: "1.125rem",
-                  color: "#0f172a",
-                }}
-              >
-                Item Pricing
-              </h2>
+              <h2 className="pricing-express-service-pricing">Item Pricing</h2>
             </div>
             <button
               onClick={() => setAddingItem(true)}
-              style={{
-                padding: "0.5rem 1rem",
-                borderRadius: "10px",
-                border: "none",
-                background: "linear-gradient(135deg,#1D4771,#54B6C3)",
-                color: "white",
-                fontWeight: 600,
-                fontSize: "0.875rem",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                gap: "0.375rem",
-                fontFamily: "'Inter', sans-serif",
-              }}
+              className="pricing-add-item"
             >
               <Plus size={15} /> Add Item
             </button>
           </div>
 
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}
-          >
+          <div className="pricing-items-div-3">
             {/* Add new item form */}
             {addingItem && (
-              <div
-                style={{
-                  padding: "1rem",
-                  background: "#f8fafc",
-                  borderRadius: "10px",
-                  border: "1px solid #e2e8f0",
-                }}
-              >
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "1.5fr 1fr auto",
-                    gap: "0.5rem",
-                    marginBottom: "0.75rem",
-                  }}
-                >
+              <div className="pricing-items-div-4">
+                <div className="pricing-items-div-5">
                   <input
                     placeholder="Item name..."
                     value={newItemLabel}
                     onChange={(e) => setNewItemLabel(e.target.value)}
                     className="price-input"
-                    style={inputStyle}
                   />
                   <input
                     type="number"
@@ -517,27 +252,21 @@ export function Pricing() {
                     value={newItemPrice}
                     onChange={(e) => setNewItemPrice(e.target.value)}
                     className="price-input"
-                    style={inputStyle}
                   />
                   <button
                     onClick={handleAddItem}
                     disabled={!newItemLabel || !newItemPrice}
+                    className="pricing-add"
                     style={{
-                      padding: "0.625rem 1rem",
-                      borderRadius: 8,
-                      border: "none",
                       background:
                         newItemLabel && newItemPrice
                           ? "linear-gradient(135deg,#10b981,#059669)"
                           : "#e2e8f0",
                       color: newItemLabel && newItemPrice ? "white" : "#94a3b8",
-                      fontWeight: 600,
-                      fontSize: "0.875rem",
                       cursor:
                         newItemLabel && newItemPrice
                           ? "pointer"
                           : "not-allowed",
-                      fontFamily: "'Inter', sans-serif",
                     }}
                   >
                     Add
@@ -549,14 +278,7 @@ export function Pricing() {
                     setNewItemLabel("");
                     setNewItemPrice("");
                   }}
-                  style={{
-                    fontSize: "0.8125rem",
-                    color: "#64748b",
-                    background: "none",
-                    border: "none",
-                    cursor: "pointer",
-                    fontWeight: 500,
-                  }}
+                  className="pricing-cancel"
                 >
                   Cancel
                 </button>
@@ -567,49 +289,14 @@ export function Pricing() {
             {currentItems.map((item) => {
               const isEditing = editingItem?.id === item.id;
               return (
-                <div
-                  key={item.id}
-                  style={{
-                    padding: "1rem",
-                    background: "#f8fafc",
-                    borderRadius: "10px",
-                    border: "1px solid #f1f5f9",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.875rem",
-                  }}
-                >
+                <div key={item.id} className="pricing-items-div-6">
                   {!isEditing ? (
                     <>
-                      <div style={{ flex: 1 }}>
-                        <p
-                          style={{
-                            fontWeight: 600,
-                            color: "#0f172a",
-                            fontSize: "0.9375rem",
-                          }}
-                        >
-                          {item.label}
-                        </p>
+                      <div className="pricing-express-service-settings-div-5">
+                        <p className="pricing-items-p">{item.label}</p>
                       </div>
-                      <div
-                        style={{
-                          padding: "0.5rem 1rem",
-                          background: "white",
-                          borderRadius: "8px",
-                          border: "1px solid #e2e8f0",
-                        }}
-                      >
-                        <span
-                          style={{
-                            fontFamily: "'Plus Jakarta Sans', sans-serif",
-                            fontWeight: 700,
-                            color: "#1D4771",
-                            fontSize: "1rem",
-                          }}
-                        >
-                          {item.price} Birr
-                        </span>
+                      <div className="pricing-items-div-7">
+                        <span className="pricing-birr">{item.price} Birr</span>
                       </div>
                       <button
                         onClick={() => handleEditItem(item)}
@@ -619,8 +306,7 @@ export function Pricing() {
                       </button>
                       <button
                         onClick={() => handleDeleteItem(item.id)}
-                        className="edit-btn"
-                        style={{ color: "#dc2626", borderColor: "#fecaca" }}
+                        className="pricing-items-button edit-btn"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -635,8 +321,7 @@ export function Pricing() {
                             label: e.target.value,
                           })
                         }
-                        className="price-input"
-                        style={{ ...inputStyle, flex: 1 }}
+                        className="price-input pricing-input-grow"
                       />
                       <input
                         type="number"
@@ -647,33 +332,17 @@ export function Pricing() {
                             price: Number(e.target.value),
                           })
                         }
-                        className="price-input"
-                        style={{ ...inputStyle, width: "100px" }}
+                        className="price-input pricing-price-input"
                       />
                       <button
                         onClick={handleSaveItem}
-                        style={{
-                          padding: "0.5rem 0.75rem",
-                          borderRadius: 8,
-                          border: "none",
-                          background: "linear-gradient(135deg,#1D4771,#54B6C3)",
-                          color: "white",
-                          fontWeight: 600,
-                          cursor: "pointer",
-                        }}
+                        className="pricing-items-button-2"
                       >
                         <Save size={14} />
                       </button>
                       <button
                         onClick={() => setEditingItem(null)}
-                        style={{
-                          padding: "0.5rem",
-                          borderRadius: 8,
-                          border: "1px solid #e2e8f0",
-                          background: "white",
-                          color: "#64748b",
-                          cursor: "pointer",
-                        }}
+                        className="pricing-express-service-settings-button-2"
                       >
                         <X size={14} />
                       </button>
@@ -685,56 +354,31 @@ export function Pricing() {
 
             {/* Pagination controls */}
             {totalPages > 1 && (
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  marginTop: "1rem",
-                  padding: "1rem",
-                  borderTop: "1px solid #e2e8f0",
-                }}
-              >
+              <div className="pricing-items-div-8">
                 <button
                   onClick={() => setCurrentPage(currentPage - 1)}
                   disabled={currentPage === 1}
+                  className="pricing-items-button-3"
                   style={{
-                    padding: "0.5rem 0.75rem",
-                    borderRadius: "8px",
                     border: currentPage === 1 ? "1px solid #e2e8f0" : "none",
                     background:
                       currentPage === 1
                         ? "#f1f5f9"
                         : "linear-gradient(135deg,#1D4771,#54B6C3)",
                     color: currentPage === 1 ? "#94a3b8" : "white",
-                    fontWeight: 600,
-                    fontSize: "0.875rem",
                     cursor: currentPage === 1 ? "not-allowed" : "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.375rem",
-                    fontFamily: "'Inter', sans-serif",
-                    transition: "all 0.2s",
                   }}
                 >
                   <ChevronLeft size={14} />
                 </button>
-                <span
-                  style={{
-                    margin: "0 1rem",
-                    fontSize: "0.875rem",
-                    color: "#64748b",
-                    fontWeight: 600,
-                  }}
-                >
+                <span className="pricing-page-of">
                   Page {currentPage} of {totalPages}
                 </span>
                 <button
                   onClick={() => setCurrentPage(currentPage + 1)}
                   disabled={currentPage === totalPages}
+                  className="pricing-items-button-3"
                   style={{
-                    padding: "0.5rem 0.75rem",
-                    borderRadius: "8px",
                     border:
                       currentPage === totalPages ? "1px solid #e2e8f0" : "none",
                     background:
@@ -742,15 +386,8 @@ export function Pricing() {
                         ? "#f1f5f9"
                         : "linear-gradient(135deg,#1D4771,#54B6C3)",
                     color: currentPage === totalPages ? "#94a3b8" : "white",
-                    fontWeight: 600,
-                    fontSize: "0.875rem",
                     cursor:
                       currentPage === totalPages ? "not-allowed" : "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.375rem",
-                    fontFamily: "'Inter', sans-serif",
-                    transition: "all 0.2s",
                   }}
                 >
                   <ChevronRight size={14} />
@@ -761,128 +398,39 @@ export function Pricing() {
         </div>
 
         {/* ═══ SERVICES ═══ */}
-        <div
-          style={{
-            background: "white",
-            borderRadius: "16px",
-            padding: "1.5rem",
-            border: "1px solid #e2e8f0",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "0.625rem",
-              marginBottom: "1.25rem",
-            }}
-          >
-            <div
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: 9,
-                background: "linear-gradient(135deg,#1D4771,#54B6C3)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
+        <div className="pricing-items">
+          <div className="pricing-express-service-settings-div">
+            <div className="pricing-express-service-settings-div-2">
               <Tag size={16} color="white" />
             </div>
-            <h2
-              style={{
-                fontFamily: "'Plus Jakarta Sans', sans-serif",
-                fontWeight: 700,
-                fontSize: "1.125rem",
-                color: "#0f172a",
-              }}
-            >
+            <h2 className="pricing-express-service-pricing">
               Service Multipliers
             </h2>
           </div>
 
-          <div
-            style={{
-              padding: "1rem",
-              background: "#fffbeb",
-              border: "1.5px solid #fde68a",
-              borderRadius: "10px",
-              marginBottom: "1rem",
-              display: "flex",
-              alignItems: "flex-start",
-              gap: "0.625rem",
-            }}
-          >
-            <AlertCircle
-              size={16}
-              style={{ color: "#f59e0b", flexShrink: 0, marginTop: "0.125rem" }}
-            />
+          <div className="pricing-services-div">
+            <AlertCircle size={16} className="pricing-services-icon" />
             <div>
-              <p
-                style={{
-                  fontSize: "0.875rem",
-                  color: "#92400e",
-                  fontWeight: 600,
-                  marginBottom: "0.25rem",
-                }}
-              >
-                Service Multipliers
-              </p>
-              <p style={{ fontSize: "0.8125rem", color: "#b45309" }}>
+              <p className="pricing-service-multipliers">Service Multipliers</p>
+              <p className="pricing-these-values-multiply">
                 These values multiply the base item price. Example: Shirt (35
                 Birr) × Dry Clean (1.5) = 52.5 Birr
               </p>
             </div>
           </div>
 
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}
-          >
+          <div className="pricing-items-div-3">
             {services.map((service) => {
               const isEditing = editingService?.id === service.id;
               return (
-                <div
-                  key={service.id}
-                  style={{
-                    padding: "1rem",
-                    background: "#f8fafc",
-                    borderRadius: "10px",
-                    border: "1px solid #f1f5f9",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.875rem",
-                  }}
-                >
+                <div key={service.id} className="pricing-items-div-6">
                   {!isEditing ? (
                     <>
-                      <div style={{ flex: 1 }}>
-                        <p
-                          style={{
-                            fontWeight: 600,
-                            color: "#0f172a",
-                            fontSize: "0.9375rem",
-                          }}
-                        >
-                          {service.label}
-                        </p>
+                      <div className="pricing-express-service-settings-div-5">
+                        <p className="pricing-items-p">{service.label}</p>
                       </div>
-                      <div
-                        style={{
-                          padding: "0.5rem 1rem",
-                          background: "white",
-                          borderRadius: "8px",
-                          border: "1px solid #e2e8f0",
-                        }}
-                      >
-                        <span
-                          style={{
-                            fontFamily: "'Plus Jakarta Sans', sans-serif",
-                            fontWeight: 700,
-                            color: "#1D4771",
-                            fontSize: "1rem",
-                          }}
-                        >
+                      <div className="pricing-items-div-7">
+                        <span className="pricing-birr">
                           ×{service.multiplier}
                         </span>
                       </div>
@@ -903,25 +451,10 @@ export function Pricing() {
                             label: e.target.value,
                           })
                         }
-                        className="price-input"
-                        style={{ ...inputStyle, flex: 1 }}
+                        className="price-input pricing-input-grow"
                       />
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "0.375rem",
-                        }}
-                      >
-                        <span
-                          style={{
-                            fontSize: "1rem",
-                            fontWeight: 700,
-                            color: "#0f172a",
-                          }}
-                        >
-                          ×
-                        </span>
+                      <div className="pricing-services-div-2">
+                        <span className="pricing-services-span">×</span>
                         <input
                           type="number"
                           step="0.1"
@@ -932,38 +465,18 @@ export function Pricing() {
                               multiplier: Number(e.target.value),
                             })
                           }
-                          className="price-input"
-                          style={{
-                            ...inputStyle,
-                            width: "80px",
-                            textAlign: "center",
-                          }}
+                          className="price-input pricing-multiplier-input"
                         />
                       </div>
                       <button
                         onClick={handleSaveService}
-                        style={{
-                          padding: "0.5rem 0.75rem",
-                          borderRadius: 8,
-                          border: "none",
-                          background: "linear-gradient(135deg,#1D4771,#54B6C3)",
-                          color: "white",
-                          fontWeight: 600,
-                          cursor: "pointer",
-                        }}
+                        className="pricing-items-button-2"
                       >
                         <Save size={14} />
                       </button>
                       <button
                         onClick={() => setEditingService(null)}
-                        style={{
-                          padding: "0.5rem",
-                          borderRadius: 8,
-                          border: "1px solid #e2e8f0",
-                          background: "white",
-                          color: "#64748b",
-                          cursor: "pointer",
-                        }}
+                        className="pricing-express-service-settings-button-2"
                       >
                         <X size={14} />
                       </button>

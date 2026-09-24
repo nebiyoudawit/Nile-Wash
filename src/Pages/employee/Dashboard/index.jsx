@@ -18,6 +18,7 @@ import { OrderDetailsModal } from "../../../components/OrderDetailsModal";
 import { StatusDropdown } from "../../../components/StatusDropdown";
 
 import { StatusPill } from "../../../components/StatusPill";
+import "./index.css";
 
 export function Dashboard({
   orders: propOrders,
@@ -212,55 +213,12 @@ export function Dashboard({
   ];
 
   return (
-    <div className="dashboard-container font-['Inter',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] animate-[fadeIn_0.6s_ease-out]">
-      <style>{`
-
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
-
-
-        @keyframes fadeIn {
-
-          from { opacity: 0; transform: translateY(10px); }
-
-          to { opacity: 1; transform: translateY(0); }
-
-        }
-
-
-        @keyframes slideDown {
-
-          from { opacity: 0; transform: translateY(-20px); }
-
-          to { opacity: 1; transform: translateY(0); }
-
-        }
-
-
-        @keyframes slideUp {
-
-          from { opacity: 0; transform: translateY(20px); }
-
-          to { opacity: 1; transform: translateY(0); }
-
-        }
-
-      `}</style>
+    <div className="dashboard-container font-['Inter',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] animate-[employee-dashboard-fadeIn_0.6s_ease-out]">
 
       {/* Header */}
 
-      <div className="mb-10 animate-[slideDown_0.7s_ease-out]">
-        <h1
-          className="font-['Plus_Jakarta_Sans',sans-serif] text-4xl font-extrabold mb-2 tracking-[-0.02em]"
-          style={{
-            background: "linear-gradient(135deg, #1D4771 0%, #54B6C3 100%)",
-
-            WebkitBackgroundClip: "text",
-
-            WebkitTextFillColor: "transparent",
-
-            backgroundClip: "text",
-          }}
-        >
+      <div className="mb-10 animate-[employee-dashboard-slideDown_0.7s_ease-out]">
+        <h1 className="employee-dashboard-dashboard font-['Plus_Jakarta_Sans',sans-serif] text-4xl font-extrabold mb-2 tracking-[-0.02em]">
           Dashboard
         </h1>
 
@@ -271,7 +229,7 @@ export function Dashboard({
 
       {/* Quick Actions */}
 
-      <div className="mb-10 animate-[slideUp_0.7s_ease-out_0.3s_backwards]">
+      <div className="mb-10 animate-[employee-dashboard-slideUp_0.7s_ease-out_0.3s_backwards]">
         <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-lg font-bold text-slate-900 mb-5 flex items-center gap-2">
           Quick Actions
         </h2>
@@ -331,14 +289,7 @@ export function Dashboard({
             onClick={onOpenTakePayment}
             className="quick-action-btn group bg-white border-2 border-slate-200 rounded-2xl p-6 flex flex-col items-center gap-3 cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] relative overflow-hidden hover:-translate-y-0.5 hover:border-[#54B6C3] hover:shadow-[0_8px_24px_rgba(29,71,113,0.15)] before:content-[''] before:absolute before:inset-0 before:bg-[linear-gradient(135deg,rgba(29,71,113,0.05),rgba(84,182,195,0.05))] before:opacity-0 before:transition-opacity before:duration-300 hover:before:opacity-100"
           >
-            <div
-              className="w-12 h-12 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 [&_svg]:w-6 [&_svg]:h-6 [&_svg]:text-white"
-              style={{
-                background: "linear-gradient(135deg, #8b5cf6, #7c3aed)",
-
-                boxShadow: "0 4px 12px rgba(139, 92, 246, 0.3)",
-              }}
-            >
+            <div className="employee-dashboard-quick-actions-div w-12 h-12 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 [&_svg]:w-6 [&_svg]:h-6 [&_svg]:text-white">
               <Wallet />
             </div>
 
@@ -351,7 +302,7 @@ export function Dashboard({
 
       {/* Orders Section */}
 
-      <div className="mb-10 animate-[slideUp_0.7s_ease-out_0.5s_backwards]">
+      <div className="mb-10 animate-[employee-dashboard-slideUp_0.7s_ease-out_0.5s_backwards]">
         <div className="flex justify-between items-center mb-5 flex-wrap gap-4 max-md:flex-col max-md:items-start">
           <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-lg font-bold text-slate-900 flex items-center gap-2">
             Today's Orders
@@ -540,7 +491,7 @@ export function Dashboard({
 
       {/* Recent Activity */}
 
-      <div className="bg-white rounded-[20px] p-8 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_10px_30px_rgba(0,0,0,0.03)] border border-slate-200/80 animate-[slideUp_0.7s_ease-out_0.7s_backwards]">
+      <div className="bg-white rounded-[20px] p-8 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_10px_30px_rgba(0,0,0,0.03)] border border-slate-200/80 animate-[employee-dashboard-slideUp_0.7s_ease-out_0.7s_backwards]">
         <div className="flex justify-between items-center mb-6">
           <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-lg font-bold text-slate-900 flex items-center gap-2">
             Recent Activity

@@ -17,6 +17,7 @@ import {
   Wallet,
   Timer,
 } from "lucide-react";
+import "./index.css";
 
 // ── Static data ────────────────────────────────────────────
 
@@ -349,13 +350,7 @@ function PrintPreview({ order, onClose }) {
 
   return (
     <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/60 p-4 backdrop-blur-md">
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600&display=swap');
-
-        @keyframes ppIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-
-      `}</style>
-
-      <div className="w-full max-w-[560px] animate-[ppIn_0.25s_ease-out] overflow-hidden rounded-[20px] bg-white shadow-[0_32px_80px_rgba(0,0,0,0.3)]">
+      <div className="w-full max-w-[560px] animate-[new-order-ppIn_0.25s_ease-out] overflow-hidden rounded-[20px] bg-white shadow-[0_32px_80px_rgba(0,0,0,0.3)]">
         {/* Header */}
 
         <div className="flex items-center justify-between bg-[#0f172a] px-6 py-5">
@@ -903,9 +898,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
     return (
       <>
         <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 p-4 backdrop-blur-md">
-          <style>{`@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600&display=swap'); @keyframes popIn{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:scale(1)}}`}</style>
-
-          <div className="w-full max-w-[420px] animate-[popIn_0.3s_ease-out] rounded-3xl bg-white p-10 text-center shadow-[0_24px_64px_rgba(0,0,0,0.2)]">
+          <div className="w-full max-w-[420px] animate-[new-order-popIn_0.3s_ease-out] rounded-3xl bg-white p-10 text-center shadow-[0_24px_64px_rgba(0,0,0,0.2)]">
             <div className="mx-auto mb-[1.375rem] flex h-[68px] w-[68px] items-center justify-center rounded-full bg-gradient-to-br from-[#1D4771] to-[#54B6C3]">
               <CheckCircle size={34} color="white" />
             </div>
@@ -968,37 +961,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
   return (
     <>
       <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 p-4 backdrop-blur-md">
-        <style>{`
-
-          @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600&display=swap');
-
-          @keyframes modalIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-
-          .nfi:focus{border-color:#54B6C3!important;box-shadow:0 0 0 3px rgba(84,182,195,0.12)!important}
-
-          .nsel{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 0.75rem center;padding-right:2.25rem!important}
-
-          .nrow:hover{background:#f8fafc}
-
-          .nadd{background:linear-gradient(135deg,#1D4771,#54B6C3);color:white;border:none;border-radius:10px;padding:0.6875rem 1.125rem;font-weight:600;font-size:0.9375rem;cursor:pointer;display:flex;align-items:center;gap:0.375rem;white-space:nowrap;transition:all 0.2s;font-family:'Inter',sans-serif}
-
-          .nadd:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 12px rgba(29,71,113,0.3)}
-
-          .nadd:disabled{opacity:0.4;cursor:not-allowed;transform:none}
-
-          .stype{flex:1;padding:0.75rem;border-radius:10px;border:2px solid #e2e8f0;background:white;color:#64748b;font-weight:600;font-size:0.875rem;cursor:pointer;transition:all 0.15s;font-family:'Inter',sans-serif}
-
-          .stype.on{border-color:#1D4771;background:rgba(29,71,113,0.05);color:#1D4771}
-
-          .npay{border:2px solid #e2e8f0;border-radius:14px;padding:1rem 0.75rem;cursor:pointer;transition:all 0.15s;text-align:center;background:white;flex:1}
-
-          .npay:hover{border-color:#94a3b8;transform:translateY(-1px)}
-
-          .npay.on{border-color:#1D4771;background:rgba(29,71,113,0.05)}
-
-        `}</style>
-
-        <div className="flex max-h-[92vh] w-full max-w-[880px] animate-[modalIn_0.28s_ease-out] flex-col overflow-hidden rounded-3xl bg-[#f8fafc] shadow-[0_24px_64px_rgba(0,0,0,0.2)]">
+        <div className="flex max-h-[92vh] w-full max-w-[880px] animate-[new-order-modalIn_0.28s_ease-out] flex-col overflow-hidden rounded-3xl bg-[#f8fafc] shadow-[0_24px_64px_rgba(0,0,0,0.2)]">
           {/* Header */}
 
           <div className="flex shrink-0 items-center justify-between bg-gradient-to-br from-[#1D4771] to-[#0f3355] px-8 py-[1.375rem]">

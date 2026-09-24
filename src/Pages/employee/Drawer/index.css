@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+
+@keyframes drawer-fadeIn  { from { opacity:0; transform:translateY(8px);  } to { opacity:1; transform:translateY(0); } }
+@keyframes drawer-slideUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+.drawer-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.drawer-title {
+  background: linear-gradient(135deg,#1D4771,#54B6C3);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.drawer-header-bar {
+  background: linear-gradient(135deg,#1D4771,#0f3355);
+}
+
+.drawer-header-bar-div {
+  background: rgba(84,182,195,0.2);
+}
+
+.drawer-expected-total {
+  background: linear-gradient(135deg,rgba(29,71,113,0.06),rgba(84,182,195,0.06));
+  border: 1.5px solid rgba(84,182,195,0.25);
+}
+
+.drawer-today-s-total {
+  background: linear-gradient(135deg,rgba(16,185,129,0.06),rgba(16,185,129,0.03));
+  border: 1.5px solid rgba(16,185,129,0.2);
+}

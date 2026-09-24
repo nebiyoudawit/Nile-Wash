@@ -13,6 +13,7 @@ import {
   Save,
   X,
 } from "lucide-react";
+import "./index.css";
 
 // ── Mock data ──────────────────────────────────────────────
 const DAILY_DATA = {
@@ -145,43 +146,17 @@ export function CashManagement() {
   const expectedCash = dailyData.openingBalance + dailyData.cashCollected;
 
   return (
-    <div style={{ animation: "fadeIn 0.4s ease-out" }}>
-      <style>{`
-        @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
-        .view-btn { padding:0.625rem 1.25rem; border:none; background:transparent; color:#64748b; fontWeight:600; fontSize:0.875rem; borderRadius:10px; cursor:pointer; transition:all 0.15s; fontFamily:'Inter',sans-serif; }
-        .view-btn.active { background:white; color:#1D4771; boxShadow:0 1px 3px rgba(0,0,0,0.08); }
-      `}</style>
-
+    <div className="cash-management-page">
       {/* Header */}
-      <div style={{ marginBottom: "2rem" }}>
-        <h1
-          style={{
-            fontFamily: "'Plus Jakarta Sans',sans-serif",
-            fontWeight: 800,
-            fontSize: "1.875rem",
-            color: "#0f172a",
-            marginBottom: "0.5rem",
-          }}
-        >
-          Cash Management
-        </h1>
-        <p style={{ color: "#64748b", fontSize: "0.9375rem" }}>
+      <div className="cash-management-header">
+        <h1 className="cash-management-title">Cash Management</h1>
+        <p className="cash-management-track-cash-flow">
           Track cash flow, reconcile drawer, and monitor outstanding payments
         </p>
       </div>
 
       {/* View Selector */}
-      <div
-        style={{
-          display: "flex",
-          gap: "0.5rem",
-          background: "#f8fafc",
-          padding: "0.25rem",
-          borderRadius: "12px",
-          marginBottom: "1.5rem",
-          width: "fit-content",
-        }}
-      >
+      <div className="cash-management-view-selector">
         {[
           { v: "daily", label: "Daily" },
           { v: "weekly", label: "Weekly" },
@@ -201,43 +176,15 @@ export function CashManagement() {
       {view === "daily" && (
         <>
           {/* Top row: Opening + Expected + Actual */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gap: "1.25rem",
-              marginBottom: "1.5rem",
-            }}
-          >
+          <div className="cash-management-top-row-opening">
             {/* Opening Balance */}
-            <div
-              style={{
-                background: "white",
-                borderRadius: "16px",
-                padding: "1.5rem",
-                border: "1px solid #e2e8f0",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.75rem",
-                  marginBottom: "1rem",
-                }}
-              >
-                <div
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 12,
-                    background: "rgba(139,92,246,0.08)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Wallet size={20} style={{ color: "#8b5cf6" }} />
+            <div className="cash-management-opening-balance">
+              <div className="cash-management-opening-balance-div">
+                <div className="cash-management-opening-balance-div-2">
+                  <Wallet
+                    size={20}
+                    className="cash-management-opening-balance-icon"
+                  />
                 </div>
                 {!editingOpening ? (
                   <button
@@ -245,88 +192,30 @@ export function CashManagement() {
                       setEditingOpening(true);
                       setNewOpening(dailyData.openingBalance);
                     }}
-                    style={{
-                      marginLeft: "auto",
-                      width: 28,
-                      height: 28,
-                      borderRadius: 7,
-                      border: "1px solid #e2e8f0",
-                      background: "white",
-                      color: "#64748b",
-                      cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
+                    className="cash-management-opening-balance-button"
                   >
                     <Edit2 size={13} />
                   </button>
                 ) : null}
               </div>
-              <p
-                style={{
-                  fontSize: "0.75rem",
-                  fontWeight: 700,
-                  color: "#94a3b8",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.06em",
-                  marginBottom: "0.5rem",
-                }}
-              >
-                Morning Opening
-              </p>
+              <p className="cash-management-morning-opening">Morning Opening</p>
               {!editingOpening ? (
-                <p
-                  style={{
-                    fontFamily: "'Plus Jakarta Sans',sans-serif",
-                    fontWeight: 800,
-                    fontSize: "1.75rem",
-                    color: "#8b5cf6",
-                  }}
-                >
+                <p className="cash-management-birr">
                   {dailyData.openingBalance.toLocaleString()} Birr
                 </p>
               ) : (
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "0.5rem",
-                    marginTop: "0.5rem",
-                  }}
-                >
+                <div className="cash-management-opening-balance-div-3">
                   <input
                     type="number"
                     value={newOpening}
                     onChange={(e) => setNewOpening(Number(e.target.value))}
-                    style={{
-                      flex: 1,
-                      padding: "0.5rem 0.75rem",
-                      border: "1.5px solid #e2e8f0",
-                      borderRadius: "8px",
-                      fontSize: "0.9375rem",
-                      fontFamily: "'Plus Jakarta Sans',sans-serif",
-                      fontWeight: 700,
-                      outline: "none",
-                    }}
+                    className="cash-management-opening-balance-input"
                     onFocus={(e) => (e.target.style.borderColor = "#54B6C3")}
                     onBlur={(e) => (e.target.style.borderColor = "#e2e8f0")}
                   />
                   <button
                     onClick={handleSaveOpening}
-                    style={{
-                      padding: "0.5rem 0.75rem",
-                      borderRadius: 8,
-                      border: "none",
-                      background: "linear-gradient(135deg,#1D4771,#54B6C3)",
-                      color: "white",
-                      fontWeight: 600,
-                      fontSize: "0.75rem",
-                      cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "0.25rem",
-                      fontFamily: "'Inter',sans-serif",
-                    }}
+                    className="cash-management-opening-balance-button-2"
                   >
                     <Save size={13} />
                   </button>
@@ -335,14 +224,7 @@ export function CashManagement() {
                       setEditingOpening(false);
                       setNewOpening(dailyData.openingBalance);
                     }}
-                    style={{
-                      padding: "0.5rem",
-                      borderRadius: 8,
-                      border: "1px solid #e2e8f0",
-                      background: "white",
-                      color: "#64748b",
-                      cursor: "pointer",
-                    }}
+                    className="cash-management-opening-balance-button-3"
                   >
                     <X size={13} />
                   </button>
@@ -351,139 +233,53 @@ export function CashManagement() {
             </div>
 
             {/* Expected Income */}
-            <div
-              style={{
-                background: "white",
-                borderRadius: "16px",
-                padding: "1.5rem",
-                border: "1px solid #e2e8f0",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.75rem",
-                  marginBottom: "1rem",
-                }}
-              >
-                <div
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 12,
-                    background: "rgba(59,130,246,0.08)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <TrendingUp size={20} style={{ color: "#3b82f6" }} />
+            <div className="cash-management-opening-balance">
+              <div className="cash-management-opening-balance-div">
+                <div className="cash-management-expected-income-div">
+                  <TrendingUp
+                    size={20}
+                    className="cash-management-expected-income-icon"
+                  />
                 </div>
               </div>
-              <p
-                style={{
-                  fontSize: "0.75rem",
-                  fontWeight: 700,
-                  color: "#94a3b8",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.06em",
-                  marginBottom: "0.5rem",
-                }}
-              >
-                Expected Income
-              </p>
-              <p
-                style={{
-                  fontFamily: "'Plus Jakarta Sans',sans-serif",
-                  fontWeight: 800,
-                  fontSize: "1.75rem",
-                  color: "#3b82f6",
-                }}
-              >
+              <p className="cash-management-morning-opening">Expected Income</p>
+              <p className="cash-management-birr-2">
                 {dailyData.expectedIncome.toLocaleString()} Birr
               </p>
-              <p
-                style={{
-                  fontSize: "0.8125rem",
-                  color: "#64748b",
-                  marginTop: "0.375rem",
-                }}
-              >
+              <p className="cash-management-from-orders-due">
                 From orders due today
               </p>
             </div>
 
             {/* Actual Earnings */}
-            <div
-              style={{
-                background: "white",
-                borderRadius: "16px",
-                padding: "1.5rem",
-                border: "1px solid #e2e8f0",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.75rem",
-                  marginBottom: "1rem",
-                }}
-              >
-                <div
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 12,
-                    background: "rgba(16,185,129,0.08)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <DollarSign size={20} style={{ color: "#10b981" }} />
+            <div className="cash-management-opening-balance">
+              <div className="cash-management-opening-balance-div">
+                <div className="cash-management-actual-earnings-div">
+                  <DollarSign
+                    size={20}
+                    className="cash-management-actual-earnings-icon"
+                  />
                 </div>
               </div>
-              <p
-                style={{
-                  fontSize: "0.75rem",
-                  fontWeight: 700,
-                  color: "#94a3b8",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.06em",
-                  marginBottom: "0.5rem",
-                }}
-              >
-                Actual Earnings
-              </p>
-              <p
-                style={{
-                  fontFamily: "'Plus Jakarta Sans',sans-serif",
-                  fontWeight: 800,
-                  fontSize: "1.75rem",
-                  color: "#10b981",
-                }}
-              >
+              <p className="cash-management-morning-opening">Actual Earnings</p>
+              <p className="cash-management-birr-3">
                 {dailyData.actualEarnings.toLocaleString()} Birr
               </p>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.375rem",
-                  marginTop: "0.375rem",
-                }}
-              >
+              <div className="cash-management-actual-earnings-div-2">
                 {dailyData.difference >= 0 ? (
-                  <CheckCircle size={14} style={{ color: "#10b981" }} />
+                  <CheckCircle
+                    size={14}
+                    className="cash-management-actual-earnings-icon"
+                  />
                 ) : (
-                  <AlertCircle size={14} style={{ color: "#ef4444" }} />
+                  <AlertCircle
+                    size={14}
+                    className="cash-management-actual-earnings-icon-2"
+                  />
                 )}
                 <span
+                  className="cash-management-birr-vs-expected"
                   style={{
-                    fontSize: "0.8125rem",
-                    fontWeight: 600,
                     color: dailyData.difference >= 0 ? "#10b981" : "#ef4444",
                   }}
                 >
@@ -495,166 +291,51 @@ export function CashManagement() {
           </div>
 
           {/* Payment breakdown + Outstanding */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: "1.25rem",
-              marginBottom: "1.5rem",
-            }}
-          >
+          <div className="cash-management-payment-breakdown-outstandin">
             {/* Payment Methods */}
-            <div
-              style={{
-                background: "white",
-                borderRadius: "16px",
-                padding: "1.5rem",
-                border: "1px solid #e2e8f0",
-              }}
-            >
-              <h3
-                style={{
-                  fontFamily: "'Plus Jakarta Sans',sans-serif",
-                  fontWeight: 700,
-                  fontSize: "1rem",
-                  color: "#0f172a",
-                  marginBottom: "1.25rem",
-                }}
-              >
+            <div className="cash-management-opening-balance">
+              <h3 className="cash-management-payment-breakdown">
                 Payment Breakdown
               </h3>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "1rem",
-                }}
-              >
-                <div
-                  style={{
-                    padding: "1rem 1.25rem",
-                    background: "#f8fafc",
-                    borderRadius: "12px",
-                    border: "1px solid #f1f5f9",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "0.75rem",
-                      }}
-                    >
-                      <Wallet size={18} style={{ color: "#f59e0b" }} />
-                      <span
-                        style={{
-                          fontWeight: 600,
-                          color: "#0f172a",
-                          fontSize: "0.9375rem",
-                        }}
-                      >
+              <div className="cash-management-payment-methods-div">
+                <div className="cash-management-payment-methods-div-2">
+                  <div className="cash-management-payment-methods-div-3">
+                    <div className="cash-management-payment-methods-div-4">
+                      <Wallet
+                        size={18}
+                        className="cash-management-payment-methods-icon"
+                      />
+                      <span className="cash-management-cash-collected">
                         Cash Collected
                       </span>
                     </div>
-                    <span
-                      style={{
-                        fontFamily: "'Plus Jakarta Sans',sans-serif",
-                        fontWeight: 700,
-                        color: "#f59e0b",
-                        fontSize: "1.125rem",
-                      }}
-                    >
+                    <span className="cash-management-birr-4">
                       {dailyData.cashCollected.toLocaleString()} Birr
                     </span>
                   </div>
                 </div>
-                <div
-                  style={{
-                    padding: "1rem 1.25rem",
-                    background: "#f8fafc",
-                    borderRadius: "12px",
-                    border: "1px solid #f1f5f9",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "0.75rem",
-                      }}
-                    >
-                      <CreditCard size={18} style={{ color: "#3b82f6" }} />
-                      <span
-                        style={{
-                          fontWeight: 600,
-                          color: "#0f172a",
-                          fontSize: "0.9375rem",
-                        }}
-                      >
+                <div className="cash-management-payment-methods-div-2">
+                  <div className="cash-management-payment-methods-div-3">
+                    <div className="cash-management-payment-methods-div-4">
+                      <CreditCard
+                        size={18}
+                        className="cash-management-expected-income-icon"
+                      />
+                      <span className="cash-management-cash-collected">
                         Online Payments
                       </span>
                     </div>
-                    <span
-                      style={{
-                        fontFamily: "'Plus Jakarta Sans',sans-serif",
-                        fontWeight: 700,
-                        color: "#3b82f6",
-                        fontSize: "1.125rem",
-                      }}
-                    >
+                    <span className="cash-management-birr-5">
                       {dailyData.onlinePayments.toLocaleString()} Birr
                     </span>
                   </div>
                 </div>
-                <div
-                  style={{
-                    padding: "1rem 1.25rem",
-                    background:
-                      "linear-gradient(135deg,rgba(16,185,129,0.08),rgba(16,185,129,0.03))",
-                    borderRadius: "12px",
-                    border: "1.5px solid rgba(16,185,129,0.2)",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontWeight: 700,
-                        color: "#059669",
-                        fontSize: "0.9375rem",
-                        textTransform: "uppercase",
-                        letterSpacing: "0.05em",
-                      }}
-                    >
+                <div className="cash-management-payment-methods-div-5">
+                  <div className="cash-management-payment-methods-div-3">
+                    <span className="cash-management-total-today">
                       Total Today
                     </span>
-                    <span
-                      style={{
-                        fontFamily: "'Plus Jakarta Sans',sans-serif",
-                        fontWeight: 800,
-                        color: "#10b981",
-                        fontSize: "1.25rem",
-                      }}
-                    >
+                    <span className="cash-management-birr-6">
                       {dailyData.actualEarnings.toLocaleString()} Birr
                     </span>
                   </div>
@@ -663,89 +344,36 @@ export function CashManagement() {
             </div>
 
             {/* Outstanding Orders */}
-            <div
-              style={{
-                background: "white",
-                borderRadius: "16px",
-                padding: "1.5rem",
-                border: "1px solid #e2e8f0",
-              }}
-            >
-              <h3
-                style={{
-                  fontFamily: "'Plus Jakarta Sans',sans-serif",
-                  fontWeight: 700,
-                  fontSize: "1rem",
-                  color: "#0f172a",
-                  marginBottom: "1.25rem",
-                }}
-              >
+            <div className="cash-management-opening-balance">
+              <h3 className="cash-management-payment-breakdown">
                 Outstanding Orders
               </h3>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "0.75rem",
-                }}
-              >
+              <div className="cash-management-outstanding-orders-div">
                 {dailyData.outstandingOrders.map((order) => (
                   <div
                     key={order.id}
-                    style={{
-                      padding: "0.875rem 1rem",
-                      background: "#fef3c7",
-                      borderRadius: "10px",
-                      border: "1px solid #fde68a",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                    }}
+                    className="cash-management-outstanding-orders-div-2"
                   >
                     <div>
-                      <p
-                        style={{
-                          fontFamily: "'Plus Jakarta Sans',sans-serif",
-                          fontWeight: 700,
-                          color: "#92400e",
-                          fontSize: "0.9375rem",
-                        }}
-                      >
+                      <p className="cash-management-outstanding-orders-p">
                         {order.id}
                       </p>
-                      <p style={{ fontSize: "0.8125rem", color: "#b45309" }}>
+                      <p className="cash-management-outstanding-orders-p-2">
                         {order.customer}
                       </p>
                     </div>
-                    <span
-                      style={{
-                        fontFamily: "'Plus Jakarta Sans',sans-serif",
-                        fontWeight: 800,
-                        color: "#f59e0b",
-                        fontSize: "1rem",
-                      }}
-                    >
+                    <span className="cash-management-birr-7">
                       {order.due.toLocaleString()} Birr
                     </span>
                   </div>
                 ))}
                 {dailyData.outstandingOrders.length === 0 && (
-                  <div
-                    style={{
-                      padding: "2rem",
-                      textAlign: "center",
-                      color: "#94a3b8",
-                    }}
-                  >
+                  <div className="cash-management-outstanding-orders-div-3">
                     <CheckCircle
                       size={36}
-                      style={{
-                        margin: "0 auto 0.75rem",
-                        color: "#10b981",
-                        opacity: 0.4,
-                      }}
+                      className="cash-management-outstanding-orders-icon"
                     />
-                    <p style={{ fontSize: "0.875rem" }}>
+                    <p className="cash-management-all-orders-collected">
                       All orders collected!
                     </p>
                   </div>
@@ -755,119 +383,45 @@ export function CashManagement() {
           </div>
 
           {/* End of Day Reconciliation */}
-          <div
-            style={{
-              background: "white",
-              borderRadius: "16px",
-              padding: "1.5rem",
-              border: "1px solid #e2e8f0",
-            }}
-          >
-            <h3
-              style={{
-                fontFamily: "'Plus Jakarta Sans',sans-serif",
-                fontWeight: 700,
-                fontSize: "1rem",
-                color: "#0f172a",
-                marginBottom: "1.25rem",
-                display: "flex",
-                alignItems: "center",
-                gap: "0.625rem",
-              }}
-            >
-              <Clock size={18} style={{ color: "#1D4771" }} />
+          <div className="cash-management-opening-balance">
+            <h3 className="cash-management-end-of-day">
+              <Clock size={18} className="cash-management-end-of-day-icon" />
               End of Day Reconciliation
             </h3>
 
             {!dailyData.reconciled ? (
               <div>
-                <div
-                  style={{
-                    padding: "1.25rem",
-                    background: "#f8fafc",
-                    borderRadius: "12px",
-                    border: "1px solid #f1f5f9",
-                    marginBottom: "1.25rem",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      marginBottom: "0.75rem",
-                    }}
-                  >
-                    <span style={{ color: "#64748b", fontSize: "0.9375rem" }}>
+                <div className="cash-management-end-of-day-div">
+                  <div className="cash-management-end-of-day-div-2">
+                    <span className="cash-management-track-cash-flow">
                       Opening Balance
                     </span>
-                    <span style={{ fontWeight: 600, color: "#0f172a" }}>
+                    <span className="cash-management-birr-8">
                       {dailyData.openingBalance.toLocaleString()} Birr
                     </span>
                   </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      marginBottom: "0.75rem",
-                    }}
-                  >
-                    <span style={{ color: "#64748b", fontSize: "0.9375rem" }}>
+                  <div className="cash-management-end-of-day-div-2">
+                    <span className="cash-management-track-cash-flow">
                       + Cash Collected
                     </span>
-                    <span style={{ fontWeight: 600, color: "#10b981" }}>
+                    <span className="cash-management-birr-9">
                       +{dailyData.cashCollected.toLocaleString()} Birr
                     </span>
                   </div>
-                  <div
-                    style={{
-                      height: 1,
-                      background: "#e2e8f0",
-                      margin: "0.75rem 0",
-                    }}
-                  />
-                  <div
-                    style={{ display: "flex", justifyContent: "space-between" }}
-                  >
-                    <span
-                      style={{
-                        fontFamily: "'Plus Jakarta Sans',sans-serif",
-                        fontWeight: 700,
-                        color: "#0f172a",
-                        fontSize: "1rem",
-                      }}
-                    >
+                  <div className="cash-management-end-of-day-div-3" />
+                  <div className="cash-management-end-of-day-div-4">
+                    <span className="cash-management-expected-in-drawer">
                       Expected in Drawer
                     </span>
-                    <span
-                      style={{
-                        fontFamily: "'Plus Jakarta Sans',sans-serif",
-                        fontWeight: 800,
-                        color: "#1D4771",
-                        fontSize: "1.25rem",
-                      }}
-                    >
+                    <span className="cash-management-birr-10">
                       {expectedCash.toLocaleString()} Birr
                     </span>
                   </div>
                 </div>
 
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "1rem",
-                    alignItems: "flex-end",
-                  }}
-                >
-                  <div style={{ flex: 1 }}>
-                    <label
-                      style={{
-                        display: "block",
-                        fontSize: "0.8125rem",
-                        fontWeight: 600,
-                        color: "#475569",
-                        marginBottom: "0.375rem",
-                      }}
-                    >
+                <div className="cash-management-end-of-day-div-5">
+                  <div className="cash-management-end-of-day-div-6">
+                    <label className="cash-management-actual-cash-counted">
                       Actual Cash Counted
                     </label>
                     <input
@@ -875,17 +429,7 @@ export function CashManagement() {
                       value={countedAmount}
                       onChange={(e) => setCountedAmount(e.target.value)}
                       placeholder="Enter counted amount..."
-                      style={{
-                        width: "100%",
-                        padding: "0.75rem 1rem",
-                        border: "1.5px solid #e2e8f0",
-                        borderRadius: "10px",
-                        fontSize: "0.9375rem",
-                        fontFamily: "'Plus Jakarta Sans',sans-serif",
-                        fontWeight: 600,
-                        outline: "none",
-                        transition: "all 0.2s",
-                      }}
+                      className="cash-management-end-of-day-input"
                       onFocus={(e) => (e.target.style.borderColor = "#54B6C3")}
                       onBlur={(e) => (e.target.style.borderColor = "#e2e8f0")}
                     />
@@ -893,21 +437,13 @@ export function CashManagement() {
                   <button
                     onClick={handleReconcile}
                     disabled={!countedAmount}
+                    className="cash-management-record-cash-count"
                     style={{
-                      padding: "0.75rem 1.5rem",
-                      borderRadius: "10px",
-                      border: "none",
                       background: countedAmount
                         ? "linear-gradient(135deg,#10b981,#059669)"
                         : "#e2e8f0",
                       color: countedAmount ? "white" : "#94a3b8",
-                      fontWeight: 700,
-                      fontSize: "0.9375rem",
                       cursor: countedAmount ? "pointer" : "not-allowed",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "0.5rem",
-                      fontFamily: "'Plus Jakarta Sans',sans-serif",
                     }}
                   >
                     <CheckCircle size={16} /> Record Cash Count
@@ -916,33 +452,30 @@ export function CashManagement() {
               </div>
             ) : (
               <div
+                className="cash-management-end-of-day-div-7"
                 style={{
-                  padding: "1.25rem",
                   background: dailyData.difference >= 0 ? "#f0fdf4" : "#fef2f2",
-                  borderRadius: "12px",
                   border: `1.5px solid ${dailyData.difference >= 0 ? "#86efac" : "#fecaca"}`,
                 }}
               >
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.75rem",
-                    marginBottom: "1rem",
-                  }}
-                >
+                <div className="cash-management-opening-balance-div">
                   {dailyData.difference >= 0 ? (
-                    <CheckCircle size={24} style={{ color: "#10b981" }} />
+                    <CheckCircle
+                      size={24}
+                      className="cash-management-actual-earnings-icon"
+                    />
                   ) : (
-                    <AlertCircle size={24} style={{ color: "#ef4444" }} />
+                    <AlertCircle
+                      size={24}
+                      className="cash-management-actual-earnings-icon-2"
+                    />
                   )}
                   <div>
                     <p
+                      className="cash-management-end-of-day-p"
                       style={{
-                        fontWeight: 700,
                         color:
                           dailyData.difference >= 0 ? "#15803d" : "#991b1b",
-                        fontSize: "1rem",
                       }}
                     >
                       {dailyData.difference >= 0
@@ -950,8 +483,8 @@ export function CashManagement() {
                         : "Cash Shortage"}
                     </p>
                     <p
+                      className="cash-management-all-orders-collected"
                       style={{
-                        fontSize: "0.875rem",
                         color:
                           dailyData.difference >= 0 ? "#16a34a" : "#dc2626",
                       }}
@@ -960,55 +493,38 @@ export function CashManagement() {
                     </p>
                   </div>
                 </div>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    marginBottom: "0.5rem",
-                  }}
-                >
-                  <span style={{ color: "#64748b" }}>Expected:</span>
-                  <span style={{ fontWeight: 600 }}>
+                <div className="cash-management-end-of-day-div-8">
+                  <span className="cash-management-expected">Expected:</span>
+                  <span className="cash-management-birr-11">
                     {expectedCash.toLocaleString()} Birr
                   </span>
                 </div>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    marginBottom: "0.5rem",
-                  }}
-                >
-                  <span style={{ color: "#64748b" }}>Counted:</span>
-                  <span style={{ fontWeight: 600 }}>
+                <div className="cash-management-end-of-day-div-8">
+                  <span className="cash-management-expected">Counted:</span>
+                  <span className="cash-management-birr-11">
                     {dailyData.endOfDayCounted.toLocaleString()} Birr
                   </span>
                 </div>
                 <div
+                  className="cash-management-end-of-day-div-9"
                   style={{
-                    height: 1,
                     background:
                       dailyData.difference >= 0 ? "#d1fae5" : "#fecaca",
-                    margin: "0.75rem 0",
                   }}
                 />
-                <div
-                  style={{ display: "flex", justifyContent: "space-between" }}
-                >
+                <div className="cash-management-end-of-day-div-4">
                   <span
+                    className="cash-management-difference"
                     style={{
-                      fontWeight: 700,
                       color: dailyData.difference >= 0 ? "#15803d" : "#991b1b",
                     }}
                   >
                     Difference:
                   </span>
                   <span
+                    className="cash-management-birr-12"
                     style={{
-                      fontFamily: "'Plus Jakarta Sans',sans-serif",
-                      fontWeight: 800,
                       color: dailyData.difference >= 0 ? "#10b981" : "#ef4444",
-                      fontSize: "1.125rem",
                     }}
                   >
                     {dailyData.difference >= 0 ? "+" : ""}
@@ -1023,37 +539,14 @@ export function CashManagement() {
 
       {/* ══ WEEKLY VIEW ═════════════════════════════════════ */}
       {view === "weekly" && (
-        <div
-          style={{
-            background: "white",
-            borderRadius: "16px",
-            border: "1px solid #e2e8f0",
-            overflow: "hidden",
-          }}
-        >
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <div className="cash-management-page-2">
+          <div className="cash-management-page-3">
+            <table className="cash-management-table">
               <thead>
-                <tr
-                  style={{
-                    background: "#f8fafc",
-                    borderBottom: "1px solid #e2e8f0",
-                  }}
-                >
+                <tr className="cash-management-tr">
                   {["Date", "Opening", "Cash Collected", "Online", "Total"].map(
                     (h) => (
-                      <th
-                        key={h}
-                        style={{
-                          padding: "1rem",
-                          textAlign: "left",
-                          fontSize: "0.75rem",
-                          fontWeight: 700,
-                          color: "#94a3b8",
-                          textTransform: "uppercase",
-                          letterSpacing: "0.06em",
-                        }}
-                      >
+                      <th key={h} className="cash-management-th">
                         {h}
                       </th>
                     ),
@@ -1062,36 +555,27 @@ export function CashManagement() {
               </thead>
               <tbody>
                 {WEEKLY_DATA.map((day, i) => (
-                  <tr key={i} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                    <td style={{ padding: "1rem" }}>
-                      <span style={{ fontWeight: 600, color: "#0f172a" }}>
-                        {day.date}
-                      </span>
+                  <tr key={i} className="cash-management-tr-2">
+                    <td className="cash-management-td">
+                      <span className="cash-management-birr-8">{day.date}</span>
                     </td>
-                    <td style={{ padding: "1rem" }}>
-                      <span style={{ color: "#8b5cf6", fontWeight: 600 }}>
+                    <td className="cash-management-td">
+                      <span className="cash-management-birr-13">
                         {day.opening.toLocaleString()} Birr
                       </span>
                     </td>
-                    <td style={{ padding: "1rem" }}>
-                      <span style={{ color: "#f59e0b", fontWeight: 600 }}>
+                    <td className="cash-management-td">
+                      <span className="cash-management-birr-14">
                         {day.collected.toLocaleString()} Birr
                       </span>
                     </td>
-                    <td style={{ padding: "1rem" }}>
-                      <span style={{ color: "#3b82f6", fontWeight: 600 }}>
+                    <td className="cash-management-td">
+                      <span className="cash-management-birr-15">
                         {day.online.toLocaleString()} Birr
                       </span>
                     </td>
-                    <td style={{ padding: "1rem" }}>
-                      <span
-                        style={{
-                          fontFamily: "'Plus Jakarta Sans',sans-serif",
-                          fontWeight: 800,
-                          color: "#10b981",
-                          fontSize: "1rem",
-                        }}
-                      >
+                    <td className="cash-management-td">
+                      <span className="cash-management-birr-16">
                         {day.total.toLocaleString()} Birr
                       </span>
                     </td>
@@ -1105,23 +589,11 @@ export function CashManagement() {
 
       {/* ══ MONTHLY VIEW ════════════════════════════════════ */}
       {view === "monthly" && (
-        <div
-          style={{
-            background: "white",
-            borderRadius: "16px",
-            border: "1px solid #e2e8f0",
-            overflow: "hidden",
-          }}
-        >
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <div className="cash-management-page-2">
+          <div className="cash-management-page-3">
+            <table className="cash-management-table">
               <thead>
-                <tr
-                  style={{
-                    background: "#f8fafc",
-                    borderBottom: "1px solid #e2e8f0",
-                  }}
-                >
+                <tr className="cash-management-tr">
                   {[
                     "Period",
                     "Opening",
@@ -1129,18 +601,7 @@ export function CashManagement() {
                     "Online",
                     "Total",
                   ].map((h) => (
-                    <th
-                      key={h}
-                      style={{
-                        padding: "1rem",
-                        textAlign: "left",
-                        fontSize: "0.75rem",
-                        fontWeight: 700,
-                        color: "#94a3b8",
-                        textTransform: "uppercase",
-                        letterSpacing: "0.06em",
-                      }}
-                    >
+                    <th key={h} className="cash-management-th">
                       {h}
                     </th>
                   ))}
@@ -1148,36 +609,29 @@ export function CashManagement() {
               </thead>
               <tbody>
                 {MONTHLY_DATA.map((week, i) => (
-                  <tr key={i} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                    <td style={{ padding: "1rem" }}>
-                      <span style={{ fontWeight: 600, color: "#0f172a" }}>
+                  <tr key={i} className="cash-management-tr-2">
+                    <td className="cash-management-td">
+                      <span className="cash-management-birr-8">
                         {week.week}
                       </span>
                     </td>
-                    <td style={{ padding: "1rem" }}>
-                      <span style={{ color: "#8b5cf6", fontWeight: 600 }}>
+                    <td className="cash-management-td">
+                      <span className="cash-management-birr-13">
                         {week.opening.toLocaleString()} Birr
                       </span>
                     </td>
-                    <td style={{ padding: "1rem" }}>
-                      <span style={{ color: "#f59e0b", fontWeight: 600 }}>
+                    <td className="cash-management-td">
+                      <span className="cash-management-birr-14">
                         {week.collected.toLocaleString()} Birr
                       </span>
                     </td>
-                    <td style={{ padding: "1rem" }}>
-                      <span style={{ color: "#3b82f6", fontWeight: 600 }}>
+                    <td className="cash-management-td">
+                      <span className="cash-management-birr-15">
                         {week.online.toLocaleString()} Birr
                       </span>
                     </td>
-                    <td style={{ padding: "1rem" }}>
-                      <span
-                        style={{
-                          fontFamily: "'Plus Jakarta Sans',sans-serif",
-                          fontWeight: 800,
-                          color: "#10b981",
-                          fontSize: "1.125rem",
-                        }}
-                      >
+                    <td className="cash-management-td">
+                      <span className="cash-management-birr-17">
                         {week.total.toLocaleString()} Birr
                       </span>
                     </td>

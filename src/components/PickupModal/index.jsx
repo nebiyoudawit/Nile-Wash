@@ -21,6 +21,7 @@ import {
   RotateCcw,
   BadgeCheck,
 } from "lucide-react";
+import "./index.css";
 
 // ── Mock order data ────────────────────────────────────────
 
@@ -329,7 +330,7 @@ function PickupReceipt({ order, onClose }) {
 
   return (
     <div className="fixed inset-0 z-[3000] flex items-center justify-center bg-black/60 p-4 backdrop-blur-md">
-      <div className="w-full max-w-[500px] overflow-hidden rounded-[20px] bg-white shadow-[0_32px_80px_rgba(0,0,0,0.3)] animate-[ppIn_0.22s_ease-out]">
+      <div className="w-full max-w-[500px] overflow-hidden rounded-[20px] bg-white shadow-[0_32px_80px_rgba(0,0,0,0.3)] animate-[pickup-ppIn_0.22s_ease-out]">
         <div className="flex items-center justify-between bg-[#0f172a] px-6 py-[1.125rem]">
           <div className="flex items-center gap-2.5">
             <Printer size={17} color="#54B6C3" />
@@ -603,24 +604,8 @@ export function PickupModal({ isOpen, onClose }) {
   return (
     <>
       <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 p-4 backdrop-blur-md">
-        <style>{`
-
-          @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap');
-
-          @keyframes modIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-
-          @keyframes fadeSlide{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
-
-          @keyframes ppIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
-
-          .pfi:focus{border-color:#54B6C3!important;box-shadow:0 0 0 3px rgba(84,182,195,0.12)!important}
-
-          .psel{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 0.75rem center;padding-right:2.25rem!important}
-
-        `}</style>
-
         <div
-          className={`flex w-full max-h-[92vh] flex-col overflow-hidden rounded-3xl bg-[#f8fafc] shadow-[0_24px_64px_rgba(0,0,0,0.2)] animate-[modIn_0.28s_ease-out] transition-[max-width] duration-300 ease-in-out ${screen === "search" ? "max-w-[640px]" : "max-w-[780px]"}`}
+          className={`flex w-full max-h-[92vh] flex-col overflow-hidden rounded-3xl bg-[#f8fafc] shadow-[0_24px_64px_rgba(0,0,0,0.2)] animate-[pickup-modIn_0.28s_ease-out] transition-[max-width] duration-300 ease-in-out ${screen === "search" ? "max-w-[640px]" : "max-w-[780px]"}`}
         >
           {/* Header */}
 
@@ -675,7 +660,7 @@ export function PickupModal({ isOpen, onClose }) {
           {/* ══ SEARCH SCREEN ══════════════════════════════════ */}
 
           {screen === "search" && (
-            <div className="flex-1 animate-[fadeSlide_0.22s_ease-out] overflow-y-auto px-8 py-7">
+            <div className="flex-1 animate-[pickup-fadeSlide_0.22s_ease-out] overflow-y-auto px-8 py-7">
               {/* Toggle: phone vs order ID */}
 
               <div className="mb-5 flex gap-2 rounded-xl bg-[#e2e8f0] p-1">
@@ -844,7 +829,7 @@ export function PickupModal({ isOpen, onClose }) {
           {/* ══ MAIN PICKUP SCREEN ═════════════════════════════ */}
 
           {screen === "main" && selectedOrder && (
-            <div className="flex animate-[fadeSlide_0.22s_ease-out] flex-1 flex-col gap-[1.125rem] overflow-y-auto px-8 py-6">
+            <div className="flex animate-[pickup-fadeSlide_0.22s_ease-out] flex-1 flex-col gap-[1.125rem] overflow-y-auto px-8 py-6">
               {/* Customer + Order info */}
 
               <div className="rounded-2xl border border-[#e2e8f0] bg-white p-[1.375rem]">
@@ -1145,7 +1130,7 @@ export function PickupModal({ isOpen, onClose }) {
           {/* ══ DONE SCREEN ════════════════════════════════════ */}
 
           {screen === "done" && selectedOrder && (
-            <div className="flex animate-[fadeSlide_0.22s_ease-out] flex-1 items-center justify-center px-8 py-10">
+            <div className="flex animate-[pickup-fadeSlide_0.22s_ease-out] flex-1 items-center justify-center px-8 py-10">
               <div className="max-w-[380px] text-center">
                 <div className="mx-auto mb-6 flex h-[76px] w-[76px] items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 shadow-[0_8px_24px_rgba(16,185,129,0.3)]">
                   <CheckCircle size={38} color="white" />

@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   ArrowDownRight,
 } from "lucide-react";
+import "./index.css";
 
 // ── Mock data ──────────────────────────────────────────────
 const TODAY_STATS = {
@@ -70,29 +71,11 @@ export function AdminDashboard() {
   const maxRevenue = Math.max(...revenueData.map((d) => d.amount));
 
   return (
-    <div style={{ animation: "fadeIn 0.4s ease-out" }}>
-      <style>{`
-        @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
-        .stat-card { background:white; border-radius:16px; padding:1.5rem; border:1px solid #e2e8f0; transition:all 0.2s; }
-        .stat-card:hover { transform:translateY(-2px); box-shadow:0 4px 16px rgba(0,0,0,0.08); }
-        .chart-bar { transition: all 0.3s ease; }
-        .chart-bar:hover { opacity: 0.8; }
-      `}</style>
-
+    <div className="admin-dashboard-page">
       {/* Header */}
-      <div style={{ marginBottom: "2rem" }}>
-        <h1
-          style={{
-            fontFamily: "'Plus Jakarta Sans',sans-serif",
-            fontWeight: 800,
-            fontSize: "1.875rem",
-            color: "#0f172a",
-            marginBottom: "0.5rem",
-          }}
-        >
-          Admin Dashboard
-        </h1>
-        <p style={{ color: "#64748b", fontSize: "0.9375rem" }}>
+      <div className="admin-dashboard-header">
+        <h1 className="admin-dashboard-title">Admin Dashboard</h1>
+        <p className="admin-dashboard-overview-of-business">
           Overview of business performance ·{" "}
           {new Date().toLocaleDateString("en-US", {
             weekday: "long",
@@ -104,14 +87,7 @@ export function AdminDashboard() {
       </div>
 
       {/* Stats Grid */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-          gap: "1.25rem",
-          marginBottom: "2rem",
-        }}
-      >
+      <div className="admin-dashboard-stats-grid">
         {[
           {
             label: "Today's Revenue",
@@ -153,41 +129,20 @@ export function AdminDashboard() {
               key={i}
               className="stat-card"
               style={{
-                animation: `fadeIn 0.4s ease-out ${i * 0.1}s backwards`,
+                animation: `admin-dashboard-fadeIn 0.4s ease-out ${i * 0.1}s backwards`,
               }}
             >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.875rem",
-                  marginBottom: "1rem",
-                }}
-              >
+              <div className="admin-dashboard-stats-grid-div">
                 <div
-                  style={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: 14,
-                    background: stat.bg,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
+                  className="admin-dashboard-stats-grid-div-2"
+                  style={{ background: stat.bg }}
                 >
                   <Icon size={24} style={{ color: stat.color }} />
                 </div>
                 {stat.change !== null && (
                   <div
-                    style={{
-                      marginLeft: "auto",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "0.25rem",
-                      fontSize: "0.875rem",
-                      fontWeight: 600,
-                      color: isPositive ? "#10b981" : "#ef4444",
-                    }}
+                    className="admin-dashboard-stats-grid-div-3"
+                    style={{ color: isPositive ? "#10b981" : "#ef4444" }}
                   >
                     {isPositive ? (
                       <ArrowUpRight size={16} />
@@ -198,74 +153,23 @@ export function AdminDashboard() {
                   </div>
                 )}
               </div>
-              <p
-                style={{
-                  fontSize: "0.8125rem",
-                  fontWeight: 600,
-                  color: "#94a3b8",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.05em",
-                  marginBottom: "0.375rem",
-                }}
-              >
-                {stat.label}
-              </p>
-              <p
-                style={{
-                  fontFamily: "'Plus Jakarta Sans',sans-serif",
-                  fontWeight: 800,
-                  fontSize: "1.875rem",
-                  color: "#0f172a",
-                }}
-              >
-                {stat.value}
-              </p>
+              <p className="admin-dashboard-stats-grid-p">{stat.label}</p>
+              <p className="admin-dashboard-stats-grid-p-2">{stat.value}</p>
             </div>
           );
         })}
       </div>
 
       {/* Revenue Chart */}
-      <div
-        className="stat-card"
-        style={{
-          marginBottom: "2rem",
-          animation: "fadeIn 0.4s ease-out 0.4s backwards",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: "1.5rem",
-          }}
-        >
+      <div className="admin-dashboard-revenue-chart stat-card">
+        <div className="admin-dashboard-revenue-chart-div">
           <div>
-            <h2
-              style={{
-                fontFamily: "'Plus Jakarta Sans',sans-serif",
-                fontWeight: 700,
-                fontSize: "1.125rem",
-                color: "#0f172a",
-                marginBottom: "0.25rem",
-              }}
-            >
-              Revenue Trends
-            </h2>
-            <p style={{ fontSize: "0.875rem", color: "#64748b" }}>
+            <h2 className="admin-dashboard-revenue-trends">Revenue Trends</h2>
+            <p className="admin-dashboard-track-income-over">
               Track income over different time periods
             </p>
           </div>
-          <div
-            style={{
-              display: "flex",
-              gap: "0.5rem",
-              background: "#f8fafc",
-              padding: "0.25rem",
-              borderRadius: "10px",
-            }}
-          >
+          <div className="admin-dashboard-revenue-chart-div-2">
             {[
               { v: "today", label: "Today" },
               { v: "week", label: "Week" },
@@ -274,21 +178,14 @@ export function AdminDashboard() {
               <button
                 key={opt.v}
                 onClick={() => setRevenueView(opt.v)}
+                className="admin-dashboard-revenue-chart-button"
                 style={{
-                  padding: "0.5rem 1rem",
-                  border: "none",
                   background: revenueView === opt.v ? "white" : "transparent",
                   color: revenueView === opt.v ? "#1D4771" : "#64748b",
-                  fontWeight: 600,
-                  fontSize: "0.875rem",
-                  borderRadius: "8px",
-                  cursor: "pointer",
                   boxShadow:
                     revenueView === opt.v
                       ? "0 1px 3px rgba(0,0,0,0.08)"
                       : "none",
-                  transition: "all 0.15s",
-                  fontFamily: "'Inter',sans-serif",
                 }}
               >
                 {opt.label}
@@ -298,74 +195,24 @@ export function AdminDashboard() {
         </div>
 
         {/* Bar chart - FIXED */}
-        <div
-          style={{ height: "280px", padding: "1rem 0", position: "relative" }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "flex-end",
-              gap: "1rem",
-              height: "100%",
-            }}
-          >
+        <div className="admin-dashboard-bar-chart-fixed">
+          <div className="admin-dashboard-bar-chart-fixed-div">
             {revenueData.map((item, i) => {
               const label = item.time || item.day || item.week;
               const heightPercent = (item.amount / maxRevenue) * 100;
               return (
-                <div
-                  key={i}
-                  style={{
-                    flex: 1,
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "flex-end",
-                    alignItems: "center",
-                    height: "100%",
-                  }}
-                >
-                  <div
-                    style={{
-                      width: "100%",
-                      display: "flex",
-                      flexDirection: "column",
-                      justifyContent: "flex-end",
-                      alignItems: "center",
-                      flex: 1,
-                      gap: "0.5rem",
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontSize: "0.75rem",
-                        fontWeight: 700,
-                        color: "#1D4771",
-                      }}
-                    >
+                <div key={i} className="admin-dashboard-bar-chart-fixed-div-2">
+                  <div className="admin-dashboard-bar-chart-fixed-div-3">
+                    <div className="admin-dashboard-bar-chart-fixed-div-4">
                       {item.amount.toLocaleString()}
                     </div>
                     <div
-                      className="chart-bar"
-                      style={{
-                        width: "100%",
-                        height: `${heightPercent}%`,
-                        background:
-                          "linear-gradient(180deg, #1D4771 0%, #54B6C3 100%)",
-                        borderRadius: "8px 8px 0 0",
-                        cursor: "pointer",
-                        minHeight: "4px",
-                      }}
+                      className="admin-dashboard-bar-chart-fixed-div-5 chart-bar"
+                      style={{ height: `${heightPercent}%` }}
                       title={`${label}: ${item.amount.toLocaleString()} Birr`}
                     />
                   </div>
-                  <span
-                    style={{
-                      fontSize: "0.8125rem",
-                      fontWeight: 600,
-                      color: "#64748b",
-                      marginTop: "0.75rem",
-                    }}
-                  >
+                  <span className="admin-dashboard-bar-chart-fixed-span">
                     {label}
                   </span>
                 </div>
@@ -376,77 +223,33 @@ export function AdminDashboard() {
       </div>
 
       {/* Bottom Row: Order Status + Payment Methods Pie Chart */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          gap: "1.25rem",
-          animation: "fadeIn 0.4s ease-out 0.5s backwards",
-        }}
-      >
+      <div className="admin-dashboard-bottom-row-order">
         {/* Order Status */}
         <div className="stat-card">
-          <h3
-            style={{
-              fontFamily: "'Plus Jakarta Sans',sans-serif",
-              fontWeight: 700,
-              fontSize: "1.0625rem",
-              color: "#0f172a",
-              marginBottom: "1.25rem",
-            }}
-          >
+          <h3 className="admin-dashboard-order-status-distribution">
             Order Status Distribution
           </h3>
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "1rem" }}
-          >
+          <div className="admin-dashboard-order-status-div">
             {ORDER_STATUS.map((item) => {
               const total = ORDER_STATUS.reduce((s, o) => s + o.count, 0);
               const percent = ((item.count / total) * 100).toFixed(0);
               return (
                 <div key={item.status}>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      marginBottom: "0.5rem",
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontSize: "0.9375rem",
-                        fontWeight: 600,
-                        color: "#0f172a",
-                      }}
-                    >
+                  <div className="admin-dashboard-order-status-div-2">
+                    <span className="admin-dashboard-order-status-span">
                       {item.status}
                     </span>
                     <span
-                      style={{
-                        fontSize: "0.875rem",
-                        fontWeight: 700,
-                        color: item.color,
-                      }}
+                      className="admin-dashboard-orders"
+                      style={{ color: item.color }}
                     >
                       {item.count} orders ({percent}%)
                     </span>
                   </div>
-                  <div
-                    style={{
-                      height: "8px",
-                      background: "#f1f5f9",
-                      borderRadius: "100px",
-                      overflow: "hidden",
-                    }}
-                  >
+                  <div className="admin-dashboard-order-status-div-3">
                     <div
-                      style={{
-                        width: `${percent}%`,
-                        height: "100%",
-                        background: item.color,
-                        borderRadius: "100px",
-                        transition: "width 0.3s",
-                      }}
+                      className="admin-dashboard-order-status-div-4"
+                      style={{ width: `${percent}%`, background: item.color }}
                     />
                   </div>
                 </div>
@@ -457,15 +260,7 @@ export function AdminDashboard() {
 
         {/* Revenue by Payment Method - Pie Chart */}
         <div className="stat-card">
-          <h3
-            style={{
-              fontFamily: "'Plus Jakarta Sans',sans-serif",
-              fontWeight: 700,
-              fontSize: "1.0625rem",
-              color: "#0f172a",
-              marginBottom: "1.25rem",
-            }}
-          >
+          <h3 className="admin-dashboard-order-status-distribution">
             Revenue by Payment Method
           </h3>
 
@@ -477,15 +272,13 @@ export function AdminDashboard() {
             const centerY = 100;
 
             return (
-              <div
-                style={{ display: "flex", gap: "1.5rem", alignItems: "center" }}
-              >
+              <div className="admin-dashboard-revenue-by-payment-div">
                 {/* Pie Chart SVG */}
                 <svg
                   width="200"
                   height="200"
                   viewBox="0 0 200 200"
-                  style={{ flexShrink: 0 }}
+                  className="admin-dashboard-pie-chart-svg"
                 >
                   {PAYMENT_METHODS.map((method, i) => {
                     const percent = (method.amount / total) * 100;
@@ -515,10 +308,7 @@ export function AdminDashboard() {
                         fill={method.color}
                         stroke="white"
                         strokeWidth="2"
-                        style={{
-                          transition: "opacity 0.2s",
-                          cursor: "pointer",
-                        }}
+                        className="admin-dashboard-pie-chart-svg-path"
                         onMouseEnter={(e) =>
                           (e.currentTarget.style.opacity = "0.8")
                         }
@@ -535,48 +325,20 @@ export function AdminDashboard() {
                 </svg>
 
                 {/* Legend */}
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "0.875rem",
-                    flex: 1,
-                  }}
-                >
+                <div className="admin-dashboard-legend">
                   {PAYMENT_METHODS.map((method, i) => {
                     const percent = ((method.amount / total) * 100).toFixed(1);
                     return (
-                      <div
-                        key={i}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "0.75rem",
-                        }}
-                      >
+                      <div key={i} className="admin-dashboard-legend-div">
                         <div
-                          style={{
-                            width: 12,
-                            height: 12,
-                            borderRadius: "50%",
-                            background: method.color,
-                            flexShrink: 0,
-                          }}
+                          className="admin-dashboard-legend-div-2"
+                          style={{ background: method.color }}
                         />
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <p
-                            style={{
-                              fontSize: "0.875rem",
-                              fontWeight: 600,
-                              color: "#0f172a",
-                              marginBottom: "0.125rem",
-                            }}
-                          >
+                        <div className="admin-dashboard-legend-div-3">
+                          <p className="admin-dashboard-legend-p">
                             {method.method}
                           </p>
-                          <p
-                            style={{ fontSize: "0.8125rem", color: "#64748b" }}
-                          >
+                          <p className="admin-dashboard-birr">
                             {percent}% · {method.amount.toLocaleString()} Birr
                           </p>
                         </div>
