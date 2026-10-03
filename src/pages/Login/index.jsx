@@ -2,11 +2,12 @@ import { useState } from "react";
 
 import { useForm } from "react-hook-form";
 
-import { useNavigate, Link } from "react-router";
+import { Navigate, useNavigate } from "react-router";
 
 import { Eye, EyeOff, Loader2, ChevronDown, ArrowRight } from "lucide-react";
 
 import logo from "../../assets/Logo2.png";
+import { homeFor, useAuth } from "../../auth/authContext";
 import "./index.css";
 
 export function Login() {
@@ -20,6 +21,8 @@ export function Login() {
 
   const navigate = useNavigate();
 
+  const { user, login } = useAuth();
+
   const {
     register,
     handleSubmit,
@@ -31,18 +34,9 @@ export function Login() {
 
     setError("");
 
-    await new Promise((r) => setTimeout(r, 900));
+    const found = await login(data.username, data.password);
 
-    const username = data.username.toLowerCase();
-
-    const password = data.password;
-
-    let role = null;
-
-    if (username === "admin" && password === "123456") role = "admin";
-    else if (username === "emp" && password === "123456") role = "employee";
-
-    if (!role) {
+    if (!found) {
       setIsLoading(false);
 
       setError("Invalid username or password.");
@@ -50,8 +44,12 @@ export function Login() {
       return;
     }
 
-    navigate(role === "admin" ? "/admin/dashboard" : "/dashboard");
+    navigate(homeFor(found.role));
   };
+
+  // Already signed in: skip the form
+
+  if (user) return <Navigate to={homeFor(user.role)} replace />;
 
   return (
     <div className="relative h-screen w-full overflow-hidden bg-[#EEF1F8] font-sans text-[#0A0A0A]">

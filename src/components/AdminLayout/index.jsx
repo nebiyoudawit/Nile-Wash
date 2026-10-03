@@ -15,11 +15,13 @@ import {
   ChevronDown,
 } from "lucide-react";
 import logoImg from "../../assets/Logo.png";
+import { useAuth } from "../../auth/authContext";
 import "./index.css";
 
 export function AdminLayout({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
@@ -35,6 +37,7 @@ export function AdminLayout({ children }) {
 
   const handleLogout = () => {
     if (confirm("Are you sure you want to logout?")) {
+      logout();
       navigate("/");
     }
   };

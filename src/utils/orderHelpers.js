@@ -67,6 +67,76 @@ export const paymentLabel = (order) => {
   return { text: `${owed} Birr owed`, tone: "partial" };
 };
 
+const formatDueDate = (iso) => {
+  if (!iso) return "";
+  const [y, m, d] = String(iso).split("-").map(Number);
+  if (!y || !m || !d) return String(iso);
+  return new Date(y, m - 1, d).toLocaleDateString("en-US", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+  });
+};
+
+// Turns an order from the shared list into the detailed shape the
+// Order Details, Pickup and Take Payment modals show. Orders created in
+// the app carry their lines; sample orders only have an item count, so
+// they get one summary line.
+export const toDetailOrder = (source) => {
+  if (!source) return null;
+  if (Array.isArray(source.items)) return source;
+
+  const total = Number(source.total) || 0;
+  const paid =
+    source.paid === undefined && source.status === "delivered"
+      ? total
+      : Number(source.paid) || 0;
+  const paidNow = Math.min(total, paid);
+  const createdDate = source.date || "Today";
+  const hasLines = Array.isArray(source.lines) && source.lines.length > 0;
+
+  return {
+    id: source.id,
+    customerId: source.customerId,
+    customerName: source.customer || source.customerName || "",
+    customerPhone: source.phone || source.customerPhone || "",
+    status: source.status || "new",
+    serviceType: source.serviceType || "regular",
+    createdDate,
+    createdTime: source.time || "",
+    pickupDate: formatDueDate(source.dueDate) || source.pickupDate || "—",
+    items: hasLines
+      ? source.lines.map((line, i) => ({ ...line, id: line.id ?? i + 1 }))
+      : [
+          {
+            id: 1,
+            itemLabel: "Laundry items",
+            serviceLabel: "—",
+            qty: Number(source.items) || 0,
+            unitPrice: null,
+            lineTotal: total,
+          },
+        ],
+    subtotal: Number(source.subtotal) || total,
+    total,
+    paidNow,
+    balanceDue: total - paidNow,
+    paymentHistory:
+      paidNow > 0
+        ? [
+            {
+              id: 1,
+              date: createdDate,
+              time: source.time || "",
+              method: "Payment",
+              amount: paidNow,
+              note: "Paid at order creation",
+            },
+          ]
+        : [],
+  };
+};
+
 // Digits only, without the +251 country code or the leading 0,
 // so "0955" and "+251 955" compare as the same number.
 const normalizePhone = (value) => {

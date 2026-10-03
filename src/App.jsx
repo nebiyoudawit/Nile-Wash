@@ -9,73 +9,75 @@ import { AllOrders } from "./pages/Admin/AllOrders";
 import { CashManagement } from "./pages/Admin/CashManagement";
 import { Pricing } from "./pages/Admin/Pricing";
 import { FinancialReports } from "./pages/Admin/FinancialReports";
+import { AuthProvider } from "./auth/AuthProvider";
+import { ProtectedRoute } from "./auth/ProtectedRoute";
+import { AppDataProvider } from "./data/AppDataProvider";
 
+// Employee pages are open to both roles (admins can "Switch to Employee")
+const employeePage = (page) => (
+  <ProtectedRoute roles={["employee", "admin"]}>
+    <LayoutWrapper page={page} />
+  </ProtectedRoute>
+);
+
+const adminPage = (content) => (
+  <ProtectedRoute roles={["admin"]}>
+    <AdminLayout>{content}</AdminLayout>
+  </ProtectedRoute>
+);
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <Login />,
   },
-    {
+  {
     path: "/dashboard",
-    element: <LayoutWrapper page="dashboard" />,
+    element: employeePage("dashboard"),
   },
   {
     path: "/orders",
-    element: <LayoutWrapper page="orders" />,
+    element: employeePage("orders"),
   },
   {
     path: "/customer",
-    element: <LayoutWrapper page="customer" />,
+    element: employeePage("customer"),
   },
   {
     path: "/drawer",
-    element: <LayoutWrapper page="drawer" />,
+    element: employeePage("drawer"),
   },
-    // Admin Routes
+  // Admin Routes
   {
     path: "/admin/dashboard",
-    element: (
-      <AdminLayout>
-        <AdminDashboard />
-      </AdminLayout>
-    ),
+    element: adminPage(<AdminDashboard />),
   },
   {
     path: "/admin/orders",
-    element: (
-      <AdminLayout>
-        <AllOrders />
-      </AdminLayout>
-    ),
+    element: adminPage(<AllOrders />),
   },
- {
+  {
     path: "/admin/cash",
-    element: (
-      <AdminLayout>
-        <CashManagement />
-      </AdminLayout>
-    ),
+    element: adminPage(<CashManagement />),
   },
-    {
+  {
     path: "/admin/pricing",
-    element: (
-      <AdminLayout>
-        <Pricing />
-      </AdminLayout>
-    ),
+    element: adminPage(<Pricing />),
   },
   {
     path: "/admin/reports",
-    element: (
-      <AdminLayout>
-        <FinancialReports />
-      </AdminLayout>
-    ),
+    element: adminPage(<FinancialReports />),
   },
 ]);
+
 function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <AuthProvider>
+      <AppDataProvider>
+        <RouterProvider router={router} />
+      </AppDataProvider>
+    </AuthProvider>
+  );
 }
 
 export default App;

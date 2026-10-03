@@ -11,36 +11,21 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+import { useAppData } from "../../../data/appDataContext";
 import "./index.css";
 
-// ── Mock data ──────────────────────────────────────────────
-const INITIAL_ITEMS = [
-  { id: "shirt", label: "Shirt", price: 35 },
-  { id: "trouser", label: "Trouser", price: 45 },
-  { id: "suit", label: "Suit", price: 120 },
-  { id: "dress", label: "Dress", price: 80 },
-  { id: "jacket", label: "Jacket", price: 90 },
-  { id: "blanket", label: "Blanket", price: 150 },
-  { id: "bedsheet", label: "Bed Sheet", price: 100 },
-  { id: "curtain", label: "Curtain", price: 130 },
-  { id: "towel", label: "Towel", price: 30 },
-  { id: "sweater", label: "Sweater", price: 55 },
-];
-
-const INITIAL_SERVICES = [
-  { id: "wash", label: "Wash & Fold", multiplier: 1.0 },
-  { id: "dryclean", label: "Dry Clean", multiplier: 1.5 },
-  { id: "iron", label: "Iron Only", multiplier: 0.6 },
-  { id: "wash_iron", label: "Wash & Iron", multiplier: 1.2 },
-];
-
-const INITIAL_EXPRESS = 1.5; // Express service multiplier
 const ITEMS_PER_PAGE = 5; // Pagination limit
 
 export function Pricing() {
-  const [items, setItems] = useState(INITIAL_ITEMS);
-  const [services, setServices] = useState(INITIAL_SERVICES);
-  const [expressMultiplier, setExpressMultiplier] = useState(INITIAL_EXPRESS);
+  // Edits stay local until "Save" pushes them to the shared store,
+  // which is what the New Order modal prices from.
+  const { pricing, updatePricing } = useAppData();
+
+  const [items, setItems] = useState(pricing.items);
+  const [services, setServices] = useState(pricing.services);
+  const [expressMultiplier, setExpressMultiplier] = useState(
+    pricing.expressMultiplier,
+  );
 
   const [editingItem, setEditingItem] = useState(null);
   const [editingService, setEditingService] = useState(null);
@@ -113,7 +98,14 @@ export function Pricing() {
 
   // Save all
   const handleSaveAll = () => {
-    // In real app, send to backend
+    updatePricing({
+      items: items.map((i) => ({ ...i, price: Number(i.price) || 0 })),
+      services: services.map((s) => ({
+        ...s,
+        multiplier: Number(s.multiplier) || 1,
+      })),
+      expressMultiplier: Number(expressMultiplier) || 1,
+    });
     setSaved(true);
     setHasChanges(false);
     setTimeout(() => setSaved(false), 3000);
@@ -204,7 +196,7 @@ export function Pricing() {
                 </button>
                 <button
                   onClick={() => {
-                    setExpressMultiplier(INITIAL_EXPRESS);
+                    setExpressMultiplier(pricing.expressMultiplier);
                     setEditingExpress(false);
                   }}
                   className="pricing-express-service-settings-button-2"

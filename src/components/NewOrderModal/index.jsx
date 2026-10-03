@@ -17,6 +17,7 @@ import {
   Wallet,
   Timer,
 } from "lucide-react";
+import { useAppData } from "../../data/appDataContext";
 import "./index.css";
 
 // ── Static data ────────────────────────────────────────────
@@ -31,38 +32,6 @@ const EXISTING_CUSTOMERS = [
   { id: "C005", name: "Yonas Tesfaye", phone: "+251 955 678 901" },
 
   { id: "C007", name: "Biruk Tadesse", phone: "+251 977 890 123" },
-];
-
-const ITEMS = [
-  { id: "shirt", label: "Shirt", price: 35 },
-
-  { id: "trouser", label: "Trouser", price: 45 },
-
-  { id: "suit", label: "Suit", price: 120 },
-
-  { id: "dress", label: "Dress", price: 80 },
-
-  { id: "jacket", label: "Jacket", price: 90 },
-
-  { id: "blanket", label: "Blanket", price: 150 },
-
-  { id: "bedsheet", label: "Bed Sheet", price: 100 },
-
-  { id: "curtain", label: "Curtain", price: 130 },
-
-  { id: "towel", label: "Towel", price: 30 },
-
-  { id: "sweater", label: "Sweater", price: 55 },
-];
-
-const SERVICES = [
-  { id: "wash", label: "Wash & Fold", multiplier: 1.0 },
-
-  { id: "dryclean", label: "Dry Clean", multiplier: 1.5 },
-
-  { id: "iron", label: "Iron Only", multiplier: 0.6 },
-
-  { id: "wash_iron", label: "Wash & Iron", multiplier: 1.2 },
 ];
 
 const COLOR_PALETTE = [
@@ -104,8 +73,16 @@ const BANKS = [
   "Abyssinia Bank",
 ];
 
-const generateOrderId = () =>
-  `LS-${String(Math.floor(Math.random() * 900) + 100)}`;
+// Random LS-### id that no existing order is using
+const generateOrderId = (takenIds = []) => {
+  let id;
+
+  do {
+    id = `LS-${String(Math.floor(Math.random() * 900) + 100)}`;
+  } while (takenIds.includes(id));
+
+  return id;
+};
 
 // ── Payment methods config ─────────────────────────────────
 
@@ -527,7 +504,7 @@ function PrintPreview({ order, onClose }) {
 
             {order.serviceType === "express" && (
               <div className="mb-[3px] flex justify-between">
-                <span>Express (×1.5):</span>
+                <span>Express (×{order.expressMultiplier ?? 1.5}):</span>
                 <span>+{order.total - order.subtotal} Birr</span>
               </div>
             )}
@@ -644,6 +621,18 @@ const FI_CLASS =
 // ── Main Modal ─────────────────────────────────────────────
 
 export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
+  // Items, services and the express rate come from Price Management
+
+  const { orders, pricing } = useAppData();
+
+  const ITEMS = pricing.items;
+
+  const SERVICES = pricing.services;
+
+  const expressMultiplier = Number(pricing.expressMultiplier) || 1;
+
+  const takenIds = orders.map((o) => o.id);
+
   const [phoneSearch, setPhoneSearch] = useState("");
 
   const [searchResult, setSearchResult] = useState(null);
@@ -682,7 +671,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
   const [halfCustomAmount, setHalfCustomAmount] = useState("");
 
-  const [orderId] = useState(generateOrderId);
+  const [orderId] = useState(() => generateOrderId(takenIds));
 
   const [created, setCreated] = useState(false);
 
@@ -737,7 +726,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
   const subtotal = orderLines.reduce((s, l) => s + l.lineTotal, 0);
 
-  const total = Math.round(subtotal * (serviceType === "express" ? 1.5 : 1));
+  const total = Math.round(subtotal * (serviceType === "express" ? expressMultiplier : 1));
 
   const halfAmount = Math.ceil(total / 2);
 
@@ -861,6 +850,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
     paidNow,
     balanceDue,
     change,
+    expressMultiplier,
   });
 
   const handleCreate = () => {
@@ -874,7 +864,10 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
       id: orderId,
       customer: customerName,
       phone: customerPhone,
-      items: orderLines.length,
+      items: orderLines.reduce((sum, line) => sum + line.qty, 0),
+      lines: orderLines,
+      subtotal,
+      serviceType,
       total,
       status: "new",
       pickupDate,
@@ -1385,7 +1378,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                       {
                         v: "express",
                         label: "Express",
-                        sub: "1.5× price · priority",
+                        sub: `${expressMultiplier}× price · priority`,
                       },
                     ].map((opt) => (
                       <button
@@ -1414,7 +1407,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                   {serviceType === "express" && (
                     <div className="mb-2 flex justify-between">
                       <span className="text-amber-500">
-                        Express surcharge (×1.5)
+                        Express surcharge (×{expressMultiplier})
                       </span>
                       <span className="font-semibold text-amber-500">
                         +{(total - subtotal).toLocaleString()} Birr

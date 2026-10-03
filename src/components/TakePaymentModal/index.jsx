@@ -14,88 +14,8 @@ import {
   ChevronRight,
   BadgeCheck,
 } from "lucide-react";
+import { matchesSearch, toDetailOrder } from "../../utils/orderHelpers";
 import "./index.css";
-
-const MOCK_ORDERS = [
-  {
-    id: "LS-007",
-    customerId: "C001",
-    customerName: "Abebe Kebede",
-    customerPhone: "+251 911 234 567",
-    status: "ready",
-    items: 5,
-    total: 241,
-    paidNow: 61,
-    balanceDue: 180,
-    createdDate: "Feb 10, 2026",
-    pickupDate: "Feb 17, 2026",
-  },
-  {
-    id: "LS-003",
-    customerId: "C002",
-    customerName: "Tigist Alemayehu",
-    customerPhone: "+251 922 345 678",
-    status: "washing",
-    items: 2,
-    total: 240,
-    paidNow: 0,
-    balanceDue: 240,
-    createdDate: "Feb 12, 2026",
-    pickupDate: "Feb 18, 2026",
-  },
-  {
-    id: "LS-004",
-    customerId: "C003",
-    customerName: "Dawit Haile",
-    customerPhone: "+251 933 456 789",
-    status: "new",
-    items: 1,
-    total: 180,
-    paidNow: 180,
-    balanceDue: 0,
-    createdDate: "Feb 16, 2026",
-    pickupDate: "Feb 19, 2026",
-  },
-  {
-    id: "LS-009",
-    customerId: "C005",
-    customerName: "Yonas Tesfaye",
-    customerPhone: "+251 955 678 901",
-    status: "ready",
-    items: 4,
-    total: 918,
-    paidNow: 458,
-    balanceDue: 460,
-    createdDate: "Feb 17, 2026",
-    pickupDate: "Feb 17, 2026",
-  },
-  {
-    id: "LS-011",
-    customerId: "C007",
-    customerName: "Biruk Tadesse",
-    customerPhone: "+251 977 890 123",
-    status: "ready",
-    items: 1,
-    total: 135,
-    paidNow: 135,
-    balanceDue: 0,
-    createdDate: "Feb 13, 2026",
-    pickupDate: "Feb 17, 2026",
-  },
-  {
-    id: "LS-014",
-    customerId: "C009",
-    customerName: "Kedir Hussain",
-    customerPhone: "+251 999 012 345",
-    status: "washing",
-    items: 2,
-    total: 200,
-    paidNow: 50,
-    balanceDue: 150,
-    createdDate: "Feb 14, 2026",
-    pickupDate: "Feb 18, 2026",
-  },
-];
 
 const BANKS = [
   "CBE Birr",
@@ -158,6 +78,7 @@ export function TakePaymentModal({
   isOpen,
   onClose,
   preselectedOrder = null,
+  orders,
   onPaymentRecorded,
 }) {
   const [screen, setScreen] = useState(preselectedOrder ? "main" : "search");
@@ -199,16 +120,14 @@ export function TakePaymentModal({
     const q = query.trim();
     if (!q) return;
     if (queryType === "id") {
-      const found = MOCK_ORDERS.find(
+      const found = (orders || []).map(toDetailOrder).find(
         (o) => o.id.toLowerCase() === q.toLowerCase(),
       );
       setResults(found ? [found] : []);
     } else {
-      const found = MOCK_ORDERS.filter(
-        (o) =>
-          o.customerPhone.replace(/\s/g, "").includes(q.replace(/\s/g, "")) ||
-          o.customerName.toLowerCase().includes(q.toLowerCase()),
-      );
+      const found = (orders || [])
+        .filter((o) => matchesSearch(o, q))
+        .map(toDetailOrder);
       found.sort((a, b) => b.balanceDue - a.balanceDue);
       setResults(found);
     }
@@ -244,6 +163,7 @@ export function TakePaymentModal({
   const handleRecord = () => {
     if (!canRecord) return;
     onPaymentRecorded?.({
+      orderId: selectedOrder.id,
       amount: paymentAmount,
       method: payMethod,
       bank: selectedBank,
@@ -444,7 +364,10 @@ export function TakePaymentModal({
                           {order.customerName} · {order.customerPhone}
                         </p>
                         <p className="text-slate-400 text-[0.8125rem]">
-                          {order.items} items · Total:{" "}
+                          {Array.isArray(order.items)
+                            ? order.items.reduce((sum, i) => sum + i.qty, 0)
+                            : order.items}{" "}
+                          items · Total:{" "}
                           {order.total.toLocaleString()} Birr · Paid:{" "}
                           {order.paidNow.toLocaleString()} Birr
                         </p>

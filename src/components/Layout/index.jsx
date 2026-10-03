@@ -17,6 +17,7 @@ import {
   Settings,
 } from "lucide-react";
 import logo from "../../assets/Logo.png";
+import { useAuth } from "../../auth/authContext";
 import "./index.css";
 
 const menuItems = [
@@ -57,12 +58,15 @@ export function Layout({
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const userName = user?.name || "User";
 
   const isActive = (path) => location.pathname === path;
 
   const handleLogout = () => {
     if (confirm("Are you sure you want to logout?")) {
-      window.location.href = "/";
+      logout();
+      navigate("/");
     }
   };
 
@@ -240,14 +244,14 @@ export function Layout({
               <div className="relative">
                 <button className="user-menu-btn flex items-center gap-3 p-2 pr-3 border-none bg-transparent cursor-pointer rounded-xl transition-all duration-200 hover:bg-slate-100">
                   <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1D4771] to-[#54B6C3] flex items-center justify-center text-white font-bold text-sm font-['Plus_Jakarta_Sans',sans-serif] shadow-[0_4px_12px_rgba(29,71,113,0.3)]">
-                    N
+                    {userName.charAt(0).toUpperCase()}
                   </div>
                   <div className="text-left max-md:hidden">
                     <p className="font-semibold text-[0.9375rem] text-slate-900 font-['Plus_Jakarta_Sans',sans-serif] leading-tight">
-                      Nebiyou
+                      {userName}
                     </p>
                     <p className="text-[0.8125rem] text-slate-500 leading-tight">
-                      Employee
+                      {user?.role === "admin" ? "Administrator" : "Employee"}
                     </p>
                   </div>
                   <ChevronDown className="w-4 h-4 text-slate-400 max-md:hidden" />

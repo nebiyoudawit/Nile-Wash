@@ -21,201 +21,10 @@ import {
   RotateCcw,
   BadgeCheck,
 } from "lucide-react";
+import { matchesSearch, toDetailOrder } from "../../utils/orderHelpers";
 import "./index.css";
 
 // ── Mock order data ────────────────────────────────────────
-
-const MOCK_ORDERS = [
-  {
-    id: "LS-007",
-    customerId: "C001",
-    customerName: "Abebe Kebede",
-
-    customerPhone: "+251 911 234 567",
-    status: "ready",
-
-    items: [
-      {
-        itemLabel: "Shirt",
-        serviceLabel: "Wash & Fold",
-        qty: 3,
-        unitPrice: 35,
-        lineTotal: 105,
-      },
-
-      {
-        itemLabel: "Trouser",
-        serviceLabel: "Dry Clean",
-        qty: 2,
-        unitPrice: 68,
-        lineTotal: 136,
-      },
-    ],
-
-    subtotal: 241,
-    total: 241,
-    paidNow: 61,
-    balanceDue: 180,
-
-    payMethod: "half",
-    serviceType: "regular",
-    createdDate: "Feb 10, 2026",
-    pickupDate: "Feb 17, 2026",
-  },
-
-  {
-    id: "LS-003",
-    customerId: "C002",
-    customerName: "Tigist Alemayehu",
-
-    customerPhone: "+251 922 345 678",
-    status: "washing",
-
-    items: [
-      {
-        itemLabel: "Dress",
-        serviceLabel: "Dry Clean",
-        qty: 2,
-        unitPrice: 120,
-        lineTotal: 240,
-      },
-    ],
-
-    subtotal: 240,
-    total: 240,
-    paidNow: 0,
-    balanceDue: 240,
-
-    payMethod: "later",
-    serviceType: "regular",
-    createdDate: "Feb 12, 2026",
-    pickupDate: "Feb 18, 2026",
-  },
-
-  {
-    id: "LS-004",
-    customerId: "C003",
-    customerName: "Dawit Haile",
-
-    customerPhone: "+251 933 456 789",
-    status: "new",
-
-    items: [
-      {
-        itemLabel: "Suit",
-        serviceLabel: "Dry Clean",
-        qty: 1,
-        unitPrice: 180,
-        lineTotal: 180,
-      },
-    ],
-
-    subtotal: 180,
-    total: 180,
-    paidNow: 180,
-    balanceDue: 0,
-
-    payMethod: "cash",
-    serviceType: "regular",
-    createdDate: "Feb 16, 2026",
-    pickupDate: "Feb 19, 2026",
-  },
-
-  {
-    id: "LS-009",
-    customerId: "C005",
-    customerName: "Yonas Tesfaye",
-
-    customerPhone: "+251 955 678 901",
-    status: "ready",
-
-    items: [
-      {
-        itemLabel: "Blanket",
-        serviceLabel: "Wash & Fold",
-        qty: 2,
-        unitPrice: 150,
-        lineTotal: 300,
-      },
-
-      {
-        itemLabel: "Curtain",
-        serviceLabel: "Wash & Iron",
-        qty: 2,
-        unitPrice: 156,
-        lineTotal: 312,
-      },
-    ],
-
-    subtotal: 612,
-    total: 918,
-    paidNow: 458,
-    balanceDue: 460,
-
-    payMethod: "half",
-    serviceType: "express",
-    createdDate: "Feb 17, 2026",
-    pickupDate: "Feb 17, 2026",
-  },
-
-  {
-    id: "LS-011",
-    customerId: "C007",
-    customerName: "Biruk Tadesse",
-
-    customerPhone: "+251 977 890 123",
-    status: "ready",
-
-    items: [
-      {
-        itemLabel: "Jacket",
-        serviceLabel: "Dry Clean",
-        qty: 1,
-        unitPrice: 135,
-        lineTotal: 135,
-      },
-    ],
-
-    subtotal: 135,
-    total: 135,
-    paidNow: 135,
-    balanceDue: 0,
-
-    payMethod: "cash",
-    serviceType: "regular",
-    createdDate: "Feb 13, 2026",
-    pickupDate: "Feb 17, 2026",
-  },
-
-  {
-    id: "LS-014",
-    customerId: "C009",
-    customerName: "Kedir Hussain",
-
-    customerPhone: "+251 999 012 345",
-    status: "washing",
-
-    items: [
-      {
-        itemLabel: "Bed Sheet",
-        serviceLabel: "Wash & Fold",
-        qty: 2,
-        unitPrice: 100,
-        lineTotal: 200,
-      },
-    ],
-
-    subtotal: 200,
-    total: 200,
-    paidNow: 50,
-    balanceDue: 150,
-
-    payMethod: "half",
-    serviceType: "regular",
-    createdDate: "Feb 14, 2026",
-    pickupDate: "Feb 18, 2026",
-  },
-];
 
 const BANKS = [
   "CBE Birr",
@@ -481,7 +290,9 @@ export function PickupModal({
   isOpen,
   onClose,
   preselectedOrder = null,
+  orders,
   onStatusChange,
+  onPaymentRecorded,
 }) {
   const [screen, setScreen] = useState(preselectedOrder ? "main" : "search"); // search | main | done
 
@@ -531,17 +342,15 @@ export function PickupModal({
     if (!q) return;
 
     if (queryType === "id") {
-      const found = MOCK_ORDERS.find(
+      const found = (orders || []).map(toDetailOrder).find(
         (o) => o.id.toLowerCase() === q.toLowerCase(),
       );
 
       setResults(found ? [found] : []);
     } else {
-      const found = MOCK_ORDERS.filter(
-        (o) =>
-          o.customerPhone.replace(/\s/g, "").includes(q.replace(/\s/g, "")) ||
-          o.customerName.toLowerCase().includes(q.toLowerCase()),
-      );
+      const found = (orders || [])
+        .filter((o) => matchesSearch(o, q))
+        .map(toDetailOrder);
 
       // Sort: ready first
 
@@ -605,6 +414,8 @@ export function PickupModal({
   const canComplete = !!selectedOrder && paymentSatisfied;
 
   const handleComplete = () => {
+    if (finalPayment > 0) onPaymentRecorded?.(selectedOrder.id, finalPayment);
+
     onStatusChange?.(selectedOrder.id, "delivered");
     setScreen("done");
   };
