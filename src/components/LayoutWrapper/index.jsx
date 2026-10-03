@@ -16,12 +16,18 @@ import { PickupModal } from "../PickupModal";
 
 import { TakePaymentModal } from "../TakePaymentModal";
 
+import { dayFromToday } from "../../utils/orderHelpers";
+
 export function LayoutWrapper({ page }) {
   const [showNewOrderModal, setShowNewOrderModal] = useState(false);
 
   const [showPickupModal, setShowPickupModal] = useState(false);
 
   const [showTakePaymentModal, setShowTakePaymentModal] = useState(false);
+
+  // Order handed to the Pickup modal from an order's details (null = search)
+
+  const [pickupOrder, setPickupOrder] = useState(null);
 
   const [orders, setOrders] = useState([
     {
@@ -38,6 +44,10 @@ export function LayoutWrapper({ page }) {
       status: "ready",
 
       time: "09:30 AM",
+
+      dueDate: dayFromToday(0),
+
+      paid: 450,
     },
 
     {
@@ -54,6 +64,10 @@ export function LayoutWrapper({ page }) {
       status: "ready",
 
       time: "10:15 AM",
+
+      dueDate: dayFromToday(0),
+
+      paid: 200,
     },
 
     {
@@ -70,6 +84,10 @@ export function LayoutWrapper({ page }) {
       status: "ready",
 
       time: "11:00 AM",
+
+      dueDate: dayFromToday(-1),
+
+      paid: 0,
     },
 
     {
@@ -86,6 +104,10 @@ export function LayoutWrapper({ page }) {
       status: "ready",
 
       time: "11:45 AM",
+
+      dueDate: dayFromToday(1),
+
+      paid: 920,
     },
 
     {
@@ -102,6 +124,10 @@ export function LayoutWrapper({ page }) {
       status: "ready",
 
       time: "12:30 PM",
+
+      dueDate: dayFromToday(-2),
+
+      paid: 530,
     },
 
     {
@@ -118,6 +144,10 @@ export function LayoutWrapper({ page }) {
       status: "ready",
 
       time: "01:15 PM",
+
+      dueDate: dayFromToday(2),
+
+      paid: 0,
     },
 
     {
@@ -134,6 +164,10 @@ export function LayoutWrapper({ page }) {
       status: "ready",
 
       time: "02:00 PM",
+
+      dueDate: dayFromToday(0),
+
+      paid: 740,
     },
   ]);
 
@@ -163,12 +197,39 @@ export function LayoutWrapper({ page }) {
     setOrders((prev) => prev.filter((order) => !ids.includes(order.id)));
   };
 
+  const handlePickupOrder = (order) => {
+    setPickupOrder(order || null);
+
+    setShowPickupModal(true);
+  };
+
+  const handleClosePickup = () => {
+    setShowPickupModal(false);
+
+    setPickupOrder(null);
+  };
+
+  const handlePaymentRecorded = (orderId, amount) => {
+    setOrders((prev) =>
+      prev.map((order) =>
+        order.id === orderId
+          ? {
+              ...order,
+              paid: Math.min(order.total, (order.paid || 0) + amount),
+            }
+          : order,
+      ),
+    );
+  };
+
   const renderPage = () => {
     switch (page) {
       case "dashboard":
         return (
           <Dashboard
             orders={orders}
+            onPickupOrder={handlePickupOrder}
+            onPaymentRecorded={handlePaymentRecorded}
             onStatusChange={handleStatusChange}
             onBulkStatusChange={handleBulkStatusChange}
             onBulkDelete={handleBulkDelete}
@@ -182,7 +243,10 @@ export function LayoutWrapper({ page }) {
         return (
           <Orders
             orders={orders}
+            onPickupOrder={handlePickupOrder}
+            onPaymentRecorded={handlePaymentRecorded}
             onStatusChange={handleStatusChange}
+            onBulkStatusChange={handleBulkStatusChange}
             onOpenNewOrder={() => setShowNewOrderModal(true)}
             onOpenPickup={() => setShowPickupModal(true)}
             onOpenTakePayment={() => setShowTakePaymentModal(true)}
@@ -193,6 +257,7 @@ export function LayoutWrapper({ page }) {
         return (
           <Customer
             orders={orders}
+            onPickupOrder={handlePickupOrder}
             onStatusChange={handleStatusChange}
             onOpenNewOrder={() => setShowNewOrderModal(true)}
             onOpenPickup={() => setShowPickupModal(true)}
@@ -232,8 +297,10 @@ export function LayoutWrapper({ page }) {
       />
 
       <PickupModal
+        key={pickupOrder?.id ?? "search"}
         isOpen={showPickupModal}
-        onClose={() => setShowPickupModal(false)}
+        onClose={handleClosePickup}
+        preselectedOrder={pickupOrder}
         orders={orders}
         onStatusChange={handleStatusChange}
       />

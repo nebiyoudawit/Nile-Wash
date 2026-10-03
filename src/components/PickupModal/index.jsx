@@ -477,8 +477,13 @@ function PickupReceipt({ order, onClose }) {
 
 // ── Main PickupModal ───────────────────────────────────────
 
-export function PickupModal({ isOpen, onClose }) {
-  const [screen, setScreen] = useState("search"); // search | main | done
+export function PickupModal({
+  isOpen,
+  onClose,
+  preselectedOrder = null,
+  onStatusChange,
+}) {
+  const [screen, setScreen] = useState(preselectedOrder ? "main" : "search"); // search | main | done
 
   const [query, setQuery] = useState("");
 
@@ -486,7 +491,7 @@ export function PickupModal({ isOpen, onClose }) {
 
   const [results, setResults] = useState(null);
 
-  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [selectedOrder, setSelectedOrder] = useState(preselectedOrder);
 
   // Payment for balance due
 
@@ -599,7 +604,10 @@ export function PickupModal({ isOpen, onClose }) {
 
   const canComplete = !!selectedOrder && paymentSatisfied;
 
-  const handleComplete = () => setScreen("done");
+  const handleComplete = () => {
+    onStatusChange?.(selectedOrder.id, "delivered");
+    setScreen("done");
+  };
 
   return (
     <>

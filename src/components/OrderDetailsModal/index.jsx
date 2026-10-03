@@ -64,6 +64,71 @@ const MOCK_ORDER = {
   ],
 };
 
+const formatDueDate = (iso) => {
+  if (!iso) return "";
+  const [y, m, d] = String(iso).split("-").map(Number);
+  if (!y || !m || !d) return String(iso);
+  return new Date(y, m - 1, d).toLocaleDateString("en-US", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+  });
+};
+
+// Turns an order from the orders list into the shape this modal shows.
+// List orders only carry an item count, so they get one summary line.
+const toDetailOrder = (source) => {
+  if (!source) return MOCK_ORDER;
+  if (Array.isArray(source.items)) return { ...MOCK_ORDER, ...source };
+
+  const total = Number(source.total) || 0;
+  const paid =
+    source.paid === undefined && source.status === "delivered"
+      ? total
+      : Number(source.paid) || 0;
+  const paidNow = Math.min(total, paid);
+  const createdDate = source.date || "Today";
+
+  return {
+    id: source.id,
+    customerId: source.customerId,
+    customerName: source.customer || source.customerName || "",
+    customerPhone: source.phone || source.customerPhone || "",
+    status: source.status || "new",
+    serviceType: source.serviceType || "regular",
+    createdDate,
+    createdTime: source.time || "",
+    pickupDate: formatDueDate(source.dueDate) || source.pickupDate || "—",
+    items: [
+      {
+        id: 1,
+        itemLabel: "Laundry items",
+        serviceLabel: "—",
+        qty: Number(source.items) || 0,
+        unitPrice: null,
+        lineTotal: total,
+      },
+    ],
+    subtotal: total,
+    total,
+    paidNow,
+    balanceDue: total - paidNow,
+    paymentHistory:
+      paidNow > 0
+        ? [
+            {
+              id: 1,
+              date: createdDate,
+              time: source.time || "",
+              method: "Payment",
+              amount: paidNow,
+              note: "Paid at order creation",
+            },
+          ]
+        : [],
+  };
+};
+
 // ── Print Receipt Component ────────────────────────────────
 function PrintReceipt({ order, onClose }) {
   const receiptRef = useRef();
@@ -192,7 +257,8 @@ function PrintReceipt({ order, onClose }) {
                 </div>
 
                 <div className="text-[11px] text-[#555]">
-                  {item.serviceLabel} × {item.qty} @ {item.unitPrice} Birr
+                  {item.serviceLabel} × {item.qty}
+                  {item.unitPrice != null && ` @ ${item.unitPrice} Birr`}
                 </div>
               </div>
             ))}
@@ -267,21 +333,28 @@ function PrintReceipt({ order, onClose }) {
 }
 
 // ── Main Modal ─────────────────────────────────────────────
-export function OrderDetailsModal({
-  isOpen,
-  orderId,
+// Remounts for each opened order so the modal always starts from that order
+export function OrderDetailsModal(props) {
+  if (!props.isOpen) return null;
+
+  return <OrderDetailsContent key={props.order?.id ?? "mock"} {...props} />;
+}
+
+function OrderDetailsContent({
+  order: sourceOrder,
   onClose,
   onPickup,
+  onStatusChange,
+  onPaymentRecorded,
 }) {
-  const [order, setOrder] = useState(MOCK_ORDER);
+  const [order, setOrder] = useState(() => toDetailOrder(sourceOrder));
   const [editingStatus, setEditingStatus] = useState(false);
   const [showPrint, setShowPrint] = useState(false);
   const [showTakePayment, setShowTakePayment] = useState(false);
 
-  if (!isOpen) return null;
-
   const handleStatusChange = (newStatus) => {
     setOrder((prev) => ({ ...prev, status: newStatus }));
+    onStatusChange?.(order.id, newStatus);
     setEditingStatus(false);
   };
 
@@ -309,6 +382,7 @@ export function OrderDetailsModal({
         },
       ],
     }));
+    onPaymentRecorded?.(order.id, amount);
     setShowTakePayment(false);
   };
 
@@ -471,7 +545,9 @@ export function OrderDetailsModal({
                     </span>
                     <span className="text-sm text-[#64748b]">{item.serviceLabel}</span>
                     <span className="text-[0.9375rem] text-[#475569]">{item.qty}</span>
-                    <span className="text-sm text-[#64748b]">{item.unitPrice} Birr</span>
+                    <span className="text-sm text-[#64748b]">
+                      {item.unitPrice != null ? `${item.unitPrice} Birr` : "—"}
+                    </span>
                     <span className="font-['Plus_Jakarta_Sans',sans-serif] text-[0.9375rem] font-bold text-emerald-500">
                       {item.lineTotal} Birr
                     </span>
@@ -599,8 +675,13 @@ export function OrderDetailsModal({
               </button>
 
               <button
-                onClick={() => onPickup?.(order.id)}
+                onClick={() => onPickup?.(order)}
                 disabled={order.status !== "ready"}
+                title={
+                  order.status === "ready"
+                    ? undefined
+                    : "Only orders marked Ready can be picked up"
+                }
                 className={`flex items-center gap-2 rounded-[11px] px-[1.125rem] py-[0.6875rem] font-['Inter',sans-serif] text-[0.9375rem] font-semibold ${
                   order.status === "ready"
                     ? "cursor-pointer border-2 border-[#e2e8f0] bg-white text-[#475569]"

@@ -34,6 +34,8 @@ export function Dashboard({
   onOpenPickup,
 
   onOpenTakePayment,
+  onPickupOrder,
+  onPaymentRecorded,
 }) {
   const navigate = useNavigate();
 
@@ -544,6 +546,12 @@ export function Dashboard({
         isOpen={showOrderDetailsModal}
         onClose={() => setShowOrderDetailsModal(false)}
         order={selectedOrder}
+        onStatusChange={handleStatusChange}
+        onPaymentRecorded={onPaymentRecorded}
+        onPickup={(order) => {
+          setShowOrderDetailsModal(false);
+          onPickupOrder?.(order);
+        }}
       />
     </div>
   );
