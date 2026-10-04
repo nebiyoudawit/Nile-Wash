@@ -68,7 +68,7 @@ const COLOR_PALETTE = [
 const BANKS = [
   "CBE Birr",
   "Telebirr",
-  "Awash Bank",
+  "Zemen Bank",
   "Dashen Bank",
   "Abyssinia Bank",
 ];
@@ -525,9 +525,7 @@ function PrintPreview({ order, onClose }) {
                   ? "Cash"
                   : order.payMethod === "bank"
                     ? `Bank (${order.selectedBank})`
-                    : order.payMethod === "half"
-                      ? "Pay Half"
-                      : "Pay Later"}
+                    : "Pay Later"}
               </span>
             </div>
 
@@ -669,8 +667,6 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
   const [bankAmount, setBankAmount] = useState("");
 
-  const [halfCustomAmount, setHalfCustomAmount] = useState("");
-
   const [orderId] = useState(() => generateOrderId(takenIds));
 
   const [created, setCreated] = useState(false);
@@ -705,7 +701,6 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
       setSelectedBank("");
 
       setBankAmount("");
-      setHalfCustomAmount("");
       setCreated(false);
 
       setShowPrint(false);
@@ -728,18 +723,11 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
   const total = Math.round(subtotal * (serviceType === "express" ? expressMultiplier : 1));
 
-  const halfAmount = Math.ceil(total / 2);
-
   const paidNow = (() => {
     if (payMethod === "cash")
       return Math.min(total, Number(amountReceived) || 0);
 
     if (payMethod === "bank") return Math.min(total, Number(bankAmount) || 0);
-
-    if (payMethod === "half")
-      return halfCustomAmount
-        ? Math.min(total, Number(halfCustomAmount))
-        : halfAmount;
 
     if (payMethod === "later") return 0;
 

@@ -61,7 +61,7 @@ const PAYMENT_METHODS = [
   { method: "Cash", amount: 48200, percent: 51.2, color: "#f59e0b" },
   { method: "CBE Birr", amount: 18600, percent: 19.8, color: "#3b82f6" },
   { method: "Telebirr", amount: 14800, percent: 15.7, color: "#8b5cf6" },
-  { method: "Awash Bank", amount: 7200, percent: 7.6, color: "#10b981" },
+  { method: "Zemen Bank", amount: 7200, percent: 7.6, color: "#10b981" },
   { method: "Other Banks", amount: 5250, percent: 5.7, color: "#64748b" },
 ];
 

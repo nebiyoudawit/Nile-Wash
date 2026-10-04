@@ -20,7 +20,7 @@ import "./index.css";
 const BANKS = [
   "CBE Birr",
   "Telebirr",
-  "Awash Bank",
+  "Zemen Bank",
   "Dashen Bank",
   "Abyssinia Bank",
 ];
