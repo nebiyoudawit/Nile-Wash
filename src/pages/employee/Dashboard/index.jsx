@@ -18,6 +18,7 @@ import { OrderDetailsModal } from "../../../components/OrderDetailsModal";
 import { StatusDropdown } from "../../../components/StatusDropdown";
 
 import { StatusPill } from "../../../components/StatusPill";
+import { ConfirmDialog } from "../../../components/ConfirmDialog";
 import "./index.css";
 
 export function Dashboard({
@@ -98,6 +99,32 @@ export function Dashboard({
     );
   };
 
+  // Ids waiting for the user to confirm a bulk delete (null = no popup)
+
+  const [pendingDeleteIds, setPendingDeleteIds] = useState(null);
+
+  const confirmBulkDelete = () => {
+    const ids = pendingDeleteIds || [];
+
+    // Prefer a dedicated bulk-delete callback
+
+    if (propOnBulkDelete) {
+      propOnBulkDelete(ids);
+    } else if (propOnStatusChange) {
+      ids.forEach((id) => propOnStatusChange(id, "__delete__"));
+    }
+
+    // Always update local fallback so UI reflects the change
+
+    setLocalOrders((prev) => prev.filter((order) => !ids.includes(order.id)));
+
+    setSelectedOrders([]);
+
+    setBulkAction("");
+
+    setPendingDeleteIds(null);
+  };
+
   const handleBulkAction = () => {
     if (!bulkAction || selectedOrders.length === 0) return;
 
@@ -108,29 +135,9 @@ export function Dashboard({
     const action = bulkAction;
 
     if (action === "delete") {
-      const ok = confirm(
-        `Are you sure you want to delete ${ids.length} orders?`,
-      );
+      // Ask first; confirmBulkDelete does the actual delete
 
-      if (!ok) return;
-
-      // Prefer a dedicated bulk-delete callback
-
-      if (propOnBulkDelete) {
-        propOnBulkDelete(ids);
-      } else if (propOnStatusChange) {
-        // Fallback: loop, but this is where your bug likely lives
-
-        ids.forEach((id) => propOnStatusChange(id, "__delete__"));
-      }
-
-      // Always update local fallback so UI reflects the change
-
-      setLocalOrders((prev) => prev.filter((order) => !ids.includes(order.id)));
-
-      setSelectedOrders([]);
-
-      setBulkAction("");
+      setPendingDeleteIds(ids);
 
       return;
     }
@@ -541,6 +548,16 @@ export function Dashboard({
           })}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={pendingDeleteIds !== null}
+        title={`Delete ${pendingDeleteIds?.length ?? 0} ${pendingDeleteIds?.length === 1 ? "order" : "orders"}?`}
+        message="This removes them from the orders list and cannot be undone."
+        confirmLabel="Delete"
+        danger
+        onConfirm={confirmBulkDelete}
+        onCancel={() => setPendingDeleteIds(null)}
+      />
 
       <OrderDetailsModal
         isOpen={showOrderDetailsModal}

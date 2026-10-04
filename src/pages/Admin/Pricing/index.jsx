@@ -5,13 +5,15 @@ import {
   Save,
   X,
   Plus,
-  Trash2,
+  Power,
+  RotateCcw,
   AlertCircle,
   CheckCircle,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
 import { useAppData } from "../../../data/appDataContext";
+import { ConfirmDialog } from "../../../components/ConfirmDialog";
 import "./index.css";
 
 const ITEMS_PER_PAGE = 5; // Pagination limit
@@ -57,10 +59,18 @@ export function Pricing() {
     setHasChanges(true);
   };
 
-  const handleDeleteItem = (id) => {
-    if (!confirm("Are you sure you want to delete this item?")) return;
-    setItems(items.filter((i) => i.id !== id));
+  // Items are never deleted, only turned off (active: false): they leave
+  // New Order but stay on old orders and receipts. Asks first.
+  const [turnOffItemId, setTurnOffItemId] = useState(null);
+
+  const setItemActive = (id, active) => {
+    setItems(items.map((i) => (i.id === id ? { ...i, active } : i)));
     setHasChanges(true);
+  };
+
+  const confirmTurnOffItem = () => {
+    setItemActive(turnOffItemId, false);
+    setTurnOffItemId(null);
   };
 
   const handleAddItem = () => {
@@ -280,12 +290,21 @@ export function Pricing() {
             {/* Item list */}
             {currentItems.map((item) => {
               const isEditing = editingItem?.id === item.id;
+              const isOff = item.active === false;
               return (
-                <div key={item.id} className="pricing-items-div-6">
+                <div
+                  key={item.id}
+                  className={`pricing-items-div-6 ${isOff ? "pricing-item-off" : ""}`}
+                >
                   {!isEditing ? (
                     <>
                       <div className="pricing-express-service-settings-div-5">
-                        <p className="pricing-items-p">{item.label}</p>
+                        <p className="pricing-items-p">
+                          {item.label}
+                          {isOff && (
+                            <span className="pricing-item-off-tag">Off</span>
+                          )}
+                        </p>
                       </div>
                       <div className="pricing-items-div-7">
                         <span className="pricing-birr">{item.price} Birr</span>
@@ -296,12 +315,25 @@ export function Pricing() {
                       >
                         <Edit2 size={14} />
                       </button>
-                      <button
-                        onClick={() => handleDeleteItem(item.id)}
-                        className="pricing-items-button edit-btn"
-                      >
-                        <Trash2 size={14} />
-                      </button>
+                      {isOff ? (
+                        <button
+                          onClick={() => setItemActive(item.id, true)}
+                          className="edit-btn"
+                          title="Turn back on"
+                          aria-label={`Turn ${item.label} back on`}
+                        >
+                          <RotateCcw size={14} />
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => setTurnOffItemId(item.id)}
+                          className="pricing-items-button edit-btn"
+                          title="Turn off"
+                          aria-label={`Turn off ${item.label}`}
+                        >
+                          <Power size={14} />
+                        </button>
+                      )}
                     </>
                   ) : (
                     <>
@@ -480,6 +512,16 @@ export function Pricing() {
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={turnOffItemId !== null}
+        title="Turn off this item?"
+        message={`"${items.find((i) => i.id === turnOffItemId)?.label ?? "This item"}" will no longer appear in New Order. Old orders and receipts keep it, and you can turn it back on.`}
+        confirmLabel="Turn off"
+        danger
+        onConfirm={confirmTurnOffItem}
+        onCancel={() => setTurnOffItemId(null)}
+      />
     </div>
   );
 }

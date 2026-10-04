@@ -623,7 +623,10 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
   const { orders, pricing } = useAppData();
 
-  const ITEMS = pricing.items;
+  // Items turned off in Price Management are hidden here; orders already
+  // taken keep their own copy of the item name and price.
+
+  const ITEMS = pricing.items.filter((i) => i.active !== false);
 
   const SERVICES = pricing.services;
 

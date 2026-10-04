@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import logoImg from "../../assets/Logo.png";
 import { useAuth } from "../../auth/authContext";
+import { ConfirmDialog } from "../ConfirmDialog";
 import "./index.css";
 
 export function AdminLayout({ children }) {
@@ -25,6 +26,7 @@ export function AdminLayout({ children }) {
   const userName = user?.name || "User";
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   const navItems = [
     { path: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -36,11 +38,16 @@ export function AdminLayout({ children }) {
 
   const isActive = (path) => location.pathname === path;
 
+  // Logout asks first, in our own confirmation popup
   const handleLogout = () => {
-    if (confirm("Are you sure you want to logout?")) {
-      logout();
-      navigate("/");
-    }
+    setUserMenuOpen(false);
+    setShowLogoutConfirm(true);
+  };
+
+  const confirmLogout = () => {
+    setShowLogoutConfirm(false);
+    logout();
+    navigate("/");
   };
 
   return (
@@ -160,6 +167,17 @@ export function AdminLayout({ children }) {
           <main className="page-content">{children}</main>
         </div>
       </div>
+      <ConfirmDialog
+        open={showLogoutConfirm}
+        title="Log out?"
+        message="You will need to sign in again to use Nile Wash."
+        confirmLabel="Log out"
+        cancelLabel="Stay"
+        icon={<LogOut size={26} />}
+        danger
+        onConfirm={confirmLogout}
+        onCancel={() => setShowLogoutConfirm(false)}
+      />
     </>
   );
 }

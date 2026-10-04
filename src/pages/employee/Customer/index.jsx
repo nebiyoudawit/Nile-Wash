@@ -18,6 +18,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { OrderDetailsModal } from "../../../components/OrderDetailsModal";
+import { ConfirmDialog } from "../../../components/ConfirmDialog";
 import "./index.css";
 
 const MOCK_CUSTOMERS = [
@@ -236,11 +237,15 @@ export function Customer({
 
   const toggleRow = (id) => setExpandedRow(expandedRow === id ? null : id);
 
-  const handleDelete = (id) => {
-    if (confirm("Delete this customer?")) {
-      setCustomers(customers.filter((c) => c.id !== id));
-      if (expandedRow === id) setExpandedRow(null);
-    }
+  // Deleting asks first, in our own confirmation popup
+  const [deleteCustomerId, setDeleteCustomerId] = useState(null);
+
+  const handleDelete = (id) => setDeleteCustomerId(id);
+
+  const confirmDelete = () => {
+    setCustomers(customers.filter((c) => c.id !== deleteCustomerId));
+    if (expandedRow === deleteCustomerId) setExpandedRow(null);
+    setDeleteCustomerId(null);
   };
 
   const handleSaveEdit = (updated) => {
@@ -668,6 +673,16 @@ export function Customer({
       )}
 
       {/* ── Order Details Modal ── */}
+      <ConfirmDialog
+        open={deleteCustomerId !== null}
+        title="Delete this customer?"
+        message={`${customers.find((c) => c.id === deleteCustomerId)?.name ?? "This customer"} will be removed from the customer list.`}
+        confirmLabel="Delete"
+        danger
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteCustomerId(null)}
+      />
+
       <OrderDetailsModal
         isOpen={!!selectedOrder}
         onClose={() => setSelectedOrder(null)}

@@ -421,3 +421,23 @@
   font-weight: 700;
   color: #0f172a;
 }
+
+/* Items turned off (active: false) stay listed, dimmed */
+.pricing-item-off .pricing-items-p,
+.pricing-item-off .pricing-birr {
+  opacity: 0.5;
+}
+
+.pricing-item-off-tag {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}

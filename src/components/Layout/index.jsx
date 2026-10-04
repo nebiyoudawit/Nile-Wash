@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import logo from "../../assets/Logo.png";
 import { useAuth } from "../../auth/authContext";
+import { ConfirmDialog } from "../ConfirmDialog";
 import "./index.css";
 
 const menuItems = [
@@ -55,6 +56,7 @@ export function Layout({
   onOpenTakePayment,
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -63,11 +65,15 @@ export function Layout({
 
   const isActive = (path) => location.pathname === path;
 
+  // Logout asks first, in our own confirmation popup
   const handleLogout = () => {
-    if (confirm("Are you sure you want to logout?")) {
-      logout();
-      navigate("/");
-    }
+    setShowLogoutConfirm(true);
+  };
+
+  const confirmLogout = () => {
+    setShowLogoutConfirm(false);
+    logout();
+    navigate("/");
   };
 
   const handleMenuClick = (item) => {
@@ -264,6 +270,17 @@ export function Layout({
           <main className="p-8 max-lg:p-4">{children}</main>
         </div>
       </div>
+      <ConfirmDialog
+        open={showLogoutConfirm}
+        title="Log out?"
+        message="You will need to sign in again to use Nile Wash."
+        confirmLabel="Log out"
+        cancelLabel="Stay"
+        icon={<LogOut size={26} />}
+        danger
+        onConfirm={confirmLogout}
+        onCancel={() => setShowLogoutConfirm(false)}
+      />
     </>
   );
 }
