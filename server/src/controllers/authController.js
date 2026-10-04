@@ -34,3 +34,9 @@ export async function login(req, res) {
 
   res.json({ token, user: publicUser });
 }
+
+// GET /api/auth/me  (needs a token)  ->  { user }
+export function me(req, res) {
+  const { id, username, name, role } = req.user;
+  res.json({ user: { id, username, name, role } });
+}
