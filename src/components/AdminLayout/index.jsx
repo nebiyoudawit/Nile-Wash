@@ -21,7 +21,8 @@ import "./index.css";
 export function AdminLayout({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
+  const userName = user?.name || "User";
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
@@ -124,9 +125,11 @@ export function AdminLayout({ children }) {
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
                   className="user-menu-btn"
                 >
-                  <div className="user-avatar">A</div>
+                  <div className="user-avatar">
+                    {userName.charAt(0).toUpperCase()}
+                  </div>
                   <div className="user-info">
-                    <p className="user-name">Admin User</p>
+                    <p className="user-name">{userName}</p>
                     <p className="user-role">Administrator</p>
                   </div>
                   <ChevronDown size={16} />

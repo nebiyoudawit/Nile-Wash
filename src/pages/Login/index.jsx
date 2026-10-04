@@ -34,17 +34,15 @@ export function Login() {
 
     setError("");
 
-    const found = await login(data.username, data.password);
+    try {
+      const found = await login(data.username, data.password);
 
-    if (!found) {
+      navigate(homeFor(found.role));
+    } catch (err) {
       setIsLoading(false);
 
-      setError("Invalid username or password.");
-
-      return;
+      setError(err.message);
     }
-
-    navigate(homeFor(found.role));
   };
 
   // Already signed in: skip the form

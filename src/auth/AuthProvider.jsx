@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AuthContext } from "./authContext";
-import { login as apiLogin } from "../data/api";
+import { login as apiLogin, getMe } from "../data/api";
 
 const STORAGE_KEY = "nilewash.session";
 
-// The session lives in sessionStorage so a refresh keeps you signed in,
-// and closing the tab signs you out.
+// The session ({ token, user }) lives in sessionStorage so a refresh keeps
+// you signed in, and closing the tab signs you out.
 const readSession = () => {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);
@@ -15,9 +15,9 @@ const readSession = () => {
   }
 };
 
-const writeSession = (user) => {
+const writeSession = (session) => {
   try {
-    if (user) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+    if (session) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
     else sessionStorage.removeItem(STORAGE_KEY);
   } catch {
     // Storage can be unavailable (private mode); the in-memory user still works
@@ -25,26 +25,62 @@ const writeSession = (user) => {
 };
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(readSession);
+  const [token, setToken] = useState(() => readSession()?.token || null);
+  const [user, setUser] = useState(null);
 
-  const login = async (username, password) => {
-    const found = await apiLogin(username, password);
+  // True while a saved token is being checked with the server
+  const [loading, setLoading] = useState(() => Boolean(readSession()?.token));
 
-    if (found) {
-      writeSession(found);
-      setUser(found);
+  // On first load, ask the server whether the saved token is still good
+  useEffect(() => {
+    const saved = readSession()?.token;
+
+    if (!saved) {
+      writeSession(null);
+      return;
     }
 
-    return found;
+    let ignore = false;
+
+    getMe(saved)
+      .then(({ user: current }) => {
+        if (ignore) return;
+        writeSession({ token: saved, user: current });
+        setUser(current);
+      })
+      .catch(() => {
+        if (ignore) return;
+        writeSession(null);
+        setToken(null);
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  // Resolves to the signed-in user; throws with the server's message otherwise
+  const login = async (username, password) => {
+    const session = await apiLogin(username, password);
+
+    writeSession(session);
+    setToken(session.token);
+    setUser(session.user);
+
+    return session.user;
   };
 
   const logout = () => {
     writeSession(null);
+    setToken(null);
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, token, loading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

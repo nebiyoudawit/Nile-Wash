@@ -107,11 +107,31 @@ const SAMPLE_PRICING = {
   expressMultiplier: 1.5,
 };
 
-// Demo accounts. Real credentials must be checked by the backend.
-const SAMPLE_USERS = [
-  { username: "admin", password: "123456", role: "admin", name: "Admin User" },
-  { username: "emp", password: "123456", role: "employee", name: "Nebiyou" },
-];
+const API_URL = import.meta.env.VITE_API_URL;
+
+// Sends a JSON request to the backend and returns the parsed answer.
+// Throws an Error carrying the server's message when the request fails.
+const request = async (path, { method = "GET", body, token } = {}) => {
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let res;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new Error("Can't reach the server.");
+  }
+
+  const data = await res.json().catch(() => null);
+
+  if (!res.ok) throw new Error(data?.error || "Something went wrong.");
+
+  return data;
+};
 
 export const getInitialOrders = () => SAMPLE_ORDERS.map((o) => ({ ...o }));
 
@@ -121,16 +141,9 @@ export const getInitialPricing = () => ({
   expressMultiplier: SAMPLE_PRICING.expressMultiplier,
 });
 
-// Resolves to { username, role, name } or null when the login is wrong
-export const login = async (username, password) => {
-  await new Promise((r) => setTimeout(r, 900));
+// Resolves to { token, user }; throws when the login is wrong
+export const login = (username, password) =>
+  request("/auth/login", { method: "POST", body: { username, password } });
 
-  const match = SAMPLE_USERS.find(
-    (u) =>
-      u.username === String(username).toLowerCase() && u.password === password,
-  );
-
-  return match
-    ? { username: match.username, role: match.role, name: match.name }
-    : null;
-};
+// Resolves to { user } for a token the server still accepts
+export const getMe = (token) => request("/auth/me", { token });
