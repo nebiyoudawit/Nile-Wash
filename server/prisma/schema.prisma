@@ -1,13 +1,177 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js"
   output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+// ── Fixed lists of allowed values ──────────────────────────
+
+enum Role {
+  ADMIN // the owner
+  EMPLOYEE // the front desk
+}
+
+enum OrderStatus {
+  NEW
+  WASHING
+  READY
+  DELIVERED
+  CANCELED
+}
+
+enum ServiceType {
+  REGULAR
+  EXPRESS
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER // Telebirr, CBE Birr or a bank: see accountId
+}
+
+enum AccountType {
+  PHONE // Telebirr
+  ACCOUNT // banks
+}
+
+// ── People ─────────────────────────────────────────────────
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String // shown in the top bar
+  username     String   @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime @default(now())
+}
+
+model Customer {
+  id        Int      @id @default(autoincrement())
+  name      String
+  phone     String   @unique
+  email     String?
+  address   String?
+  createdAt DateTime @default(now())
+
+  orders Order[]
+}
+
+// ── Price list ─────────────────────────────────────────────
+
+model Item {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique
+  price  Int
+  active Boolean @default(true)
+
+  orderLines OrderLine[]
+}
+
+model Service {
+  id         Int     @id @default(autoincrement())
+  name       String  @unique
+  multiplier Decimal @db.Decimal(4, 2)
+
+  orderLines OrderLine[]
+}
+
+// ── Orders ─────────────────────────────────────────────────
+
+model Order {
+  id          Int         @id @default(autoincrement())
+  code        String      @unique // "LS-0001"
+  customerId  Int
+  customer    Customer    @relation(fields: [customerId], references: [id])
+  status      OrderStatus @default(NEW)
+  serviceType ServiceType @default(REGULAR)
+  expressRate Decimal?    @db.Decimal(4, 2) // copied at order time, e.g. 1.5; empty for REGULAR
+  subtotal    Int
+  total       Int
+  pickupDate  DateTime?   @db.Date
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  lines         OrderLine[]
+  payments      Payment[]
+  statusChanges OrderStatusChange[]
+
+  @@index([customerId])
+  @@index([status])
+}
+
+model OrderLine {
+  id          Int     @id @default(autoincrement())
+  orderId     Int
+  order       Order   @relation(fields: [orderId], references: [id])
+  itemId      Int
+  item        Item    @relation(fields: [itemId], references: [id])
+  serviceId   Int
+  service     Service @relation(fields: [serviceId], references: [id])
+  itemName    String // copied at order time, so renaming an item doesn't change old receipts
+  serviceName String // copied at order time, same reason
+  quantity    Int
+  unitPrice   Int // copied at order time, so later price changes don't rewrite old receipts
+  lineTotal   Int
+  color       String?
+  note        String?
+
+  @@index([orderId])
+}
+
+model OrderStatusChange {
+  id         Int          @id @default(autoincrement())
+  orderId    Int
+  order      Order        @relation(fields: [orderId], references: [id])
+  fromStatus OrderStatus? // empty for the first row, when the order is created
+  toStatus   OrderStatus
+  changedAt  DateTime     @default(now())
+
+  @@index([orderId])
+}
+
+// ── Money ──────────────────────────────────────────────────
+
+model Payment {
+  id        Int             @id @default(autoincrement())
+  orderId   Int
+  order     Order           @relation(fields: [orderId], references: [id])
+  method    PaymentMethod
+  accountId Int?
+  account   PaymentAccount? @relation(fields: [accountId], references: [id])
+  amount    Int
+  note      String?
+  createdAt DateTime        @default(now())
+
+  @@index([orderId])
+  @@index([createdAt])
+}
+
+model PaymentAccount {
+  id         Int         @id @default(autoincrement())
+  name       String      @unique
+  type       AccountType
+  number     String
+  holderName String
+  active     Boolean     @default(true)
+
+  payments Payment[]
+}
+
+model DrawerDay {
+  id             Int      @id @default(autoincrement())
+  date           DateTime @unique @db.Date
+  openingBalance Int
+  countedCash    Int?
+  reconciled     Boolean  @default(false)
+  createdAt      DateTime @default(now())
+}
+
+// ── Shop-wide settings ─────────────────────────────────────
+
+model Setting {
+  key   String @id // "expressMultiplier"
+  value String // "1.5"
 }
