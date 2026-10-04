@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { OrderDetailsModal } from "../../../components/OrderDetailsModal";
 import { ConfirmDialog } from "../../../components/ConfirmDialog";
+import { useAuth } from "../../../auth/authContext";
 import "./index.css";
 
 const MOCK_CUSTOMERS = [
@@ -237,6 +238,13 @@ export function Customer({
 
   const toggleRow = (id) => setExpandedRow(expandedRow === id ? null : id);
 
+  // Only admins can delete a customer, and never one who has orders
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
+
+  const hasOrders = (customer) =>
+    (customer.totalOrders || 0) > 0 || (customer.orders || []).length > 0;
+
   // Deleting asks first, in our own confirmation popup
   const [deleteCustomerId, setDeleteCustomerId] = useState(null);
 
@@ -435,13 +443,20 @@ export function Customer({
                           >
                             <Edit2 size={14} />
                           </button>
-                          <button
-                            title="Delete"
-                            onClick={() => handleDelete(customer.id)}
-                            className="w-[30px] h-[30px] rounded-lg border border-slate-200 bg-white inline-flex items-center justify-center cursor-pointer transition-all duration-150 text-slate-500 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200"
-                          >
-                            <Trash2 size={14} />
-                          </button>
+                          {isAdmin && (
+                            <button
+                              title={
+                                hasOrders(customer)
+                                  ? "Customers with orders can't be deleted"
+                                  : "Delete"
+                              }
+                              disabled={hasOrders(customer)}
+                              onClick={() => handleDelete(customer.id)}
+                              className="w-[30px] h-[30px] rounded-lg border border-slate-200 bg-white inline-flex items-center justify-center cursor-pointer transition-all duration-150 text-slate-500 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-slate-500 disabled:hover:border-slate-200"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          )}
                         </div>
                       </td>
                       {/* Chevron */}

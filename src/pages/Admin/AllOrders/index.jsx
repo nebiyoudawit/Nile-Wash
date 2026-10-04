@@ -5,7 +5,6 @@ import {
   Printer,
   CheckSquare,
   Square,
-  Trash2,
   Package,
   ChevronDown,
   Filter,
@@ -233,9 +232,6 @@ export function AllOrders() {
             </button>
             <button className="bulk-btn">
               <Download size={16} /> Export
-            </button>
-            <button className="all-orders-delete bulk-btn">
-              <Trash2 size={16} /> Delete
             </button>
           </div>
         )}

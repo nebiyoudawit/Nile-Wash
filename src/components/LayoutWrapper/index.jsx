@@ -41,7 +41,6 @@ export function LayoutWrapper({ page }) {
     addOrder,
     setOrderStatus: handleStatusChange,
     setOrdersStatus: handleBulkStatusChange,
-    removeOrders: handleBulkDelete,
     recordPayment: handlePaymentRecorded,
   } = useAppData();
 
@@ -67,7 +66,6 @@ export function LayoutWrapper({ page }) {
             onPaymentRecorded={handlePaymentRecorded}
             onStatusChange={handleStatusChange}
             onBulkStatusChange={handleBulkStatusChange}
-            onBulkDelete={handleBulkDelete}
             onOpenNewOrder={() => setShowNewOrderModal(true)}
             onOpenPickup={() => setShowPickupModal(true)}
             onOpenTakePayment={() => setShowTakePaymentModal(true)}

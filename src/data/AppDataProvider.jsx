@@ -45,10 +45,6 @@ export function AppDataProvider({ children }) {
     );
   };
 
-  const removeOrders = (ids) => {
-    setOrders((prev) => prev.filter((o) => !ids.includes(o.id)));
-  };
-
   const recordPayment = (orderId, amount) => {
     setOrders((prev) =>
       prev.map((o) =>
@@ -71,7 +67,6 @@ export function AppDataProvider({ children }) {
         addOrder,
         setOrderStatus,
         setOrdersStatus,
-        removeOrders,
         recordPayment,
         updatePricing,
       }}
