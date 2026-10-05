@@ -2,9 +2,11 @@ import express from "express";
 import cors from "cors";
 import authRoutes from "./routes/auth.js";
 import customerRoutes from "./routes/customers.js";
+import drawerRoutes from "./routes/drawer.js";
 import itemRoutes from "./routes/items.js";
 import orderRoutes from "./routes/orders.js";
 import paymentAccountRoutes from "./routes/paymentAccounts.js";
+import paymentRoutes from "./routes/payments.js";
 import serviceRoutes from "./routes/services.js";
 import settingRoutes from "./routes/settings.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
@@ -25,6 +27,8 @@ app.use("/api/settings", settingRoutes);
 app.use("/api/customers", customerRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/payment-accounts", paymentAccountRoutes);
+app.use("/api/payments", paymentRoutes);
+app.use("/api/drawer", drawerRoutes);
 
 // These two must stay last: unknown /api URLs, then any thrown error
 app.use("/api", notFound);

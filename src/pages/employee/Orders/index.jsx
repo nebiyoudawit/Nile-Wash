@@ -246,6 +246,18 @@ export function Orders({
     );
   };
 
+  // Only offer a bulk step that every selected order can actually take:
+  // one step forward, or cancel before it is delivered
+  const selectedOrders = orders.filter((o) => selectedIds.includes(o.id));
+
+  const bulkActions = BULK_ACTIONS.filter((action) =>
+    selectedOrders.every((o) =>
+      action.status === "canceled"
+        ? isOpenOrder(o)
+        : NEXT_STEP[o.status]?.status === action.status,
+    ),
+  );
+
   const openOrder = orders.find((o) => o.id === openOrderId) || null;
 
   const openCount = orders.filter(isOpenOrder).length;
@@ -542,7 +554,7 @@ export function Orders({
             {selectedIds.length} selected
           </span>
 
-          {BULK_ACTIONS.map((action) => (
+          {bulkActions.map((action) => (
             <button
               key={action.status}
               type="button"

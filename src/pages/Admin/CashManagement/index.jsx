@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Calendar,
   DollarSign,
@@ -13,135 +13,152 @@ import {
   Save,
   X,
 } from "lucide-react";
+import { useAuth } from "../../../auth/authContext";
+import { useAppData } from "../../../data/appDataContext";
+import {
+  closeDrawer,
+  correctDrawerOpening,
+  getDrawerDays,
+  getDrawerToday,
+  openDrawer,
+} from "../../../data/api";
+import {
+  amountOwed,
+  dayFromToday,
+  isOpenOrder,
+} from "../../../utils/orderHelpers";
 import "./index.css";
 
-// ── Mock data ──────────────────────────────────────────────
-const DAILY_DATA = {
-  date: "2026-02-18",
-  openingBalance: 1000,
-  expectedIncome: 2450, // from orders due today
-  actualEarnings: 2380,
-  difference: -70,
-  cashCollected: 1580,
-  onlinePayments: 800,
-  outstandingOrders: [
-    { id: "LS-007", customer: "Abebe Kebede", due: 180 },
-    { id: "LS-003", customer: "Tigist Alemayehu", due: 240 },
-    { id: "LS-009", customer: "Yonas Tesfaye", due: 460 },
-  ],
-  endOfDayCounted: null,
+const EMPTY_DAY = {
+  opened: false,
+  openingBalance: 0,
+  countedCash: null,
   reconciled: false,
+  cashIn: 0,
+  transferTotal: 0,
+  total: 0,
+  difference: null,
 };
 
-const WEEKLY_DATA = [
-  {
-    date: "Mon, Feb 12",
-    opening: 1000,
-    collected: 2840,
-    online: 1120,
-    total: 3960,
-  },
-  {
-    date: "Tue, Feb 13",
-    opening: 1200,
-    collected: 3120,
-    online: 980,
-    total: 4100,
-  },
-  {
-    date: "Wed, Feb 14",
-    opening: 1100,
-    collected: 2980,
-    online: 1240,
-    total: 4220,
-  },
-  {
-    date: "Thu, Feb 15",
-    opening: 950,
-    collected: 3450,
-    online: 1180,
-    total: 4630,
-  },
-  {
-    date: "Fri, Feb 16",
-    opening: 1000,
-    collected: 4120,
-    online: 1520,
-    total: 5640,
-  },
-  {
-    date: "Sat, Feb 17",
-    opening: 1200,
-    collected: 5240,
-    online: 2180,
-    total: 7420,
-  },
-  {
-    date: "Sun, Feb 17",
-    opening: 1200,
-    collected: 3890,
-    online: 1540,
-    total: 5430,
-  },
-];
+// "Mon, Oct 5" from "2026-10-05"
+const dayLabel = (day) => {
+  const [y, m, d] = day.split("-").map(Number);
 
-const MONTHLY_DATA = [
-  {
-    week: "Week 1",
-    opening: 1050,
-    collected: 14200,
-    online: 4250,
-    total: 18450,
-  },
-  {
-    week: "Week 2",
-    opening: 1100,
-    collected: 16800,
-    online: 4400,
-    total: 21200,
-  },
-  {
-    week: "Week 3",
-    opening: 980,
-    collected: 15200,
-    online: 4600,
-    total: 19800,
-  },
-  {
-    week: "Week 4",
-    opening: 1000,
-    collected: 18400,
-    online: 5200,
-    total: 23600,
-  },
-];
+  return new Date(y, m - 1, d).toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+};
+
+const sumOf = (rows, key) => rows.reduce((total, row) => total + row[key], 0);
 
 export function CashManagement() {
   const [view, setView] = useState("daily"); // daily | weekly | monthly
-  const [dailyData, setDailyData] = useState(DAILY_DATA);
+  const { token } = useAuth();
+  const { orders } = useAppData();
+
+  // Today's drawer and the last 28 days, from the server
+  const [today, setToday] = useState(EMPTY_DAY);
+  const [days, setDays] = useState([]);
+  const [error, setError] = useState("");
+
+  const load = useCallback(
+    () =>
+      Promise.all([
+        getDrawerToday(token),
+        getDrawerDays(token, dayFromToday(-27), dayFromToday(0)),
+      ]).then(([day, history]) => {
+        setToday(day);
+        setDays(history);
+      }),
+    [token],
+  );
+
+  useEffect(() => {
+    load().catch((err) => setError(err.message));
+  }, [load]);
+
+  // Orders due today (or late) that still owe money
+  const todayIso = dayFromToday(0);
+  const dueOrders = orders.filter(
+    (o) => isOpenOrder(o) && o.dueDate && o.dueDate <= todayIso,
+  );
+
+  const dailyData = {
+    openingBalance: today.openingBalance,
+    // What is still to collect from orders due by today, plus what came in today
+    expectedIncome: sumOf(dueOrders.map((o) => ({ owed: amountOwed(o) })), "owed") + today.total,
+    actualEarnings: today.total,
+    cashCollected: today.cashIn,
+    onlinePayments: today.transferTotal,
+    outstandingOrders: dueOrders
+      .filter((o) => amountOwed(o) > 0)
+      .map((o) => ({ id: o.id, customer: o.customer, due: amountOwed(o) })),
+    endOfDayCounted: today.countedCash ?? 0,
+    // Counted cash minus expected cash, once the drawer is closed
+    difference: today.difference ?? 0,
+    reconciled: today.reconciled,
+  };
+
+  // Today's income against what was expected from orders due
+  const incomeDifference = dailyData.actualEarnings - dailyData.expectedIncome;
+
   const [editingOpening, setEditingOpening] = useState(false);
-  const [newOpening, setNewOpening] = useState(dailyData.openingBalance);
-  const [editingCounted, setEditingCounted] = useState(false);
+  const [newOpening, setNewOpening] = useState(0);
+  const [, setEditingCounted] = useState(false);
   const [countedAmount, setCountedAmount] = useState("");
 
-  const handleSaveOpening = () => {
-    setDailyData({ ...dailyData, openingBalance: newOpening });
+  // Sends one change to the server and shows its message if it is refused
+  const save = async (action) => {
+    setError("");
+
+    try {
+      setToday(await action());
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  // The first save of the day opens the drawer; later ones correct it
+  const handleSaveOpening = async () => {
+    await save(() =>
+      today.opened
+        ? correctDrawerOpening(token, Number(newOpening))
+        : openDrawer(token, Number(newOpening)),
+    );
     setEditingOpening(false);
   };
 
-  const handleReconcile = () => {
+  const handleReconcile = async () => {
     if (!countedAmount) return;
-    const counted = Number(countedAmount);
-    const expected = dailyData.openingBalance + dailyData.cashCollected;
-    const diff = counted - expected;
-    setDailyData({
-      ...dailyData,
-      endOfDayCounted: counted,
-      difference: diff,
-      reconciled: true,
-    });
+
+    await save(() => closeDrawer(token, Number(countedAmount)));
     setEditingCounted(false);
   };
+
+  // Last 7 days, newest first
+  const WEEKLY_DATA = days.slice(0, 7).map((day) => ({
+    date: dayLabel(day.date),
+    opening: day.openingBalance,
+    collected: day.cashIn,
+    online: day.transferTotal,
+    total: day.total,
+  }));
+
+  // Last 28 days in four blocks of 7, newest first
+  const MONTHLY_DATA = [0, 1, 2, 3]
+    .map((block) => days.slice(block * 7, block * 7 + 7))
+    .filter((block) => block.length > 0)
+    .map((block) => ({
+      week: `${dayLabel(block[block.length - 1].date)} – ${dayLabel(block[0].date)}`,
+      // What the drawer started with on the first day of the block
+      opening: block[block.length - 1].openingBalance,
+      collected: sumOf(block, "cashIn"),
+      online: sumOf(block, "transferTotal"),
+      total: sumOf(block, "total"),
+    }));
 
   const expectedCash = dailyData.openingBalance + dailyData.cashCollected;
 
@@ -154,6 +171,12 @@ export function CashManagement() {
           Track cash flow, reconcile drawer, and monitor outstanding payments
         </p>
       </div>
+
+      {error && (
+        <p className="cash-management-error" role="alert">
+          {error}
+        </p>
+      )}
 
       {/* View Selector */}
       <div className="cash-management-view-selector">
@@ -266,7 +289,7 @@ export function CashManagement() {
                 {dailyData.actualEarnings.toLocaleString()} Birr
               </p>
               <div className="cash-management-actual-earnings-div-2">
-                {dailyData.difference >= 0 ? (
+                {incomeDifference >= 0 ? (
                   <CheckCircle
                     size={14}
                     className="cash-management-actual-earnings-icon"
@@ -280,11 +303,11 @@ export function CashManagement() {
                 <span
                   className="cash-management-birr-vs-expected"
                   style={{
-                    color: dailyData.difference >= 0 ? "#10b981" : "#ef4444",
+                    color: incomeDifference >= 0 ? "#10b981" : "#ef4444",
                   }}
                 >
-                  {dailyData.difference >= 0 ? "+" : ""}
-                  {dailyData.difference} Birr vs expected
+                  {incomeDifference >= 0 ? "+" : ""}
+                  {incomeDifference} Birr vs expected
                 </span>
               </div>
             </div>

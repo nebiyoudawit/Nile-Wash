@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Banknote,
   CreditCard,
@@ -19,6 +19,9 @@ import cbeLogo from "../../../assets/bank logos/cbe.png";
 import zemenLogo from "../../../assets/bank logos/zemen.png";
 import dashenLogo from "../../../assets/bank logos/dashen.png";
 import telebirrLogo from "../../../assets/bank logos/tele.png";
+import { useAuth } from "../../../auth/authContext";
+import { useAppData } from "../../../data/appDataContext";
+import { getDrawerToday, openDrawer } from "../../../data/api";
 import "./index.css";
 
 const PAYMENT_METHODS = [
@@ -71,83 +74,30 @@ const PAYMENT_METHODS = [
   },
 ];
 
-const PAYMENT_ACCOUNTS = [
-  {
-    method: "telebirr",
-    type: "phone",
-    label: "Telebirr",
-    value: "+251 911 234 567",
-    name: "Nile Wash",
-    icon: Smartphone,
-    logo: telebirrLogo,
-    color: "#2596BE",
-    bg: "#f5f3ff",
-  },
-  {
-    method: "cbe",
-    type: "account",
-    label: "CBE Birr",
-    value: "1000 4567 8901 2345",
-    name: "Nile Wash PLC",
-    icon: Building2,
-    logo: cbeLogo,
-    color: "#C79E70",
-    bg: "#eff6ff",
-  },
-  {
-    method: "Zemen",
-    type: "account",
-    label: "Zemen Bank",
-    value: "0123 4567 8901",
-    name: "Nile Wash PLC",
-    icon: Building2,
-    logo: zemenLogo,
-    color: "#EC1C25",
-    bg: "#fffbeb",
-  },
-  {
-    method: "dashen",
-    type: "account",
-    label: "Dashen Bank",
-    value: "0112 2334 4556",
-    name: "Nile Wash PLC",
-    icon: Building2,
-    logo: dashenLogo,
-    color: "#162365",
-    bg: "#f0f9ff",
-  },
-  {
-    method: "abyssinia",
-    type: "account",
-    label: "Abyssinia",
-    value: "1234 5678 9012",
-    name: "Nile Wash PLC",
-    icon: Building2,
-    logo: boa,
-    color: "#EFAD14",
-    bg: "#fdf4ff",
-  },
-];
+// Which logo and colours go with each of the shop's accounts, by name
+const METHOD_KEY = {
+  Telebirr: "telebirr",
+  "CBE Birr": "cbe",
+  "Zemen Bank": "zemen",
+  "Dashen Bank": "dashen",
+  Abyssinia: "abyssinia",
+};
 
-const MOCK_TRANSACTIONS = [
-  { id: "TXN-001", time: "08:14", orderId: "LS-021", method: "cash", amount: 320 },
-  { id: "TXN-002", time: "08:47", orderId: "LS-018", method: "telebirr", amount: 180 },
-  { id: "TXN-003", time: "09:03", orderId: "LS-022", method: "cbe", amount: 450 },
-  { id: "TXN-004", time: "09:31", orderId: "LS-019", method: "cash", amount: 260 },
-  { id: "TXN-005", time: "10:05", orderId: "LS-023", method: "zemen", amount: 390 },
-  { id: "TXN-006", time: "10:28", orderId: "LS-015", method: "cash", amount: 140 },
-  { id: "TXN-007", time: "11:00", orderId: "LS-024", method: "telebirr", amount: 510 },
-  { id: "TXN-008", time: "11:42", orderId: "LS-020", method: "dashen", amount: 220 },
-  { id: "TXN-009", time: "12:15", orderId: "LS-025", method: "cash", amount: 370 },
-  { id: "TXN-010", time: "13:02", orderId: "LS-026", method: "abyssinia", amount: 290 },
-  { id: "TXN-011", time: "13:44", orderId: "LS-027", method: "cbe", amount: 480 },
-  { id: "TXN-012", time: "14:20", orderId: "LS-028", method: "cash", amount: 160 },
-  { id: "TXN-013", time: "14:55", orderId: "LS-029", method: "telebirr", amount: 340 },
-  { id: "TXN-014", time: "15:30", orderId: "LS-030", method: "zemen", amount: 270 },
-  { id: "TXN-015", time: "16:08", orderId: "LS-031", method: "cash", amount: 430 },
-];
+const keyFor = (accountName) => METHOD_KEY[accountName] || "bank";
 
-const OPENING_CASH = 1000;
+// Used for an account that has no logo of its own
+const OTHER_BANK = {
+  key: "bank",
+  label: "Bank",
+  icon: Building2,
+  color: "#475569",
+  bg: "#f1f5f9",
+};
+
+const EMPTY_DAY = { opened: false, openingBalance: 0, payments: [] };
+
+const clock = (iso) =>
+  new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 function MethodIcon({ item, size = 16 }) {
   if (item.logo) {
@@ -181,7 +131,49 @@ function MethodIconBox({ item, boxSize = 34, iconSize = 16, className = "" }) {
 }
 
 export function Drawer() {
-  const [transactions] = useState(MOCK_TRANSACTIONS);
+  const { token } = useAuth();
+  const { accounts } = useAppData();
+
+  // Today's opening balance and payments, from the server
+  const [day, setDay] = useState(EMPTY_DAY);
+  const [error, setError] = useState("");
+  const [openingInput, setOpeningInput] = useState("");
+
+  useEffect(() => {
+    getDrawerToday(token)
+      .then(setDay)
+      .catch((err) => setError(err.message));
+  }, [token]);
+
+  const handleOpenDrawer = async () => {
+    setError("");
+
+    try {
+      setDay(await openDrawer(token, Number(openingInput)));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const OPENING_CASH = day.openingBalance;
+
+  const transactions = day.payments.map((payment) => ({
+    id: `TXN-${String(payment.id).padStart(3, "0")}`,
+    time: clock(payment.createdAt),
+    orderId: payment.orderCode,
+    method: payment.method === "CASH" ? "cash" : keyFor(payment.accountName),
+    amount: payment.amount,
+  }));
+
+  // The shop's own accounts, dressed with their logo and colours
+  const PAYMENT_ACCOUNTS = accounts.map((account) => ({
+    ...(PAYMENT_METHODS.find((p) => p.key === keyFor(account.name)) || OTHER_BANK),
+    method: account.name,
+    label: account.name,
+    value: account.number,
+    name: account.holderName,
+  }));
+
   const [currentPage, setCurrentPage] = useState(1);
   const [copiedKey, setCopiedKey] = useState(null);
   const itemsPerPage = 5;
@@ -220,7 +212,7 @@ export function Drawer() {
     .reduce((s, t) => s + t.amount, 0);
   const expectedCash = OPENING_CASH + cashTotal;
 
-  const breakdown = PAYMENT_METHODS.map((pm) => {
+  const breakdown = [...PAYMENT_METHODS, OTHER_BANK].map((pm) => {
     const txns = transactions.filter((t) => t.method === pm.key);
     return {
       ...pm,
@@ -236,7 +228,7 @@ export function Drawer() {
   );
 
   const methodMeta = (key) =>
-    PAYMENT_METHODS.find((p) => p.key === key) || PAYMENT_METHODS[0];
+    PAYMENT_METHODS.find((p) => p.key === key) || OTHER_BANK;
 
   return (
     <div className="font-['Inter',sans-serif] animate-[drawer-fadeIn_0.5s_ease-out] w-full max-w-full overflow-x-hidden">
@@ -251,6 +243,45 @@ export function Drawer() {
           <span>{dateStr}</span>
         </div>
       </div>
+
+      {error && (
+        <p className="mb-5 rounded-[10px] border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700">
+          {error}
+        </p>
+      )}
+
+      {/* Asked once a day, before the first cash is counted */}
+      {!day.opened && !error && (
+        <div className="mb-6 flex flex-wrap items-end gap-3 rounded-[20px] border border-amber-200 bg-amber-50 p-4 sm:p-5">
+          <div className="min-w-0 flex-1">
+            <p className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900">
+              Today's drawer isn't open yet
+            </p>
+            <p className="text-sm text-slate-600">
+              Count the cash in the drawer and enter it to start the day.
+            </p>
+          </div>
+
+          <input
+            id="drawer-opening-balance"
+            type="number"
+            min="0"
+            placeholder="Opening cash (Birr)"
+            value={openingInput}
+            onChange={(e) => setOpeningInput(e.target.value)}
+            className="w-48 rounded-[10px] border-2 border-slate-200 bg-white px-4 py-2.5 text-[0.9375rem] focus:border-[#54B6C3] focus:outline-none"
+          />
+
+          <button
+            type="button"
+            onClick={handleOpenDrawer}
+            disabled={openingInput === ""}
+            className="cursor-pointer rounded-[10px] border-none bg-gradient-to-br from-[#1D4771] to-[#54B6C3] px-5 py-2.5 text-[0.9375rem] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Open drawer
+          </button>
+        </div>
+      )}
 
       {/* ── Top summary strip ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">

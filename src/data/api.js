@@ -271,3 +271,24 @@ export const addPayment = async (token, dbId, payment) =>
 // The shop's own Telebirr and bank accounts: [{ id, name, type, number, holderName }]
 export const getPaymentAccounts = (token) =>
   request("/payment-accounts", { token });
+
+// ── Cash drawer ────────────────────────────────────────────
+// A "day" from the server: { date, opened, openingBalance, countedCash,
+// reconciled, cashIn, transfers, transferTotal, total, expectedCash, difference }.
+// Today's also carries `payments`, the list of today's transactions.
+
+export const getDrawerToday = (token) => request("/drawer/today", { token });
+
+export const openDrawer = (token, openingBalance) =>
+  request("/drawer/open", { method: "POST", token, body: { openingBalance } });
+
+// Admin only: fixes a mistyped opening balance before the day is closed
+export const correctDrawerOpening = (token, openingBalance) =>
+  request("/drawer/today", { method: "PATCH", token, body: { openingBalance } });
+
+export const closeDrawer = (token, countedCash) =>
+  request("/drawer/close", { method: "POST", token, body: { countedCash } });
+
+// Admin only. from and to are days like "2026-10-05"; newest day first.
+export const getDrawerDays = (token, from, to) =>
+  request(`/drawer?from=${from}&to=${to}`, { token });
