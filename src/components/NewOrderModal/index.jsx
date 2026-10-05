@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 
 import {
   X,
@@ -18,6 +18,11 @@ import {
   Timer,
 } from "lucide-react";
 import { useAppData } from "../../data/appDataContext";
+import { PrintPreview } from "../PrintPreview";
+import {
+  receiptFromNewOrder,
+  tagsFromLines,
+} from "../PrintPreview/receiptData";
 import { useAuth } from "../../auth/authContext";
 import { createCustomer, createOrder, getCustomers } from "../../data/api";
 import "./index.css";
@@ -131,440 +136,6 @@ const PAY_METHODS = [
     ),
   },
 ];
-
-// ── Print Preview (Customer Receipt + Laundry Tags) ────────
-
-function PrintPreview({ order, onClose }) {
-  const receiptRef = useRef();
-
-  // ── Customer receipt ──────────────────────────────────────
-
-  const handlePrintReceipt = () => {
-    const win = window.open("", "_blank");
-
-    if (!win) {
-      alert("Allow popups and try again.");
-      return;
-    }
-
-    win.document
-      .write(`<!DOCTYPE html><html><head><title>Receipt – ${order.orderId}</title>
-
-      <style>
-
-        *{margin:0;padding:0;box-sizing:border-box}
-
-        body{font-family:'Courier New',monospace;width:320px;margin:0 auto;padding:16px;font-size:13px;color:#000}
-
-        .r{display:flex;justify-content:space-between;margin:3px 0}
-
-        .b{font-weight:bold} .c{text-align:center}
-
-        .d{border-top:1px dashed #000;margin:9px 0}
-
-        .stamp{border:2px solid #000;display:inline-block;padding:3px 12px;font-size:12px;letter-spacing:2px;font-weight:bold}
-
-        @media print{body{width:100%}}
-
-      </style>
-
-    </head><body>${receiptRef.current.innerHTML}</body></html>`);
-
-    win.document.close();
-    win.focus();
-
-    setTimeout(() => {
-      win.print();
-      win.close();
-    }, 250);
-  };
-
-  // ── Laundry tags — one small tag per individual item ──────
-
-  const handlePrintTags = () => {
-    const win = window.open("", "_blank");
-
-    if (!win) {
-      alert("Allow popups and try again.");
-      return;
-    }
-
-    // Expand lines: shirt×3 → 3 separate tags numbered 1/3, 2/3, 3/3
-
-    const tags = [];
-
-    order.lines.forEach((line) => {
-      for (let i = 1; i <= line.qty; i++) {
-        const colorTxt = line.colorLabel
-          ? ` &middot; <b>${line.colorLabel}</b>`
-          : "";
-
-        const noteBlock = line.note
-          ? `<div class="tnote">! ${line.note}</div>`
-          : "";
-
-        tags.push(`
-
-          <div class="tag">
-
-            <div class="tag-top">
-
-              <span class="tid">${order.orderId}</span>
-
-              <span class="tnum">${i}/${line.qty}</span>
-
-            </div>
-
-            <div class="titem">${line.itemLabel}${colorTxt}</div>
-
-            <div class="tsvc">${line.serviceLabel}</div>
-
-            ${noteBlock}
-
-            <div class="tcust">${order.customerName}</div>
-
-          </div>
-
-        `);
-      }
-    });
-
-    win.document
-      .write(`<!DOCTYPE html><html><head><title>Tags – ${order.orderId}</title>
-
-      <style>
-
-        *{margin:0;padding:0;box-sizing:border-box}
-
-        body{font-family:'Courier New',monospace;padding:6px;background:#fff}
-
-        .page{display:flex;flex-wrap:wrap;gap:5px}
-
-        .tag{
-
-          width:62mm;
-
-          border:1.5px solid #000;
-
-          border-radius:3px;
-
-          padding:5px 7px;
-
-          page-break-inside:avoid;
-
-        }
-
-        .tag-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #000;padding-bottom:3px;margin-bottom:3px}
-
-        .tid{font-size:11px;font-weight:bold;letter-spacing:1px}
-
-        .tnum{font-size:10px;color:#555;background:#f0f0f0;padding:1px 4px;border-radius:2px}
-
-        .titem{font-size:14px;font-weight:bold;margin-bottom:1px}
-
-        .tsvc{font-size:10px;color:#333;margin-bottom:2px}
-
-        .tnote{font-size:10px;color:#c00;font-style:italic;border-top:1px dotted #fca5a5;padding-top:2px;margin-top:2px;margin-bottom:2px;line-height:1.3}
-
-        .tcust{font-size:10px;color:#666;border-top:1px dashed #ccc;padding-top:2px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-        @media print{body{padding:0}.page{gap:3px}}
-
-      </style>
-
-    </head><body><div class="page">${tags.join("")}</div></body></html>`);
-
-    win.document.close();
-    win.focus();
-
-    setTimeout(() => {
-      win.print();
-      win.close();
-    }, 250);
-  };
-
-  const now = new Date();
-
-  const dateStr = now.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-
-  const timeStr = now.toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
-  return (
-    <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/60 p-4 backdrop-blur-md">
-      <div className="w-full max-w-[560px] animate-[new-order-ppIn_0.25s_ease-out] overflow-hidden rounded-[20px] bg-white shadow-[0_32px_80px_rgba(0,0,0,0.3)]">
-        {/* Header */}
-
-        <div className="flex items-center justify-between bg-[#0f172a] px-6 py-5">
-          <div className="flex items-center gap-2.5">
-            <Printer size={18} color="#54B6C3" />
-
-            <span className="font-['Plus_Jakarta_Sans',sans-serif] text-base font-bold text-white">
-              Print Preview
-            </span>
-          </div>
-
-          <button
-            onClick={onClose}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-none bg-white/10 text-white"
-          >
-            <X size={16} />
-          </button>
-        </div>
-
-        {/* Tag preview strip */}
-
-        <div className="border-b border-[#334155] bg-[#1e293b] px-6 py-3.5">
-          <p className="mb-2.5 text-[0.75rem] font-bold uppercase tracking-[0.07em] text-[#54B6C3]">
-            🏷️ Laundry Tags — {order.lines.reduce((s, l) => s + l.qty, 0)} total
-            pieces
-          </p>
-
-          <div className="flex flex-wrap gap-2">
-            {order.lines.map((line, li) =>
-              Array.from({ length: line.qty }, (_, i) => {
-                const lc = COLOR_PALETTE.find((c) => c.id === line.color);
-
-                return (
-                  <div
-                    key={`${li}-${i}`}
-                    className="min-w-[90px] rounded border-[1.5px] border-[#334155] bg-white p-[5px_8px]"
-                  >
-                    <div className="mb-[3px] flex justify-between border-b border-dashed border-[#cbd5e1] pb-[3px]">
-                      <span className="font-['Courier_New',monospace] text-[11px] font-bold text-[#1D4771]">
-                        {order.orderId}
-                      </span>
-
-                      <span className="font-['Courier_New',monospace] text-[10px] text-[#64748b]">
-                        {i + 1}/{line.qty}
-                      </span>
-                    </div>
-
-                    <div className="font-['Courier_New',monospace] text-[13px] font-bold text-[#0f172a]">
-                      {line.itemLabel}
-
-                      {lc && (
-                        <span
-                          className="ml-1 inline-block h-2 w-2 rounded-full align-middle border border-black/10"
-                          style={{
-                            background: lc.swatch,
-                            borderColor: lc.border || "rgba(0,0,0,0.1)",
-                          }}
-                        />
-                      )}
-                    </div>
-
-                    <div className="font-['Courier_New',monospace] text-[10px] text-[#475569]">
-                      {line.colorLabel
-                        ? `${line.serviceLabel} · ${line.colorLabel}`
-                        : line.serviceLabel}
-                    </div>
-
-                    {line.note && (
-                      <div className="font-['Courier_New',monospace] text-[9px] italic text-[#dc2626]">
-                        ! {line.note}
-                      </div>
-                    )}
-
-                    <div className="mt-[2px] border-t border-dashed border-[#e2e8f0] pt-[2px] font-['Courier_New',monospace] text-[9px] text-[#94a3b8]">
-                      {order.customerName}
-                    </div>
-                  </div>
-                );
-              }),
-            )}
-          </div>
-        </div>
-
-        {/* Receipt preview */}
-
-        <div className="flex max-h-[42vh] justify-center overflow-y-auto bg-[#f1f5f9] p-5">
-          <div
-            ref={receiptRef}
-            className="w-[290px] bg-white p-4 font-['Courier_New',monospace] text-[12.5px] leading-[1.55] shadow-[0_2px_12px_rgba(0,0,0,0.1)]"
-          >
-            <div className="mb-2.5 text-center">
-              <div className="mb-0.5 text-[21px] font-bold tracking-[3px]">
-                NILE WASH
-              </div>
-
-              <div className="text-[11px] text-[#666]">
-                Laundry & Dry Cleaning
-              </div>
-
-              <div className="text-[11px] text-[#666]">
-                Bole, Addis Ababa · +251 911 000 000
-              </div>
-            </div>
-
-            <div className="my-2 border-t border-dashed border-black" />
-
-            <div className="mb-[3px] flex justify-between">
-              <span className="font-bold">Order ID:</span>
-              <span>{order.orderId}</span>
-            </div>
-
-            <div className="mb-[3px] flex justify-between">
-              <span>Date:</span>
-              <span>{dateStr}</span>
-            </div>
-
-            <div className="mb-[3px] flex justify-between">
-              <span>Time:</span>
-              <span>{timeStr}</span>
-            </div>
-
-            {order.pickupDate && (
-              <div className="mb-[3px] flex justify-between">
-                <span>Pickup:</span>
-                <span>{order.pickupDate}</span>
-              </div>
-            )}
-
-            <div className="my-2 border-t border-dashed border-black" />
-
-            <div className="mb-0.5 font-bold">Customer:</div>
-
-            <div className="mb-0.5">{order.customerName}</div>
-
-            {order.customerPhone && (
-              <div className="mb-0.5 text-[11px] text-[#444]">
-                {order.customerPhone}
-              </div>
-            )}
-
-            <div className="my-2 border-t border-dashed border-black" />
-
-            <div className="mb-1.5 font-bold">Items:</div>
-
-            {order.lines.map((line, i) => (
-              <div key={i} className="mb-1.5">
-                <div className="flex justify-between">
-                  <span className="font-bold">
-                    {line.itemLabel}
-                    {line.colorLabel ? ` (${line.colorLabel})` : ""}
-                  </span>
-
-                  <span>{line.lineTotal} Birr</span>
-                </div>
-
-                <div className="text-[11px] text-[#555]">
-                  {line.serviceLabel} × {line.qty} @ {line.unitPrice} Birr
-                </div>
-
-                {line.note && (
-                  <div className="text-[11px] italic text-[#c00]">
-                    ! {line.note}
-                  </div>
-                )}
-              </div>
-            ))}
-
-            <div className="my-2 border-t border-dashed border-black" />
-
-            <div className="mb-[3px] flex justify-between">
-              <span>Subtotal:</span>
-              <span>{order.subtotal} Birr</span>
-            </div>
-
-            {order.serviceType === "express" && (
-              <div className="mb-[3px] flex justify-between">
-                <span>Express (×{order.expressMultiplier ?? 1.5}):</span>
-                <span>+{order.total - order.subtotal} Birr</span>
-              </div>
-            )}
-
-            <div className="mt-1 flex justify-between text-[14px] font-bold">
-              <span>TOTAL:</span>
-              <span>{order.total} Birr</span>
-            </div>
-
-            <div className="my-2 border-t border-dashed border-black" />
-
-            <div className="mb-[3px] font-bold">Payment:</div>
-
-            <div className="mb-0.5 flex justify-between">
-              <span>Method:</span>
-              <span>
-                {order.payMethod === "cash"
-                  ? "Cash"
-                  : order.payMethod === "bank"
-                    ? `Bank (${order.selectedBank})`
-                    : "Pay Later"}
-              </span>
-            </div>
-
-            <div className="mb-0.5 flex justify-between">
-              <span>Paid Now:</span>
-              <span className="font-bold">{order.paidNow} Birr</span>
-            </div>
-
-            {order.balanceDue > 0 && (
-              <div className="flex justify-between font-bold text-[#c00]">
-                <span>Balance Due:</span>
-                <span>{order.balanceDue} Birr</span>
-              </div>
-            )}
-
-            {order.change > 0 && (
-              <div className="flex justify-between">
-                <span>Change:</span>
-                <span>{order.change} Birr</span>
-              </div>
-            )}
-
-            <div className="my-2 border-t border-dashed border-black" />
-
-            <div className="text-center">
-              <div className="inline-block border-2 border-black px-3 py-[3px] text-[11px] font-bold tracking-[2px]">
-                {order.balanceDue > 0 ? "BALANCE DUE" : "PAID IN FULL"}
-              </div>
-            </div>
-
-            <div className="mt-2 text-center text-[11px] text-[#666]">
-              Thank you for choosing Nile Wash!
-              <br />
-              Please keep this receipt for pickup.
-            </div>
-          </div>
-        </div>
-
-        {/* Footer — two distinct print actions */}
-
-        <div className="flex items-center justify-between border-t border-[#e2e8f0] bg-white px-6 py-4">
-          <button
-            onClick={handlePrintTags}
-            className="flex cursor-pointer items-center gap-2 rounded-[10px] border-2 border-[#e2e8f0] bg-white px-[1.125rem] py-2.5 font-['Inter',sans-serif] text-[0.875rem] font-semibold text-[#475569]"
-          >
-            🏷️ Print Laundry Tags
-          </button>
-
-          <div className="flex gap-2.5">
-            <button
-              onClick={onClose}
-              className="cursor-pointer rounded-[10px] border-2 border-[#e2e8f0] bg-white px-4 py-2.5 font-['Inter',sans-serif] font-semibold text-[#64748b]"
-            >
-              Close
-            </button>
-
-            <button
-              onClick={handlePrintReceipt}
-              className="flex cursor-pointer items-center gap-2 rounded-[10px] border-none bg-gradient-to-br from-[#1D4771] to-[#54B6C3] px-5 py-2.5 font-['Plus_Jakarta_Sans',sans-serif] font-bold text-white"
-            >
-              <Printer size={15} /> Print Receipt
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // ── Section header helper ─────────────────────────────────
 
@@ -949,7 +520,12 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
         {showPrint && printOrder && (
           <PrintPreview
-            order={printOrder}
+            receipt={receiptFromNewOrder(printOrder)}
+            tags={tagsFromLines(
+              printOrder.orderId,
+              printOrder.customerName,
+              printOrder.lines,
+            )}
             onClose={() => setShowPrint(false)}
           />
         )}
@@ -1657,7 +1233,15 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
       </div>
 
       {showPrint && printOrder && (
-        <PrintPreview order={printOrder} onClose={() => setShowPrint(false)} />
+        <PrintPreview
+          receipt={receiptFromNewOrder(printOrder)}
+          tags={tagsFromLines(
+            printOrder.orderId,
+            printOrder.customerName,
+            printOrder.lines,
+          )}
+          onClose={() => setShowPrint(false)}
+        />
       )}
     </>
   );

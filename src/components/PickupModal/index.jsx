@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 
 import {
   X,
@@ -22,6 +22,8 @@ import {
   BadgeCheck,
 } from "lucide-react";
 import { matchesSearch, toDetailOrder } from "../../utils/orderHelpers";
+import { PrintPreview } from "../PrintPreview";
+import { receiptFromPickup } from "../PrintPreview/receiptData";
 import { useAppData } from "../../data/appDataContext";
 import "./index.css";
 
@@ -72,210 +74,6 @@ const STATUS_META = {
 };
 
 const sm = (s) => STATUS_META[s] || STATUS_META.new;
-
-// ── Print Receipt with Signature ──────────────────────────
-
-function PickupReceipt({ order, onClose }) {
-  const ref = useRef();
-
-  const handlePrint = () => {
-    const win = window.open("", "_blank");
-
-    win.document.write(`
-
-      <!DOCTYPE html><html><head>
-
-        <title>Pickup Receipt – ${order.id}</title>
-
-        <style>
-
-          *{margin:0;padding:0;box-sizing:border-box}
-
-          body{font-family:'Courier New',monospace;width:320px;margin:0 auto;padding:16px;font-size:12.5px;color:#000}
-
-          .c{text-align:center}.b{font-weight:bold}
-
-          .d{border-top:1px dashed #000;margin:9px 0}
-
-          .r{display:flex;justify-content:space-between;margin:3px 0}
-
-          .sig-box{border:1px solid #000;height:64px;margin:6px 0;display:flex;align-items:flex-end;padding:4px;font-size:10px;color:#555}
-
-          .stamp{border:3px double #000;padding:5px 14px;display:inline-block;letter-spacing:2px;font-size:13px;font-weight:bold}
-
-          @media print{body{width:100%}}
-
-        </style>
-
-      </head><body>${ref.current.innerHTML}</body></html>
-
-    `);
-
-    win.document.close();
-    win.focus();
-    win.print();
-    win.close();
-  };
-
-  const now = new Date();
-
-  const dateStr = now.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-
-  const timeStr = now.toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
-  return (
-    <div className="fixed inset-0 z-[3000] flex items-center justify-center bg-black/60 p-4 backdrop-blur-md">
-      <div className="w-full max-w-[500px] overflow-hidden rounded-[20px] bg-white shadow-[0_32px_80px_rgba(0,0,0,0.3)] animate-[pickup-ppIn_0.22s_ease-out]">
-        <div className="flex items-center justify-between bg-[#0f172a] px-6 py-[1.125rem]">
-          <div className="flex items-center gap-2.5">
-            <Printer size={17} color="#54B6C3" />
-
-            <span className="font-['Plus_Jakarta_Sans',sans-serif] text-base font-bold text-white">
-              Pickup Receipt
-            </span>
-          </div>
-
-          <button
-            onClick={onClose}
-            className="flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-lg border-none bg-white/10 text-white"
-          >
-            <X size={15} />
-          </button>
-        </div>
-
-        <div className="flex max-h-[70vh] justify-center overflow-y-auto bg-[#f1f5f9] p-5">
-          <div
-            ref={ref}
-            className="w-[300px] bg-white p-4 font-['Courier_New',monospace] text-[12.5px] leading-[1.55] shadow-[0_2px_12px_rgba(0,0,0,0.1)]"
-          >
-            {/* Header */}
-
-            <div className="mb-2.5 text-center">
-              <div className="mb-0.5 text-[21px] font-bold tracking-[3px]">
-                NILE WASH
-              </div>
-
-              <div className="text-[11px] text-[#555]">
-                Laundry & Dry Cleaning
-              </div>
-
-              <div className="text-[11px] text-[#555]">
-                Bole, Addis Ababa · +251 911 000 000
-              </div>
-            </div>
-
-            <div className="mb-2 text-center">
-              <div className="inline-block border-[3px] border-double border-black px-3 py-1 text-[12px] font-bold tracking-[2px]">
-                PICKUP RECEIPT
-              </div>
-            </div>
-
-            <div className="my-2 border-t border-dashed border-black" />
-
-            <div className="mb-[3px] flex justify-between">
-              <span className="font-bold">Order ID:</span>
-              <span>{order.id}</span>
-            </div>
-
-            <div className="mb-[3px] flex justify-between">
-              <span>Pickup Date:</span>
-              <span>{dateStr}</span>
-            </div>
-
-            <div className="mb-[3px] flex justify-between">
-              <span>Time:</span>
-              <span>{timeStr}</span>
-            </div>
-
-            <div className="my-2 border-t border-dashed border-black" />
-
-            <div className="mb-[3px] font-bold">Customer:</div>
-
-            <div className="mb-0.5">{order.customerName}</div>
-
-            <div className="text-[11px] text-[#444]">{order.customerPhone}</div>
-
-            <div className="my-2 border-t border-dashed border-black" />
-
-            <div className="mb-1.5 font-bold">Items Collected:</div>
-
-            {order.items.map((item, i) => (
-              <div key={i} className="mb-1.5">
-                <div className="flex justify-between">
-                  <span className="font-bold">{item.itemLabel}</span>
-
-                  <span>{item.lineTotal} Birr</span>
-                </div>
-
-                <div className="text-[11px] text-[#555]">
-                  {item.serviceLabel} × {item.qty}
-                </div>
-              </div>
-            ))}
-
-            <div className="my-2 border-t border-dashed border-black" />
-
-            <div className="flex justify-between text-[14px] font-bold">
-              <span>ORDER TOTAL:</span>
-              <span>{order.total} Birr</span>
-            </div>
-
-            <div className="mt-[3px] flex justify-between">
-              <span>Previously Paid:</span>
-              <span>{order.paidNow} Birr</span>
-            </div>
-
-            {order.finalPayment > 0 && (
-              <div className="mt-[3px] flex justify-between">
-                <span>Paid at Pickup:</span>
-                <span>{order.finalPayment} Birr</span>
-              </div>
-            )}
-
-            <div
-              className="mt-[3px] flex justify-between font-bold"
-              style={{ color: order.finalBalanceDue > 0 ? "#c00" : "#000" }}
-            >
-              <span>Balance Due:</span>
-              <span>{order.finalBalanceDue} Birr</span>
-            </div>
-
-            <div className="my-2 border-t border-dashed border-black" />
-
-            <div className="text-center text-[11px] text-[#555]">
-              Thank you for choosing Nile Wash!
-              <br />
-              See you next time 🙏
-            </div>
-          </div>
-        </div>
-
-        <div className="flex justify-end gap-2.5 border-t border-[#e2e8f0] px-6 py-4">
-          <button
-            onClick={onClose}
-            className="cursor-pointer rounded-[10px] border-2 border-[#e2e8f0] bg-white px-4 py-2.5 font-['Inter',sans-serif] font-semibold text-[#64748b]"
-          >
-            Close
-          </button>
-
-          <button
-            onClick={handlePrint}
-            className="flex cursor-pointer items-center gap-2 rounded-[10px] border-none bg-gradient-to-br from-[#1D4771] to-[#54B6C3] px-5 py-2.5 font-['Plus_Jakarta_Sans',sans-serif] font-bold text-white"
-          >
-            <Printer size={15} /> Print
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // ── Main PickupModal ───────────────────────────────────────
 
@@ -1058,8 +856,12 @@ export function PickupModal({
       </div>
 
       {showReceipt && selectedOrder && (
-        <PickupReceipt
-          order={{ ...selectedOrder, finalPayment, finalBalanceDue }}
+        <PrintPreview
+          receipt={receiptFromPickup({
+            ...selectedOrder,
+            finalPayment,
+            finalBalanceDue,
+          })}
           onClose={() => setShowReceipt(false)}
         />
       )}

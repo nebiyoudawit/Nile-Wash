@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { StatusDropdown, STATUS_CONFIG } from "../StatusDropdown";
 import { StatusPill } from "../StatusPill";
 import { TakePaymentModal } from "../TakePaymentModal";
@@ -18,6 +18,11 @@ import {
   MapPin,
 } from "lucide-react";
 import { toDetailOrder } from "../../utils/orderHelpers";
+import { PrintPreview } from "../PrintPreview";
+import {
+  receiptFromDetailOrder,
+  tagsFromLines,
+} from "../PrintPreview/receiptData";
 import "./index.css";
 
 // ── Mock order data ────────────────────────────────────────
@@ -64,209 +69,6 @@ const MOCK_ORDER = {
     },
   ],
 };
-
-// ── Print Receipt Component ────────────────────────────────
-function PrintReceipt({ order, onClose }) {
-  const receiptRef = useRef();
-
-  const handlePrint = () => {
-    const win = window.open("", "_blank");
-
-    if (!win) {
-      alert("Allow popups and try again.");
-      return;
-    }
-
-    win.document
-      .write(`<!DOCTYPE html><html><head><title>Receipt – ${order.id}</title>
-
-      <style>
-
-        *{margin:0;padding:0;box-sizing:border-box}
-
-        body{font-family:'Courier New',monospace;width:320px;margin:0 auto;padding:16px;font-size:13px;color:#000}
-
-        .r{display:flex;justify-content:space-between;margin:3px 0}
-
-        .b{font-weight:bold} .c{text-align:center}
-
-        .d{border-top:1px dashed #000;margin:9px 0}
-
-        .stamp{border:2px solid #000;display:inline-block;padding:3px 12px;font-size:12px;letter-spacing:2px;font-weight:bold}
-
-        @media print{body{width:100%}}
-
-      </style>
-
-    </head><body>${receiptRef.current.innerHTML}</body></html>`);
-
-    win.document.close();
-    win.focus();
-
-    setTimeout(() => {
-      win.print();
-      win.close();
-    }, 250);
-  };
-
-  return (
-    <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/60 p-4 backdrop-blur-md">
-      <div className="w-full max-w-[500px] animate-[order-details-ppIn_0.22s_ease-out] overflow-hidden rounded-[20px] bg-white shadow-[0_32px_80px_rgba(0,0,0,0.3)]">
-        <div className="flex items-center justify-between bg-[#0f172a] px-6 py-[1.125rem]">
-          <div className="flex items-center gap-2.5">
-            <Printer size={17} color="#54B6C3" />
-
-            <span className="font-['Plus_Jakarta_Sans',sans-serif] text-base font-bold text-white">
-              Print Receipt
-            </span>
-          </div>
-
-          <button
-            onClick={onClose}
-            className="flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-lg border-none bg-white/10 text-white"
-          >
-            <X size={15} />
-          </button>
-        </div>
-
-        <div className="flex max-h-[70vh] justify-center overflow-y-auto bg-[#f1f5f9] p-5">
-          <div
-            ref={receiptRef}
-            className="w-[290px] bg-white p-4 font-['Courier_New',monospace] text-[12.5px] leading-[1.55] shadow-[0_2px_12px_rgba(0,0,0,0.1)]"
-          >
-            <div className="mb-2.5 text-center">
-              <div className="mb-0.5 text-[21px] font-bold tracking-[3px]">
-                NILE WASH
-              </div>
-
-              <div className="text-[11px] text-[#666]">
-                Laundry & Dry Cleaning
-              </div>
-
-              <div className="text-[11px] text-[#666]">
-                Bole, Addis Ababa · +251 911 000 000
-              </div>
-            </div>
-
-            <div className="my-2 border-t border-dashed border-black" />
-
-            <div className="mb-[3px] flex justify-between">
-              <span className="font-bold">Order ID:</span>
-              <span>{order.id}</span>
-            </div>
-
-            <div className="mb-[3px] flex justify-between">
-              <span>Created:</span>
-              <span>
-                {order.createdDate} {order.createdTime}
-              </span>
-            </div>
-
-            {order.pickupDate && (
-              <div className="mb-[3px] flex justify-between">
-                <span>Pickup:</span>
-                <span>{order.pickupDate}</span>
-              </div>
-            )}
-
-            <div className="my-2 border-t border-dashed border-black" />
-
-            <div className="mb-0.5 font-bold">Customer:</div>
-
-            <div className="mb-0.5">{order.customerName}</div>
-
-            {order.customerPhone && (
-              <div className="mb-0.5 text-[11px] text-[#444]">
-                {order.customerPhone}
-              </div>
-            )}
-
-            <div className="my-2 border-t border-dashed border-black" />
-
-            <div className="mb-1.5 font-bold">Items:</div>
-              {order.items.map((item, i) => (
-              <div key={i} className="mb-1.5">
-                <div className="flex justify-between">
-                  <span className="font-bold">{item.itemLabel}</span>
-
-                  <span>{item.lineTotal} Birr</span>
-                </div>
-
-                <div className="text-[11px] text-[#555]">
-                  {item.serviceLabel} × {item.qty}
-                  {item.unitPrice != null && ` @ ${item.unitPrice} Birr`}
-                </div>
-              </div>
-            ))}
-
-            <div className="my-2 border-t border-dashed border-black" />
-
-            <div className="mb-[3px] flex justify-between">
-              <span>Subtotal:</span>
-              <span>{order.subtotal} Birr</span>
-            </div>
-
-            {order.serviceType === "express" && (
-              <div className="mb-[3px] flex justify-between">
-                <span>Express (×1.5):</span>
-                <span>+{order.total - order.subtotal} Birr</span>
-              </div>
-            )}
-
-            <div className="mt-1 flex justify-between text-[14px] font-bold">
-              <span>TOTAL:</span>
-              <span>{order.total} Birr</span>
-            </div>
-
-            <div className="my-2 border-t border-dashed border-black" />
-
-            <div className="mb-[3px] font-bold">Payment:</div>
-
-            <div className="mb-0.5 flex justify-between">
-              <span>Paid to Date:</span>
-              <span className="font-bold">{order.paidNow} Birr</span>
-            </div>
-
-            {order.balanceDue > 0 && (
-              <div className="flex justify-between font-bold text-[#c00]">
-                <span>Balance Due:</span>
-                <span>{order.balanceDue} Birr</span>
-              </div>
-            )}
-
-            <div className="my-2 border-t border-dashed border-black" />
-
-            <div className="text-center">
-              <div className="inline-block border-2 border-black px-3 py-[3px] text-[11px] font-bold tracking-[2px]">
-                {order.balanceDue > 0 ? "BALANCE DUE" : "PAID IN FULL"}
-              </div>
-            </div>
-
-            <div className="mt-2 text-center text-[11px] text-[#666]">
-              Thank you for choosing Nile Wash!
-            </div>
-          </div>
-        </div>
-
-        <div className="flex justify-end gap-2.5 border-t border-[#e2e8f0] bg-white px-6 py-4">
-          <button
-            onClick={onClose}
-            className="cursor-pointer rounded-[10px] border-2 border-[#e2e8f0] bg-white px-4 py-2.5 font-['Inter',sans-serif] font-semibold text-[#64748b]"
-          >
-            Close
-          </button>
-
-          <button
-            onClick={handlePrint}
-            className="flex cursor-pointer items-center gap-2 rounded-[10px] border-none bg-gradient-to-br from-[#1D4771] to-[#54B6C3] px-5 py-2.5 font-['Plus_Jakarta_Sans',sans-serif] font-bold text-white"
-          >
-            <Printer size={15} /> Print
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // ── Main Modal ─────────────────────────────────────────────
 // Remounts for each opened order so the modal always starts from that order
@@ -641,7 +443,13 @@ function OrderDetailsContent({
         </div>
       </div>
 
-      {showPrint && <PrintReceipt order={order} onClose={() => setShowPrint(false)} />}
+      {showPrint && (
+        <PrintPreview
+          receipt={receiptFromDetailOrder(order)}
+          tags={tagsFromLines(order.id, order.customerName, order.items)}
+          onClose={() => setShowPrint(false)}
+        />
+      )}
 
       {showTakePayment && (
         <TakePaymentModal
