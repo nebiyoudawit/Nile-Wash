@@ -20,6 +20,7 @@ import {
   isUnpaid,
   matchesSearch,
   paymentLabel,
+  toDetailOrder,
 } from "../../../utils/orderHelpers";
 import "./index.css";
 
@@ -126,8 +127,43 @@ export function Orders({
     }
   };
 
+  // The row's next-step button. Handing over an order that still has a
+  // balance goes through Pickup so the money is collected first; a fully
+  // paid order is handed over straight away.
+  const handleAdvance = (orderId, nextStatus) => {
+    const order = orders.find((o) => o.id === orderId);
+
+    if (nextStatus === "delivered" && order && isUnpaid(order) && onPickupOrder) {
+      onPickupOrder(toDetailOrder(order));
+      return;
+    }
+
+    handleStatusChange(orderId, nextStatus);
+  };
+
   const handleBulkStatusChange = (newStatus) => {
     if (!selectedIds.length) return;
+
+    // Bulk hand over only covers paid orders; unpaid ones stay selected
+    // so they can be picked up one by one.
+    if (newStatus === "delivered") {
+      const owing = selectedIds.filter((id) => {
+        const order = orders.find((o) => o.id === id);
+        return order && isUnpaid(order);
+      });
+
+      if (owing.length > 0) {
+        const paidIds = selectedIds.filter((id) => !owing.includes(id));
+
+        if (paidIds.length > 0) {
+          if (propOnBulkStatusChange) propOnBulkStatusChange(paidIds, newStatus);
+          else paidIds.forEach((id) => handleStatusChange(id, newStatus));
+        }
+
+        setSelectedIds(owing);
+        return;
+      }
+    }
 
     if (propOnBulkStatusChange) {
       propOnBulkStatusChange(selectedIds, newStatus);
@@ -452,7 +488,7 @@ export function Orders({
                       <td className={`${td} text-right`}>
                         <NextStepButton
                           order={order}
-                          onAdvance={handleStatusChange}
+                          onAdvance={handleAdvance}
                         />
                       </td>
                     </tr>
