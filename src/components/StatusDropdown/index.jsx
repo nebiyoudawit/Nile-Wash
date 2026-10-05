@@ -81,6 +81,17 @@ const STATUS_CONFIG = {
 
 const STATUS_ORDER = ["new", "washing", "ready", "delivered", "canceled"];
 
+// An order only moves one step forward, or gets canceled before delivery
+const NEXT_STATUS = { new: "washing", washing: "ready", ready: "delivered" };
+
+const allowedFrom = (current) =>
+  STATUS_ORDER.filter(
+    (status) =>
+      status === current ||
+      status === NEXT_STATUS[current] ||
+      (status === "canceled" && current !== "delivered"),
+  );
+
 
 export function StatusDropdown({ value, onChange, size = "md", align = "down" }) {
 
@@ -200,7 +211,7 @@ export function StatusDropdown({ value, onChange, size = "md", align = "down" })
 
           <div className="py-1">
 
-            {STATUS_ORDER.map((statusKey) => {
+            {allowedFrom(value).map((statusKey) => {
 
               const opt = STATUS_CONFIG[statusKey];
 

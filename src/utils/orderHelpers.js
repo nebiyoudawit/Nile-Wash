@@ -92,7 +92,7 @@ export const toDetailOrder = (source) => {
       ? total
       : Number(source.paid) || 0;
   const paidNow = Math.min(total, paid);
-  const createdDate = source.date || "Today";
+  const createdDate = source.createdDate || source.date || "Today";
   const hasLines = Array.isArray(source.lines) && source.lines.length > 0;
 
   return {
@@ -121,8 +121,10 @@ export const toDetailOrder = (source) => {
     total,
     paidNow,
     balanceDue: total - paidNow,
-    paymentHistory:
-      paidNow > 0
+    // Orders from the server carry their real payments
+    paymentHistory: Array.isArray(source.payments)
+      ? source.payments
+      : paidNow > 0
         ? [
             {
               id: 1,

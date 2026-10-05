@@ -3,88 +3,6 @@
 // replace the bodies of these functions with calls to /api/... and the
 // rest of the app keeps working unchanged.
 
-import { dayFromToday } from "../utils/orderHelpers";
-
-const SAMPLE_ORDERS = [
-  {
-    id: "LS-01",
-    customer: "Abebe Kebede",
-    phone: "+251 911 234 567",
-    items: 5,
-    total: 450,
-    status: "ready",
-    time: "09:30 AM",
-    dueDate: dayFromToday(0),
-    paid: 450,
-  },
-  {
-    id: "LS-02",
-    customer: "Tigist Alemayehu",
-    phone: "+251 922 345 678",
-    items: 8,
-    total: 680,
-    status: "ready",
-    time: "10:15 AM",
-    dueDate: dayFromToday(0),
-    paid: 200,
-  },
-  {
-    id: "LS-03",
-    customer: "Dawit Tesfaye",
-    phone: "+251 933 456 789",
-    items: 3,
-    total: 275,
-    status: "ready",
-    time: "11:00 AM",
-    dueDate: dayFromToday(-1),
-    paid: 0,
-  },
-  {
-    id: "LS-04",
-    customer: "Meron Haile",
-    phone: "+251 944 567 890",
-    items: 12,
-    total: 920,
-    status: "ready",
-    time: "11:45 AM",
-    dueDate: dayFromToday(1),
-    paid: 920,
-  },
-  {
-    id: "LS-05",
-    customer: "Yohannes Bekele",
-    phone: "+251 955 678 901",
-    items: 6,
-    total: 530,
-    status: "ready",
-    time: "12:30 PM",
-    dueDate: dayFromToday(-2),
-    paid: 530,
-  },
-  {
-    id: "LS-06",
-    customer: "Selam Gebre",
-    phone: "+251 966 789 012",
-    items: 4,
-    total: 380,
-    status: "ready",
-    time: "01:15 PM",
-    dueDate: dayFromToday(2),
-    paid: 0,
-  },
-  {
-    id: "LS-07",
-    customer: "Daniel Tadesse",
-    phone: "+251 977 890 123",
-    items: 9,
-    total: 740,
-    status: "ready",
-    time: "02:00 PM",
-    dueDate: dayFromToday(0),
-    paid: 740,
-  },
-];
-
 const API_URL = import.meta.env.VITE_API_URL;
 
 // Sends a JSON request to the backend and returns the parsed answer.
@@ -110,8 +28,6 @@ const request = async (path, { method = "GET", body, token } = {}) => {
 
   return data;
 };
-
-export const getInitialOrders = () => SAMPLE_ORDERS.map((o) => ({ ...o }));
 
 // Resolves to { token, user }; throws when the login is wrong
 export const login = (username, password) =>
@@ -240,3 +156,118 @@ export const updateCustomer = async (
 // Admins only, and never a customer who has orders
 export const deleteCustomer = (token, id) =>
   request(`/customers/${id}`, { method: "DELETE", token });
+
+// ── Orders ─────────────────────────────────────────────────
+
+const clockTime = (iso) =>
+  new Date(iso).toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+// "YYYY-MM-DD" in the shop's own time zone
+const localDay = (iso) => {
+  const d = new Date(iso);
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${month}-${day}`;
+};
+
+// Turns a server order into the shape the pages and modals show.
+// This is the one place where server names and CAPITAL statuses are
+// translated. `id` is the LS-0001 code; `dbId` is the real database id.
+const toOrder = (order) => ({
+  dbId: order.id,
+  id: order.code,
+  customerId: order.customer.id,
+  customer: order.customer.name,
+  phone: order.customer.phone,
+  status: order.status.toLowerCase(),
+  serviceType: order.serviceType.toLowerCase(),
+  expressMultiplier: order.expressRate,
+  subtotal: order.subtotal,
+  total: order.total,
+  paid: order.paid,
+  items: order.lines.reduce((count, line) => count + line.quantity, 0),
+  dueDate: order.pickupDate,
+  date: localDay(order.createdAt),
+  createdDate: shortDate(order.createdAt),
+  time: clockTime(order.createdAt),
+  lines: order.lines.map((line) => ({
+    id: line.id,
+    itemId: line.itemId,
+    serviceId: line.serviceId,
+    itemLabel: line.itemName,
+    serviceLabel: line.serviceName,
+    color: (line.color || "").toLowerCase(),
+    colorLabel: line.color || "",
+    note: line.note || "",
+    qty: line.quantity,
+    unitPrice: line.unitPrice,
+    lineTotal: line.lineTotal,
+  })),
+  payments: order.payments.map((payment) => ({
+    id: payment.id,
+    date: shortDate(payment.createdAt),
+    time: clockTime(payment.createdAt),
+    method:
+      payment.method === "CASH"
+        ? "Cash"
+        : `Bank (${payment.account?.name ?? "transfer"})`,
+    amount: payment.amount,
+    note: payment.note || "",
+  })),
+  history: order.statusChanges.map((change) => ({
+    id: change.id,
+    from: change.fromStatus ? change.fromStatus.toLowerCase() : null,
+    to: change.toStatus.toLowerCase(),
+    date: shortDate(change.changedAt),
+    time: clockTime(change.changedAt),
+  })),
+});
+
+// Newest first. Filters are optional: { status, search, customerId }.
+export const getOrders = async (token, filters = {}) => {
+  const query = new URLSearchParams();
+
+  if (filters.status) query.set("status", filters.status);
+  if (filters.search) query.set("search", filters.search);
+  if (filters.customerId) query.set("customerId", filters.customerId);
+
+  const text = query.toString();
+  const orders = await request(`/orders${text ? `?${text}` : ""}`, { token });
+
+  return orders.map(toOrder);
+};
+
+export const getOrder = async (token, dbId) =>
+  toOrder(await request(`/orders/${dbId}`, { token }));
+
+// order: { customerId, serviceType, pickupDate?, lines, payment? }
+// The server works out every price itself.
+export const createOrder = async (token, order) =>
+  toOrder(await request("/orders", { method: "POST", token, body: order }));
+
+// status is the lowercase one the pages use ("washing", "canceled", ...)
+export const changeOrderStatus = async (token, dbId, status) =>
+  toOrder(
+    await request(`/orders/${dbId}/status`, {
+      method: "PATCH",
+      token,
+      body: { status: String(status).toUpperCase() },
+    }),
+  );
+
+// payment: { method: "CASH" | "TRANSFER", accountId?, amount, note? }
+export const addPayment = async (token, dbId, payment) =>
+  toOrder(
+    await request(`/orders/${dbId}/payments`, {
+      method: "POST",
+      token,
+      body: payment,
+    }),
+  );
+
+// The shop's own Telebirr and bank accounts: [{ id, name, type, number, holderName }]
+export const getPaymentAccounts = (token) =>
+  request("/payment-accounts", { token });

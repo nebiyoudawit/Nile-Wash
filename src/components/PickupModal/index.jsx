@@ -22,17 +22,10 @@ import {
   BadgeCheck,
 } from "lucide-react";
 import { matchesSearch, toDetailOrder } from "../../utils/orderHelpers";
+import { useAppData } from "../../data/appDataContext";
 import "./index.css";
 
 // ── Mock order data ────────────────────────────────────────
-
-const BANKS = [
-  "CBE Birr",
-  "Telebirr",
-  "Zemen Bank",
-  "Dashen Bank",
-  "Abyssinia Bank",
-];
 
 // ── Status helpers ─────────────────────────────────────────
 
@@ -294,6 +287,10 @@ export function PickupModal({
   onStatusChange,
   onPaymentRecorded,
 }) {
+  // The shop's own accounts, by name
+  const { accounts } = useAppData();
+  const BANKS = accounts.map((a) => a.name);
+
   const [screen, setScreen] = useState(preselectedOrder ? "main" : "search"); // search | main | done
 
   const [query, setQuery] = useState("");
@@ -406,17 +403,30 @@ export function PickupModal({
 
     if (payMethod === "cash") return Number(cashReceived) >= balanceDue;
 
-    if (payMethod === "bank") return Number(bankAmount) > 0;
+    if (payMethod === "bank") return Number(bankAmount) > 0 && !!selectedBank;
 
     return false;
   })();
 
-  const canComplete = !!selectedOrder && paymentSatisfied;
+  // Only an order marked Ready can be handed over
+  const canComplete =
+    !!selectedOrder && selectedOrder.status === "ready" && paymentSatisfied;
 
-  const handleComplete = () => {
-    if (finalPayment > 0) onPaymentRecorded?.(selectedOrder.id, finalPayment);
+  const handleComplete = async () => {
+    // Take the money first; stop here if the server refuses either step
+    if (finalPayment > 0) {
+      const paid = await onPaymentRecorded?.(selectedOrder.id, finalPayment, {
+        method: payMethod,
+        bank: selectedBank,
+      });
 
-    onStatusChange?.(selectedOrder.id, "delivered");
+      if (paid === false) return;
+    }
+
+    const delivered = await onStatusChange?.(selectedOrder.id, "delivered");
+
+    if (delivered === false) return;
+
     setScreen("done");
   };
 

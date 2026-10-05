@@ -294,7 +294,11 @@ function OrderDetailsContent({
     setEditingStatus(false);
   };
 
-  const handlePaymentRecorded = ({ amount, method, bank }) => {
+  const handlePaymentRecorded = async ({ amount, method, bank }) => {
+    const ok = await onPaymentRecorded?.(order.id, amount, { method, bank });
+
+    if (ok === false) return false;
+
     setOrder((prev) => ({
       ...prev,
       paidNow: prev.paidNow + amount,
@@ -318,7 +322,6 @@ function OrderDetailsContent({
         },
       ],
     }));
-    onPaymentRecorded?.(order.id, amount);
     setShowTakePayment(false);
   };
 

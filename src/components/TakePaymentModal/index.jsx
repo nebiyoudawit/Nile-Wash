@@ -15,15 +15,8 @@ import {
   BadgeCheck,
 } from "lucide-react";
 import { matchesSearch, toDetailOrder } from "../../utils/orderHelpers";
+import { useAppData } from "../../data/appDataContext";
 import "./index.css";
-
-const BANKS = [
-  "CBE Birr",
-  "Telebirr",
-  "Zemen Bank",
-  "Dashen Bank",
-  "Abyssinia Bank",
-];
 
 const STATUS_META = {
   ready: {
@@ -81,6 +74,10 @@ export function TakePaymentModal({
   orders,
   onPaymentRecorded,
 }) {
+  // The shop's own accounts, by name
+  const { accounts } = useAppData();
+  const BANKS = accounts.map((a) => a.name);
+
   const [screen, setScreen] = useState(preselectedOrder ? "main" : "search");
   const [query, setQuery] = useState("");
   const [queryType, setQueryType] = useState("phone");
@@ -158,17 +155,26 @@ export function TakePaymentModal({
       ? Math.max(0, Number(cashReceived) - balanceDue)
       : 0;
   const newBalanceDue = Math.max(0, balanceDue - paymentAmount);
-  const canRecord = selectedOrder && payMethod && paymentAmount > 0;
+  const canRecord =
+    selectedOrder &&
+    payMethod &&
+    paymentAmount > 0 &&
+    (payMethod !== "bank" || selectedBank);
 
-  const handleRecord = () => {
+  const handleRecord = async () => {
     if (!canRecord) return;
-    onPaymentRecorded?.({
+
+    // Stay on this screen if the server refuses the payment
+    const ok = await onPaymentRecorded?.({
       orderId: selectedOrder.id,
       amount: paymentAmount,
       method: payMethod,
       bank: selectedBank,
       newBalanceDue,
     });
+
+    if (ok === false) return;
+
     setScreen("done");
   };
 

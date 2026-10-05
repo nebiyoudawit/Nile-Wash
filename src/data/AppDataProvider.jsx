@@ -1,18 +1,24 @@
 import { useCallback, useEffect, useState } from "react";
 import { AppDataContext } from "./appDataContext";
-import { getInitialOrders, getPricing } from "./api";
+import {
+  addPayment,
+  changeOrderStatus,
+  getOrders,
+  getPaymentAccounts,
+  getPricing,
+} from "./api";
 import { useAuth } from "../auth/authContext";
 
 const EMPTY_PRICING = { items: [], services: [], expressMultiplier: 1 };
 
-const currentTime = () =>
-  new Date().toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
 export function AppDataProvider({ children }) {
-  const [orders, setOrders] = useState(getInitialOrders);
+  const [orders, setOrders] = useState([]);
+
+  // The shop's Telebirr and bank accounts, for the "Bank / Service" lists
+  const [accounts, setAccounts] = useState([]);
+
+  // The server's message when a status change or payment is refused
+  const [actionError, setActionError] = useState("");
   const { token } = useAuth();
 
   // Items, services and the express rate come from the server.
@@ -37,63 +43,101 @@ export function AppDataProvider({ children }) {
     reloadPricing().catch(() => {});
   }, [token, reloadPricing]);
 
-  // Takes what the New Order modal produces and puts it at the top of the list
-  const addOrder = (created) => {
-    setOrders((prev) => [
-      {
-        id: created.id,
-        customer: created.customer,
-        phone: created.phone,
-        items: created.items,
-        lines: created.lines,
-        subtotal: created.subtotal,
-        serviceType: created.serviceType,
-        total: created.total,
-        status: created.status || "new",
-        time: currentTime(),
-        dueDate: created.pickupDate || null,
-        paid: created.paidNow || 0,
-      },
-      ...prev.filter((o) => o.id !== created.id),
-    ]);
+  // Orders live on the server; every change is sent there and the list is
+  // then loaded again, so all pages show what is really saved.
+  const reloadOrders = useCallback(
+    () => getOrders(token).then(setOrders),
+    [token],
+  );
+
+  useEffect(() => {
+    if (!token) return;
+
+    reloadOrders().catch(() => {});
+
+    getPaymentAccounts(token)
+      .then(setAccounts)
+      .catch(() => {});
+  }, [token, reloadOrders]);
+
+  // Runs one server change, then refreshes the list.
+  // Resolves to true when it worked, false when the server refused it.
+  const run = async (action) => {
+    setActionError("");
+
+    try {
+      await action();
+      return true;
+    } catch (err) {
+      setActionError(err.message);
+      return false;
+    } finally {
+      await reloadOrders().catch(() => {});
+    }
   };
 
-  const setOrderStatus = (orderId, status) => {
-    setOrders((prev) =>
-      prev.map((o) => (o.id === orderId ? { ...o, status } : o)),
-    );
-  };
+  // Pages know orders by their LS-0001 code; the server wants the database id
+  const dbIdOf = (code) => orders.find((o) => o.id === code)?.dbId;
 
-  const setOrdersStatus = (ids, status) => {
-    setOrders((prev) =>
-      prev.map((o) => (ids.includes(o.id) ? { ...o, status } : o)),
-    );
-  };
+  const setOrderStatus = (code, status) =>
+    run(() => changeOrderStatus(token, dbIdOf(code), status));
 
-  const recordPayment = (orderId, amount) => {
-    setOrders((prev) =>
-      prev.map((o) =>
-        o.id === orderId
-          ? { ...o, paid: Math.min(o.total, (o.paid || 0) + amount) }
-          : o,
+  const setOrdersStatus = (codes, status) =>
+    run(async () => {
+      for (const code of codes) {
+        await changeOrderStatus(token, dbIdOf(code), status);
+      }
+    });
+
+  // method is "cash" or "bank"; bank is the account's name, e.g. "Zemen Bank"
+  const recordPayment = (code, amount, { method = "cash", bank = "" } = {}) =>
+    run(() =>
+      addPayment(
+        token,
+        dbIdOf(code),
+        method === "cash"
+          ? { method: "CASH", amount }
+          : {
+              method: "TRANSFER",
+              accountId: accounts.find((a) => a.name === bank)?.id,
+              amount,
+            },
       ),
     );
-  };
 
   return (
     <AppDataContext.Provider
       value={{
         orders,
+        accounts,
+        reloadOrders,
         pricing,
         pricingVersion,
         reloadPricing,
-        addOrder,
         setOrderStatus,
         setOrdersStatus,
         recordPayment,
       }}
     >
       {children}
+
+      {actionError && (
+        <div
+          role="alert"
+          className="fixed bottom-6 left-1/2 z-[5000] flex max-w-[90vw] -translate-x-1/2 items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-5 py-3 text-sm font-semibold text-rose-700 shadow-[0_8px_24px_rgba(15,23,42,0.18)]"
+        >
+          <span>{actionError}</span>
+
+          <button
+            type="button"
+            aria-label="Dismiss"
+            onClick={() => setActionError("")}
+            className="cursor-pointer border-none bg-transparent text-lg leading-none text-rose-700"
+          >
+            ×
+          </button>
+        </div>
+      )}
     </AppDataContext.Provider>
   );
 }

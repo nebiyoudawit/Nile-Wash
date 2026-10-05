@@ -38,7 +38,6 @@ export function LayoutWrapper({ page }) {
 
   const {
     orders,
-    addOrder,
     setOrderStatus: handleStatusChange,
     setOrdersStatus: handleBulkStatusChange,
     recordPayment: handlePaymentRecorded,
@@ -132,7 +131,6 @@ export function LayoutWrapper({ page }) {
 
           setNewOrderKey((k) => k + 1);
         }}
-        onOrderCreated={addOrder}
       />
 
       <PickupModal
@@ -149,8 +147,8 @@ export function LayoutWrapper({ page }) {
         isOpen={showTakePaymentModal}
         onClose={() => setShowTakePaymentModal(false)}
         orders={orders}
-        onPaymentRecorded={({ orderId, amount }) =>
-          handlePaymentRecorded(orderId, amount)
+        onPaymentRecorded={({ orderId, amount, method, bank }) =>
+          handlePaymentRecorded(orderId, amount, { method, bank })
         }
       />
     </Layout>

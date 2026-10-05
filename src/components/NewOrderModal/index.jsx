@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { useAppData } from "../../data/appDataContext";
 import { useAuth } from "../../auth/authContext";
-import { createCustomer, getCustomers } from "../../data/api";
+import { createCustomer, createOrder, getCustomers } from "../../data/api";
 import "./index.css";
 
 // ── Static data ────────────────────────────────────────────
@@ -54,25 +54,6 @@ const COLOR_PALETTE = [
       "linear-gradient(135deg,#dc2626 25%,#facc15 25%,#facc15 50%,#16a34a 50%,#16a34a 75%,#1d4ed8 75%)",
   },
 ];
-
-const BANKS = [
-  "CBE Birr",
-  "Telebirr",
-  "Zemen Bank",
-  "Dashen Bank",
-  "Abyssinia Bank",
-];
-
-// Random LS-### id that no existing order is using
-const generateOrderId = (takenIds = []) => {
-  let id;
-
-  do {
-    id = `LS-${String(Math.floor(Math.random() * 900) + 100)}`;
-  } while (takenIds.includes(id));
-
-  return id;
-};
 
 // ── Payment methods config ─────────────────────────────────
 
@@ -611,7 +592,10 @@ const FI_CLASS =
 export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
   // Items, services and the express rate come from Price Management
 
-  const { orders, pricing } = useAppData();
+  const { accounts, pricing, reloadOrders } = useAppData();
+
+  // The shop's own accounts, by name
+  const BANKS = accounts.map((a) => a.name);
   const { token } = useAuth();
 
   // Server message when the customer can't be found or saved
@@ -625,8 +609,6 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
   const SERVICES = pricing.services;
 
   const expressMultiplier = Number(pricing.expressMultiplier) || 1;
-
-  const takenIds = orders.map((o) => o.id);
 
   const [phoneSearch, setPhoneSearch] = useState("");
 
@@ -664,7 +646,8 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
   const [bankAmount, setBankAmount] = useState("");
 
-  const [orderId] = useState(() => generateOrderId(takenIds));
+  // The LS-0001 number comes from the server once the order is saved
+  const [orderId, setOrderId] = useState("");
 
   const [created, setCreated] = useState(false);
 
@@ -742,7 +725,11 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
   const customerPhone = selectedCustomer ? selectedCustomer.phone : newPhone;
 
-  const canCreate = customerName && orderLines.length > 0 && payMethod;
+  const canCreate =
+    customerName &&
+    orderLines.length > 0 &&
+    payMethod &&
+    (payMethod !== "bank" || selectedBank);
 
   const handleSearch = async () => {
     const q = phoneSearch.trim();
@@ -824,7 +811,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
   };
 
   const buildPrintOrder = () => ({
-    orderId,
+    orderId: orderId || "NOT SAVED",
     customerName,
     customerPhone,
     lines: orderLines,
@@ -845,37 +832,56 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
   const handleCreate = async () => {
     if (!canCreate) return;
 
-    // A customer typed in by hand is saved first, so they exist for next time
-    if (!selectedCustomer) {
-      setCustomerError("");
+    setCustomerError("");
 
-      try {
-        await createCustomer(token, { name: newName, phone: newPhone });
-      } catch (err) {
-        setCustomerError(err.message);
-        return;
+    try {
+      // A customer typed in by hand is saved first. They then count as
+      // selected, so trying again after an error doesn't add them twice.
+      let customer = selectedCustomer;
+
+      if (!customer) {
+        customer = await createCustomer(token, { name: newName, phone: newPhone });
+
+        setSearchResult(customer);
+        setSearchDone(true);
+        setSelectedCustomer(customer);
       }
+
+      const payment =
+        paidNow > 0
+          ? payMethod === "cash"
+            ? { method: "CASH", amount: paidNow }
+            : {
+                method: "TRANSFER",
+                accountId: accounts.find((a) => a.name === selectedBank)?.id,
+                amount: paidNow,
+              }
+          : undefined;
+
+      // Prices are worked out again on the server from the price list
+      const saved = await createOrder(token, {
+        customerId: customer.id,
+        serviceType: serviceType.toUpperCase(),
+        pickupDate: pickupDate || undefined,
+        lines: orderLines.map((line) => ({
+          itemId: line.itemId,
+          serviceId: line.serviceId,
+          quantity: line.qty,
+          color: line.colorLabel || undefined,
+          note: line.note || undefined,
+        })),
+        payment,
+      });
+
+      setOrderId(saved.id);
+      setPrintOrder({ ...buildPrintOrder(), orderId: saved.id });
+      setCreated(true);
+
+      reloadOrders().catch(() => {});
+      onOrderCreated?.(saved);
+    } catch (err) {
+      setCustomerError(err.message);
     }
-
-    setPrintOrder(buildPrintOrder());
-
-    setCreated(true);
-
-    onOrderCreated?.({
-      id: orderId,
-      customer: customerName,
-      phone: customerPhone,
-      items: orderLines.reduce((sum, line) => sum + line.qty, 0),
-      lines: orderLines,
-      subtotal,
-      serviceType,
-      total,
-      status: "new",
-      pickupDate,
-      payMethod,
-      paidNow,
-      balanceDue,
-    });
   };
 
   const handlePrintDirect = () => {
@@ -970,7 +976,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                 </h2>
 
                 <p className="mt-0.5 text-[0.8125rem] text-white/45">
-                  ID: {orderId}
+                  The order number is given when it is saved
                 </p>
               </div>
             </div>
@@ -1643,7 +1649,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                 disabled={!canCreate}
                 className={`flex items-center gap-2 rounded-[11px] px-6 py-[0.6875rem] font-['Plus_Jakarta_Sans',sans-serif] text-[0.9375rem] font-bold transition-all duration-200 ${canCreate ? "cursor-pointer border-none bg-gradient-to-br from-[#1D4771] to-[#54B6C3] text-white" : "cursor-not-allowed border-none bg-[#e2e8f0] text-[#94a3b8]"}`}
               >
-                <CheckCircle size={15} /> Create Order · {orderId}
+                <CheckCircle size={15} /> Create Order
               </button>
             </div>
           </div>
