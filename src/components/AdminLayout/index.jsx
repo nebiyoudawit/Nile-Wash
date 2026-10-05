@@ -36,7 +36,8 @@ export function AdminLayout({ children }) {
     { path: "/admin/reports", label: "Financial Reports", icon: FileText },
   ];
 
-  const isActive = (path) => location.pathname === path;
+  const isActive = (path) =>
+    location.pathname === path || location.pathname.startsWith(`${path}/`);
 
   // Logout asks first, in our own confirmation popup
   const handleLogout = () => {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import {
   Calendar,
   Download,
@@ -10,99 +11,13 @@ import {
   Filter,
   Search,
 } from "lucide-react";
+import { useAppData } from "../../../data/appDataContext";
+import {
+  amountOwed,
+  amountPaid,
+  dayFromToday,
+} from "../../../utils/orderHelpers";
 import "./index.css";
-
-// ── Mock data ──────────────────────────────────────────────
-const ORDERS = [
-  {
-    id: "LS-007",
-    customer: "Abebe Kebede",
-    phone: "+251 911 234 567",
-    status: "washing",
-    items: 5,
-    total: 241,
-    paid: 61,
-    due: 180,
-    date: "2026-02-18",
-  },
-  {
-    id: "LS-003",
-    customer: "Tigist Alemayehu",
-    phone: "+251 922 345 678",
-    status: "ready",
-    items: 2,
-    total: 240,
-    paid: 0,
-    due: 240,
-    date: "2026-02-18",
-  },
-  {
-    id: "LS-012",
-    customer: "Dawit Haile",
-    phone: "+251 933 456 789",
-    status: "new",
-    items: 3,
-    total: 180,
-    paid: 180,
-    due: 0,
-    date: "2026-02-18",
-  },
-  {
-    id: "LS-009",
-    customer: "Yonas Tesfaye",
-    phone: "+251 955 678 901",
-    status: "ready",
-    items: 4,
-    total: 918,
-    paid: 458,
-    due: 460,
-    date: "2026-02-17",
-  },
-  {
-    id: "LS-011",
-    customer: "Biruk Tadesse",
-    phone: "+251 977 890 123",
-    status: "delivered",
-    items: 1,
-    total: 135,
-    paid: 135,
-    due: 0,
-    date: "2026-02-17",
-  },
-  {
-    id: "LS-014",
-    customer: "Kedir Hussain",
-    phone: "+251 999 012 345",
-    status: "washing",
-    items: 2,
-    total: 200,
-    paid: 50,
-    due: 150,
-    date: "2026-02-16",
-  },
-  {
-    id: "LS-008",
-    customer: "Sara Bekele",
-    phone: "+251 944 567 890",
-    status: "delivered",
-    items: 6,
-    total: 450,
-    paid: 450,
-    due: 0,
-    date: "2026-02-16",
-  },
-  {
-    id: "LS-015",
-    customer: "Meron Tadesse",
-    phone: "+251 988 123 456",
-    status: "new",
-    items: 2,
-    total: 120,
-    paid: 60,
-    due: 60,
-    date: "2026-02-15",
-  },
-];
 
 const STATUS_META = {
   new: { label: "New", color: "#1e40af", bg: "#dbeafe" },
@@ -113,7 +28,21 @@ const STATUS_META = {
 };
 
 export function AllOrders() {
-  const [selectedDate, setSelectedDate] = useState("2026-02-18");
+  const navigate = useNavigate();
+
+  // Same orders the front desk works with. Orders without a stored date
+  // were taken today.
+  const { orders } = useAppData();
+  const today = dayFromToday(0);
+
+  const ORDERS = orders.map((o) => ({
+    ...o,
+    paid: amountPaid(o),
+    due: amountOwed(o),
+    date: o.date || today,
+  }));
+
+  const [selectedDate, setSelectedDate] = useState(today);
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedOrders, setSelectedOrders] = useState([]);
@@ -272,18 +201,25 @@ export function AllOrders() {
               </tr>
             </thead>
             <tbody>
-              {filteredOrders.map((order, i) => {
+              {filteredOrders.map((order) => {
                 const s = STATUS_META[order.status];
                 const isSelected = selectedOrders.includes(order.id);
                 return (
                   <tr
                     key={order.id}
                     className="all-orders-orders-table-tr-2 order-row"
-                    style={{ background: isSelected ? "#f0f9ff" : "white" }}
+                    style={{
+                      background: isSelected ? "#f0f9ff" : "white",
+                      cursor: "pointer",
+                    }}
+                    onClick={() => navigate(`/admin/orders/${order.id}`)}
                   >
                     <td className="all-orders-orders-table-td">
                       <button
-                        onClick={() => toggleOrder(order.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleOrder(order.id);
+                        }}
                         className="all-orders-orders-table-button"
                       >
                         {isSelected ? (

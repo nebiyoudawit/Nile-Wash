@@ -8,6 +8,7 @@ import {
   Users,
   Wallet,
   LogOut,
+  ShieldCheck,
   Menu,
   X,
   ChevronDown,
@@ -62,6 +63,7 @@ export function Layout({
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const userName = user?.name || "User";
+  const isAdmin = user?.role === "admin";
 
   const isActive = (path) => location.pathname === path;
 
@@ -177,6 +179,22 @@ export function Layout({
 
           {/* Footer */}
           <div className="px-4 py-6 border-t border-[#54b6c3]/20">
+            {isAdmin && (
+              <button
+                onClick={() => navigate("/admin/dashboard")}
+                className="
+                  flex items-center justify-center gap-2.5 w-full mb-3 px-4 py-3.5
+                  rounded-xl text-[0.9375rem] font-semibold text-[#54B6C3] cursor-pointer
+                  bg-[rgba(84,182,195,0.15)] border-[1.5px] border-[rgba(84,182,195,0.3)]
+                  transition-all duration-200 hover:bg-[rgba(84,182,195,0.25)]
+                  [&_svg]:w-[18px] [&_svg]:h-[18px]
+                "
+              >
+                <ShieldCheck />
+                Switch to Admin
+              </button>
+            )}
+
             <button
               onClick={handleLogout}
               className="
@@ -248,7 +266,13 @@ export function Layout({
 
             <div className="flex items-center gap-3 max-md:gap-2">
               <div className="relative">
-                <button className="user-menu-btn flex items-center gap-3 p-2 pr-3 border-none bg-transparent cursor-pointer rounded-xl transition-all duration-200 hover:bg-slate-100">
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={dropdownOpen}
+                  onClick={() => setDropdownOpen((open) => !open)}
+                  className="user-menu-btn flex items-center gap-3 p-2 pr-3 border-none bg-transparent cursor-pointer rounded-xl transition-all duration-200 hover:bg-slate-100"
+                >
                   <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1D4771] to-[#54B6C3] flex items-center justify-center text-white font-bold text-sm font-['Plus_Jakarta_Sans',sans-serif] shadow-[0_4px_12px_rgba(29,71,113,0.3)]">
                     {userName.charAt(0).toUpperCase()}
                   </div>
@@ -260,8 +284,53 @@ export function Layout({
                       {user?.role === "admin" ? "Administrator" : "Employee"}
                     </p>
                   </div>
-                  <ChevronDown className="w-4 h-4 text-slate-400 max-md:hidden" />
+                  <ChevronDown
+                    className={`w-4 h-4 text-slate-400 max-md:hidden transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`}
+                  />
                 </button>
+
+                {dropdownOpen && (
+                  <>
+                    {/* Click anywhere else to close */}
+                    <div
+                      className="fixed inset-0 z-40"
+                      onClick={() => setDropdownOpen(false)}
+                    />
+
+                    <div
+                      role="menu"
+                      className="absolute right-0 top-full mt-2 z-50 min-w-[200px] p-1.5 bg-white rounded-xl border border-slate-200 shadow-[0_10px_30px_rgba(15,23,42,0.12)]"
+                    >
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setDropdownOpen(false);
+                            navigate("/admin/dashboard");
+                          }}
+                          className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg border-none bg-transparent text-left text-sm font-medium text-slate-700 cursor-pointer transition-colors hover:bg-slate-100"
+                        >
+                          <ShieldCheck size={16} />
+                          Switch to Admin
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setDropdownOpen(false);
+                          handleLogout();
+                        }}
+                        className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg border-none bg-transparent text-left text-sm font-medium text-red-600 cursor-pointer transition-colors hover:bg-red-50"
+                      >
+                        <LogOut size={16} />
+                        Logout
+                      </button>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </header>

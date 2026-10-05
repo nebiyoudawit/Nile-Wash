@@ -6,6 +6,7 @@ import { LayoutWrapper } from "./components/LayoutWrapper";
 import { AdminLayout } from "./components/AdminLayout";
 import { AdminDashboard } from "./pages/Admin/Dashboard";
 import { AllOrders } from "./pages/Admin/AllOrders";
+import { AdminOrderDetails } from "./pages/Admin/OrderDetails";
 import { CashManagement } from "./pages/Admin/CashManagement";
 import { Pricing } from "./pages/Admin/Pricing";
 import { FinancialReports } from "./pages/Admin/FinancialReports";
@@ -55,6 +56,10 @@ const router = createBrowserRouter([
   {
     path: "/admin/orders",
     element: adminPage(<AllOrders />),
+  },
+  {
+    path: "/admin/orders/:id",
+    element: adminPage(<AdminOrderDetails />),
   },
   {
     path: "/admin/cash",
