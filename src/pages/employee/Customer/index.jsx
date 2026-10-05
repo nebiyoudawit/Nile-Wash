@@ -36,7 +36,12 @@ const STATUS_STYLES = {
   canceled: "bg-[#fee2e2] text-[#991b1b]",
 };
 
-export function Customer({ onOpenNewOrder, onPickupOrder }) {
+export function Customer({
+  orders = [],
+  onOpenNewOrder,
+  onPickupOrder,
+  onStatusChange,
+}) {
   const { user, token } = useAuth();
 
   const [customers, setCustomers] = useState([]);
@@ -421,11 +426,17 @@ export function Customer({ onOpenNewOrder, onPickupOrder }) {
                                           key={order.id}
                                           onClick={(e) => {
                                             e.stopPropagation();
-                                            setSelectedOrder({
-                                              ...order,
-                                              customer: customer.name,
-                                              phone: customer.phone,
-                                            });
+                                            // The full order (items, payments) is in the
+                                            // shared list; the summary is the fallback
+                                            setSelectedOrder(
+                                              orders.find(
+                                                (o) => o.id === order.id,
+                                              ) ?? {
+                                                ...order,
+                                                customer: customer.name,
+                                                phone: customer.phone,
+                                              },
+                                            );
                                           }}
                                           className="flex items-center justify-between px-4 py-3 bg-white rounded-[10px] border border-slate-200 cursor-pointer transition-all duration-150 hover:border-[#54B6C3] hover:shadow-[0_2px_8px_rgba(84,182,195,0.15)]"
                                         >
@@ -563,6 +574,7 @@ export function Customer({ onOpenNewOrder, onPickupOrder }) {
         isOpen={!!selectedOrder}
         onClose={() => setSelectedOrder(null)}
         order={selectedOrder}
+        onStatusChange={onStatusChange}
         onPickup={(order) => {
           setSelectedOrder(null);
           onPickupOrder?.(order);
