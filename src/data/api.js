@@ -175,3 +175,68 @@ export const setExpressMultiplier = (token, value) =>
     token,
     body: { value },
   });
+
+// ── Customers ──────────────────────────────────────────────
+
+const shortDate = (iso) =>
+  new Date(iso).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+
+// Turns a server customer into the shape the pages show.
+// `code` is the C001-style number; `id` stays the real database id.
+const toCustomer = (customer) => ({
+  id: customer.id,
+  code: `C${String(customer.id).padStart(3, "0")}`,
+  name: customer.name,
+  phone: customer.phone,
+  email: customer.email || "",
+  address: customer.address || "",
+  totalOrders: customer.totalOrders,
+  totalSpent: customer.totalSpent,
+  amountOwed: customer.amountOwed,
+  joinDate: shortDate(customer.createdAt),
+  orders: customer.orders.map((order) => ({
+    id: order.code,
+    items: order.items,
+    total: order.total,
+    status: order.status,
+    date: shortDate(order.createdAt),
+  })),
+});
+
+// Newest first. `search` matches part of a name or phone number.
+export const getCustomers = async (token, search = "") => {
+  const query = search ? `?search=${encodeURIComponent(search)}` : "";
+  const customers = await request(`/customers${query}`, { token });
+
+  return customers.map(toCustomer);
+};
+
+export const createCustomer = async (token, { name, phone, email, address }) =>
+  toCustomer(
+    await request("/customers", {
+      method: "POST",
+      token,
+      body: { name, phone, email, address },
+    }),
+  );
+
+export const updateCustomer = async (
+  token,
+  id,
+  { name, phone, email, address },
+) =>
+  toCustomer(
+    await request(`/customers/${id}`, {
+      method: "PATCH",
+      token,
+      body: { name, phone, email, address },
+    }),
+  );
+
+// Admins only, and never a customer who has orders
+export const deleteCustomer = (token, id) =>
+  request(`/customers/${id}`, { method: "DELETE", token });

@@ -18,21 +18,11 @@ import {
   Timer,
 } from "lucide-react";
 import { useAppData } from "../../data/appDataContext";
+import { useAuth } from "../../auth/authContext";
+import { createCustomer, getCustomers } from "../../data/api";
 import "./index.css";
 
 // ── Static data ────────────────────────────────────────────
-
-const EXISTING_CUSTOMERS = [
-  { id: "C001", name: "Abebe Kebede", phone: "0911234567" },
-
-  { id: "C002", name: "Tigist Alemayehu", phone: "+251 922 345 678" },
-
-  { id: "C003", name: "Dawit Haile", phone: "+251 933 456 789" },
-
-  { id: "C005", name: "Yonas Tesfaye", phone: "+251 955 678 901" },
-
-  { id: "C007", name: "Biruk Tadesse", phone: "+251 977 890 123" },
-];
 
 const COLOR_PALETTE = [
   { id: "white", label: "White", swatch: "#ffffff", border: "#cbd5e1" },
@@ -622,6 +612,10 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
   // Items, services and the express rate come from Price Management
 
   const { orders, pricing } = useAppData();
+  const { token } = useAuth();
+
+  // Server message when the customer can't be found or saved
+  const [customerError, setCustomerError] = useState("");
 
   // Items turned off in Price Management are hidden here; orders already
   // taken keep their own copy of the item name and price.
@@ -750,18 +744,22 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
   const canCreate = customerName && orderLines.length > 0 && payMethod;
 
-  const handleSearch = () => {
-    const q = phoneSearch.replace(/\s/g, "");
+  const handleSearch = async () => {
+    const q = phoneSearch.trim();
 
     if (!q) return;
 
-    const found = EXISTING_CUSTOMERS.find((c) =>
-      c.phone.replace(/\s/g, "").includes(q),
-    );
+    setCustomerError("");
 
-    setSearchResult(found || null);
+    try {
+      const [found] = await getCustomers(token, q);
 
-    setSearchDone(true);
+      setSearchResult(found || null);
+
+      setSearchDone(true);
+    } catch (err) {
+      setCustomerError(err.message);
+    }
   };
 
   const handleAddLine = () => {
@@ -844,8 +842,20 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
     expressMultiplier,
   });
 
-  const handleCreate = () => {
+  const handleCreate = async () => {
     if (!canCreate) return;
+
+    // A customer typed in by hand is saved first, so they exist for next time
+    if (!selectedCustomer) {
+      setCustomerError("");
+
+      try {
+        await createCustomer(token, { name: newName, phone: newPhone });
+      } catch (err) {
+        setCustomerError(err.message);
+        return;
+      }
+    }
 
     setPrintOrder(buildPrintOrder());
 
@@ -1595,7 +1605,9 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
           <div className="flex shrink-0 items-center justify-between border-t border-[#e2e8f0] bg-white px-8 py-[1.125rem]">
             <p className="text-sm text-[#94a3b8]">
-              {orderLines.length > 0 ? (
+              {customerError ? (
+                <strong className="text-red-600">{customerError}</strong>
+              ) : orderLines.length > 0 ? (
                 <>
                   <strong className="text-[#0f172a]">
                     {orderLines.length}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Search,
   Edit2,
@@ -20,185 +20,13 @@ import {
 import { OrderDetailsModal } from "../../../components/OrderDetailsModal";
 import { ConfirmDialog } from "../../../components/ConfirmDialog";
 import { useAuth } from "../../../auth/authContext";
+import {
+  createCustomer,
+  deleteCustomer,
+  getCustomers,
+  updateCustomer,
+} from "../../../data/api";
 import "./index.css";
-
-const MOCK_CUSTOMERS = [
-  {
-    id: "C001",
-    name: "Abebe Kebede",
-    phone: "+251 911 234 567",
-    email: "abebe@email.com",
-    address: "Bole, Addis Ababa",
-    totalOrders: 12,
-    totalSpent: 3450,
-    amountOwed: 180,
-    joinDate: "Jan 15, 2024",
-    orders: [
-      {
-        id: "LS-001",
-        items: 8,
-        total: 320,
-        date: "Feb 15, 2026",
-        status: "delivered",
-      },
-      {
-        id: "LS-007",
-        items: 5,
-        total: 180,
-        date: "Feb 10, 2026",
-        status: "ready",
-      },
-    ],
-  },
-  {
-    id: "C002",
-    name: "Tigist Alemayehu",
-    phone: "+251 922 345 678",
-    email: "tigist@email.com",
-    address: "Piazza, Addis Ababa",
-    totalOrders: 8,
-    totalSpent: 2100,
-    amountOwed: 240,
-    joinDate: "Feb 1, 2024",
-    orders: [
-      {
-        id: "LS-003",
-        items: 6,
-        total: 240,
-        date: "Feb 12, 2026",
-        status: "washing",
-      },
-    ],
-  },
-  {
-    id: "C003",
-    name: "Dawit Haile",
-    phone: "+251 933 456 789",
-    email: "dawit@email.com",
-    address: "Kazanchis, Addis Ababa",
-    totalOrders: 15,
-    totalSpent: 4200,
-    amountOwed: 0,
-    joinDate: "Dec 10, 2023",
-    orders: [
-      {
-        id: "LS-004",
-        items: 10,
-        total: 420,
-        date: "Feb 16, 2026",
-        status: "new",
-      },
-    ],
-  },
-  {
-    id: "C004",
-    name: "Sara Mulugeta",
-    phone: "+251 944 567 890",
-    email: "sara@email.com",
-    address: "CMC, Addis Ababa",
-    totalOrders: 5,
-    totalSpent: 1200,
-    amountOwed: 0,
-    joinDate: "Mar 5, 2024",
-    orders: [],
-  },
-  {
-    id: "C005",
-    name: "Yonas Tesfaye",
-    phone: "+251 955 678 901",
-    email: "yonas@email.com",
-    address: "Megenagna, Addis Ababa",
-    totalOrders: 20,
-    totalSpent: 6800,
-    amountOwed: 560,
-    joinDate: "Sep 20, 2023",
-    orders: [
-      {
-        id: "LS-009",
-        items: 12,
-        total: 560,
-        date: "Feb 17, 2026",
-        status: "new",
-      },
-    ],
-  },
-  {
-    id: "C006",
-    name: "Hana Girma",
-    phone: "+251 966 789 012",
-    email: "hana@email.com",
-    address: "Sarbet, Addis Ababa",
-    totalOrders: 3,
-    totalSpent: 680,
-    amountOwed: 0,
-    joinDate: "Jan 8, 2025",
-    orders: [],
-  },
-  {
-    id: "C007",
-    name: "Biruk Tadesse",
-    phone: "+251 977 890 123",
-    email: "biruk@email.com",
-    address: "Lideta, Addis Ababa",
-    totalOrders: 9,
-    totalSpent: 2750,
-    amountOwed: 150,
-    joinDate: "Jul 14, 2024",
-    orders: [
-      {
-        id: "LS-011",
-        items: 7,
-        total: 290,
-        date: "Feb 13, 2026",
-        status: "ready",
-      },
-    ],
-  },
-  {
-    id: "C008",
-    name: "Meron Bekele",
-    phone: "+251 988 901 234",
-    email: "meron@email.com",
-    address: "Gerji, Addis Ababa",
-    totalOrders: 6,
-    totalSpent: 1550,
-    amountOwed: 0,
-    joinDate: "Apr 22, 2024",
-    orders: [],
-  },
-  {
-    id: "C009",
-    name: "Kedir Hussain",
-    phone: "+251 999 012 345",
-    email: "kedir@email.com",
-    address: "Mexico, Addis Ababa",
-    totalOrders: 11,
-    totalSpent: 3100,
-    amountOwed: 150,
-    joinDate: "Nov 3, 2023",
-    orders: [
-      {
-        id: "LS-014",
-        items: 4,
-        total: 160,
-        date: "Feb 14, 2026",
-        status: "washing",
-      },
-    ],
-  },
-  {
-    id: "C010",
-    name: "Liya Solomon",
-    phone: "+251 900 123 456",
-    email: "liya@email.com",
-    address: "Ayat, Addis Ababa",
-    totalOrders: 4,
-    totalSpent: 920,
-    amountOwed: 0,
-    joinDate: "Jun 18, 2024",
-    orders: [],
-  },
-];
 
 const STATUS_STYLES = {
   new: "bg-[#dbeafe] text-[#1e40af]",
@@ -208,12 +36,20 @@ const STATUS_STYLES = {
   canceled: "bg-[#fee2e2] text-[#991b1b]",
 };
 
-export function Customer({
-  customers: propCustomers,
-  onOpenNewOrder,
-  onPickupOrder,
-}) {
-  const [customers, setCustomers] = useState(propCustomers || MOCK_CUSTOMERS);
+export function Customer({ onOpenNewOrder, onPickupOrder }) {
+  const { user, token } = useAuth();
+
+  const [customers, setCustomers] = useState([]);
+
+  // Server message shown on the page (loading, deleting) or in the open form
+  const [pageError, setPageError] = useState("");
+  const [formError, setFormError] = useState("");
+
+  useEffect(() => {
+    getCustomers(token)
+      .then(setCustomers)
+      .catch((err) => setPageError(err.message));
+  }, [token]);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [expandedRow, setExpandedRow] = useState(null);
@@ -227,7 +63,7 @@ export function Customer({
     (c) =>
       c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.phone.includes(searchQuery) ||
-      c.id.toLowerCase().includes(searchQuery.toLowerCase()),
+      c.code.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const totalPages = Math.ceil(filtered.length / itemsPerPage);
@@ -239,7 +75,6 @@ export function Customer({
   const toggleRow = (id) => setExpandedRow(expandedRow === id ? null : id);
 
   // Only admins can delete a customer, and never one who has orders
-  const { user } = useAuth();
   const isAdmin = user?.role === "admin";
 
   const hasOrders = (customer) =>
@@ -250,15 +85,52 @@ export function Customer({
 
   const handleDelete = (id) => setDeleteCustomerId(id);
 
-  const confirmDelete = () => {
-    setCustomers(customers.filter((c) => c.id !== deleteCustomerId));
-    if (expandedRow === deleteCustomerId) setExpandedRow(null);
+  const confirmDelete = async () => {
+    const id = deleteCustomerId;
+
     setDeleteCustomerId(null);
+    setPageError("");
+
+    try {
+      await deleteCustomer(token, id);
+
+      setCustomers((prev) => prev.filter((c) => c.id !== id));
+      if (expandedRow === id) setExpandedRow(null);
+    } catch (err) {
+      setPageError(err.message);
+    }
   };
 
-  const handleSaveEdit = (updated) => {
-    setCustomers(customers.map((c) => (c.id === updated.id ? updated : c)));
+  const handleSaveEdit = async (updated) => {
+    setFormError("");
+
+    try {
+      const saved = await updateCustomer(token, updated.id, updated);
+
+      setCustomers((prev) => prev.map((c) => (c.id === saved.id ? saved : c)));
+      setEditingCustomer(null);
+    } catch (err) {
+      setFormError(err.message);
+    }
+  };
+
+  const handleAdd = async (data) => {
+    setFormError("");
+
+    try {
+      const added = await createCustomer(token, data);
+
+      setCustomers((prev) => [added, ...prev]);
+      setShowAddModal(false);
+    } catch (err) {
+      setFormError(err.message);
+    }
+  };
+
+  const closeForm = () => {
+    setFormError("");
     setEditingCustomer(null);
+    setShowAddModal(false);
   };
 
   return (
@@ -298,6 +170,12 @@ export function Customer({
           />
         </div>
       </div>
+
+      {pageError && (
+        <p className="mb-5 rounded-[10px] border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700">
+          {pageError}
+        </p>
+      )}
 
       {/* ── Table ── */}
       <div className="bg-white rounded-[20px] border border-slate-200 overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
@@ -367,7 +245,7 @@ export function Customer({
                               {customer.name}
                             </p>
                             <p className="text-[0.8rem] text-slate-400">
-                              {customer.id}
+                              {customer.code}
                             </p>
                           </div>
                         </div>
@@ -495,8 +373,8 @@ export function Customer({
                                 </p>
                                 <div className="flex flex-col gap-2.5">
                                   {[
-                                    { Icon: Mail, text: customer.email },
-                                    { Icon: MapPin, text: customer.address },
+                                    { Icon: Mail, text: customer.email || "No email" },
+                                    { Icon: MapPin, text: customer.address || "No address" },
                                     {
                                       Icon: Calendar,
                                       text: `Member since ${customer.joinDate}`,
@@ -650,7 +528,8 @@ export function Customer({
         <CustomerFormModal
           title="Edit Customer"
           initialData={editingCustomer}
-          onClose={() => setEditingCustomer(null)}
+          error={formError}
+          onClose={closeForm}
           onSubmit={handleSaveEdit}
           submitLabel="Save Changes"
         />
@@ -661,27 +540,9 @@ export function Customer({
         <CustomerFormModal
           title="Add New Customer"
           initialData={{ name: "", phone: "", email: "", address: "" }}
-          onClose={() => setShowAddModal(false)}
-          onSubmit={(data) => {
-            setCustomers((prev) => [
-              ...prev,
-              {
-                ...data,
-                id: `C${String(prev.length + 1).padStart(3, "0")}`,
-                totalOrders: 0,
-                totalSpent: 0,
-                amountOwed: 0,
-                joinDate: new Date().toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                }),
-                lastOrder: "Never",
-                orders: [],
-              },
-            ]);
-            setShowAddModal(false);
-          }}
+          error={formError}
+          onClose={closeForm}
+          onSubmit={handleAdd}
           submitLabel="Add Customer"
           isNew
         />
@@ -714,6 +575,7 @@ export function Customer({
 function CustomerFormModal({
   title,
   initialData,
+  error,
   onClose,
   onSubmit,
   submitLabel,
@@ -794,6 +656,12 @@ function CustomerFormModal({
               />
             </div>
           ))}
+
+          {error && (
+            <p className="rounded-[10px] border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700">
+              {error}
+            </p>
+          )}
         </div>
 
         {/* Footer */}

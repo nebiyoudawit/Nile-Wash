@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import authRoutes from "./routes/auth.js";
+import customerRoutes from "./routes/customers.js";
 import itemRoutes from "./routes/items.js";
 import serviceRoutes from "./routes/services.js";
 import settingRoutes from "./routes/settings.js";
@@ -19,6 +20,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/items", itemRoutes);
 app.use("/api/services", serviceRoutes);
 app.use("/api/settings", settingRoutes);
+app.use("/api/customers", customerRoutes);
 
 // These two must stay last: unknown /api URLs, then any thrown error
 app.use("/api", notFound);

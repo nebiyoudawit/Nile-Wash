@@ -9,7 +9,12 @@ export function notFound(req, res) {
 export function errorHandler(err, req, res, next) {
   // Prisma: a unique column (like an item name) already has this value
   if (err.code === "P2002") {
-    return res.status(409).json({ error: "That name is already used." });
+    // Which column clashed. Where Prisma puts it depends on the database driver.
+    const constraint = err.meta?.driverAdapterError?.cause?.constraint;
+    const target = err.meta?.target ?? constraint?.fields ?? constraint?.index ?? "";
+    const field = String(target).includes("phone") ? "phone number" : "name";
+
+    return res.status(409).json({ error: `That ${field} is already used.` });
   }
 
   // Prisma: the row to update doesn't exist
