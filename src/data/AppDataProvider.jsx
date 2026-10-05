@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AppDataContext } from "./appDataContext";
-import { getInitialOrders, getInitialPricing } from "./api";
+import { getInitialOrders, getPricing } from "./api";
+import { useAuth } from "../auth/authContext";
+
+const EMPTY_PRICING = { items: [], services: [], expressMultiplier: 1 };
 
 const currentTime = () =>
   new Date().toLocaleTimeString("en-US", {
@@ -10,7 +13,29 @@ const currentTime = () =>
 
 export function AppDataProvider({ children }) {
   const [orders, setOrders] = useState(getInitialOrders);
-  const [pricing, setPricing] = useState(getInitialPricing);
+  const { token } = useAuth();
+
+  // Items, services and the express rate come from the server.
+  // pricingVersion goes up on every load so the Pricing page can start fresh.
+  const [pricing, setPricing] = useState(EMPTY_PRICING);
+  const [pricingVersion, setPricingVersion] = useState(0);
+
+  // Resolves once the fresh pricing is in the store
+  const reloadPricing = useCallback(
+    () =>
+      getPricing(token).then((fresh) => {
+        setPricing(fresh);
+        setPricingVersion((v) => v + 1);
+      }),
+    [token],
+  );
+
+  useEffect(() => {
+    if (!token) return;
+
+    // A failed load leaves the lists empty until the next reload
+    reloadPricing().catch(() => {});
+  }, [token, reloadPricing]);
 
   // Takes what the New Order modal produces and puts it at the top of the list
   const addOrder = (created) => {
@@ -55,20 +80,17 @@ export function AppDataProvider({ children }) {
     );
   };
 
-  const updatePricing = (changes) => {
-    setPricing((prev) => ({ ...prev, ...changes }));
-  };
-
   return (
     <AppDataContext.Provider
       value={{
         orders,
         pricing,
+        pricingVersion,
+        reloadPricing,
         addOrder,
         setOrderStatus,
         setOrdersStatus,
         recordPayment,
-        updatePricing,
       }}
     >
       {children}

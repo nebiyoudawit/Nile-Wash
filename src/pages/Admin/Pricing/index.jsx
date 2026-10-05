@@ -13,15 +13,40 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { useAppData } from "../../../data/appDataContext";
+import { useAuth } from "../../../auth/authContext";
+import {
+  createItem,
+  setExpressMultiplier as saveExpressMultiplier,
+  updateItem,
+  updateService,
+} from "../../../data/api";
 import { ConfirmDialog } from "../../../components/ConfirmDialog";
 import "./index.css";
 
 const ITEMS_PER_PAGE = 5; // Pagination limit
 
+// Remounts the editor every time pricing is (re)loaded from the server,
+// so it always starts from what is really saved.
 export function Pricing() {
-  // Edits stay local until "Save" pushes them to the shared store,
-  // which is what the New Order modal prices from.
-  const { pricing, updatePricing } = useAppData();
+  const { pricingVersion } = useAppData();
+
+  // { type: "saved" | "error", text } shown in the header after a save
+  const [notice, setNotice] = useState(null);
+
+  return (
+    <PricingEditor
+      key={pricingVersion}
+      notice={notice}
+      onNotice={setNotice}
+    />
+  );
+}
+
+function PricingEditor({ notice, onNotice }) {
+  // Edits stay local until "Save" sends them to the server; the shared
+  // store then reloads, which is what the New Order modal prices from.
+  const { pricing, reloadPricing } = useAppData();
+  const { token } = useAuth();
 
   const [items, setItems] = useState(pricing.items);
   const [services, setServices] = useState(pricing.services);
@@ -38,7 +63,7 @@ export function Pricing() {
   const [newItemPrice, setNewItemPrice] = useState("");
 
   const [hasChanges, setHasChanges] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -76,9 +101,11 @@ export function Pricing() {
   const handleAddItem = () => {
     if (!newItemLabel || !newItemPrice) return;
     const newItem = {
-      id: newItemLabel.toLowerCase().replace(/\s+/g, "_"),
+      id: `new-${Date.now()}`,
+      isNew: true,
       label: newItemLabel,
       price: Number(newItemPrice),
+      active: true,
     };
     setItems([...items, newItem]);
     setNewItemLabel("");
@@ -106,19 +133,68 @@ export function Pricing() {
     setHasChanges(true);
   };
 
-  // Save all
-  const handleSaveAll = () => {
-    updatePricing({
-      items: items.map((i) => ({ ...i, price: Number(i.price) || 0 })),
-      services: services.map((s) => ({
-        ...s,
-        multiplier: Number(s.multiplier) || 1,
-      })),
-      expressMultiplier: Number(expressMultiplier) || 1,
-    });
-    setSaved(true);
-    setHasChanges(false);
-    setTimeout(() => setSaved(false), 3000);
+  // Save all: sends only what changed, then reloads from the server.
+  // If one request fails the rest are skipped and the page shows what
+  // was actually saved, with the server's message.
+  const handleSaveAll = async () => {
+    setSaving(true);
+
+    let error = null;
+
+    try {
+      for (const item of items) {
+        const price = Number(item.price);
+        const active = item.active !== false;
+
+        if (item.isNew) {
+          // Added and turned off again before saving: nothing to create
+          if (active) await createItem(token, { label: item.label, price });
+          continue;
+        }
+
+        const before = pricing.items.find((i) => i.id === item.id);
+        const changes = {};
+
+        if (item.label !== before.label) changes.label = item.label;
+        if (price !== before.price) changes.price = price;
+        if (active !== (before.active !== false)) changes.active = active;
+
+        if (Object.keys(changes).length > 0) {
+          await updateItem(token, item.id, changes);
+        }
+      }
+
+      for (const service of services) {
+        const multiplier = Number(service.multiplier);
+        const before = pricing.services.find((s) => s.id === service.id);
+        const changes = {};
+
+        if (service.label !== before.label) changes.label = service.label;
+        if (multiplier !== before.multiplier) changes.multiplier = multiplier;
+
+        if (Object.keys(changes).length > 0) {
+          await updateService(token, service.id, changes);
+        }
+      }
+
+      if (Number(expressMultiplier) !== pricing.expressMultiplier) {
+        await saveExpressMultiplier(token, Number(expressMultiplier));
+      }
+    } catch (err) {
+      error = err.message;
+    }
+
+    onNotice(
+      error
+        ? { type: "error", text: `Not everything was saved: ${error}` }
+        : { type: "saved", text: "Changes saved successfully!" },
+    );
+
+    try {
+      await reloadPricing();
+    } catch {
+      setSaving(false);
+    }
   };
 
   return (
@@ -134,17 +210,28 @@ export function Pricing() {
 
         {/* Save button */}
         {hasChanges && (
-          <button onClick={handleSaveAll} className="pricing-save-all-changes">
-            <Save size={18} /> Save All Changes
+          <button
+            onClick={handleSaveAll}
+            disabled={saving}
+            className="pricing-save-all-changes"
+          >
+            <Save size={18} /> {saving ? "Saving…" : "Save All Changes"}
           </button>
         )}
 
-        {saved && (
+        {!hasChanges && notice?.type === "saved" && (
           <div className="pricing-header-div">
             <CheckCircle size={18} className="pricing-header-icon" />
             <span className="pricing-changes-saved-successfully">
-              Changes saved successfully!
+              {notice.text}
             </span>
+          </div>
+        )}
+
+        {!hasChanges && notice?.type === "error" && (
+          <div className="pricing-header-div pricing-header-error">
+            <AlertCircle size={18} />
+            <span>{notice.text}</span>
           </div>
         )}
       </div>
@@ -250,6 +337,7 @@ export function Pricing() {
                   />
                   <input
                     type="number"
+                    min="1"
                     placeholder="Price"
                     value={newItemPrice}
                     onChange={(e) => setNewItemPrice(e.target.value)}
@@ -349,6 +437,7 @@ export function Pricing() {
                       />
                       <input
                         type="number"
+                        min="1"
                         value={editingItem.price}
                         onChange={(e) =>
                           setEditingItem({

@@ -713,9 +713,9 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
   if (!isOpen) return null;
 
-  const itemData = ITEMS.find((i) => i.id === selectedItem);
+  const itemData = ITEMS.find((i) => String(i.id) === selectedItem);
 
-  const serviceData = SERVICES.find((s) => s.id === selectedService);
+  const serviceData = SERVICES.find((s) => String(s.id) === selectedService);
 
   const unitPrice =
     itemData && serviceData
@@ -773,8 +773,8 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
     const idx = orderLines.findIndex(
       (l) =>
-        l.itemId === selectedItem &&
-        l.serviceId === selectedService &&
+        l.itemId === itemData.id &&
+        l.serviceId === serviceData.id &&
         (l.color || "") === (lineColor || "") &&
         (l.note || "") === (lineNote || ""),
     );
@@ -795,9 +795,9 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
         {
           id: Date.now(),
 
-          itemId: selectedItem,
+          itemId: itemData.id,
 
-          serviceId: selectedService,
+          serviceId: serviceData.id,
 
           itemLabel: itemData.label,
 

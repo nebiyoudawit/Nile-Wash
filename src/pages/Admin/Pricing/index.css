@@ -104,6 +104,14 @@
   gap: 0.625rem;
 }
 
+.pricing-header-error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
 .pricing-header-icon {
   color: #10b981;
 }

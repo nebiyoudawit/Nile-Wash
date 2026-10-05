@@ -85,28 +85,6 @@ const SAMPLE_ORDERS = [
   },
 ];
 
-const SAMPLE_PRICING = {
-  items: [
-    { id: "shirt", label: "Shirt", price: 35 },
-    { id: "trouser", label: "Trouser", price: 45 },
-    { id: "suit", label: "Suit", price: 120 },
-    { id: "dress", label: "Dress", price: 80 },
-    { id: "jacket", label: "Jacket", price: 90 },
-    { id: "blanket", label: "Blanket", price: 150 },
-    { id: "bedsheet", label: "Bed Sheet", price: 100 },
-    { id: "curtain", label: "Curtain", price: 130 },
-    { id: "towel", label: "Towel", price: 30 },
-    { id: "sweater", label: "Sweater", price: 55 },
-  ],
-  services: [
-    { id: "wash", label: "Wash & Fold", multiplier: 1.0 },
-    { id: "dryclean", label: "Dry Clean", multiplier: 1.5 },
-    { id: "iron", label: "Iron Only", multiplier: 0.6 },
-    { id: "wash_iron", label: "Wash & Iron", multiplier: 1.2 },
-  ],
-  expressMultiplier: 1.5,
-};
-
 const API_URL = import.meta.env.VITE_API_URL;
 
 // Sends a JSON request to the backend and returns the parsed answer.
@@ -135,15 +113,65 @@ const request = async (path, { method = "GET", body, token } = {}) => {
 
 export const getInitialOrders = () => SAMPLE_ORDERS.map((o) => ({ ...o }));
 
-export const getInitialPricing = () => ({
-  items: SAMPLE_PRICING.items.map((i) => ({ ...i })),
-  services: SAMPLE_PRICING.services.map((s) => ({ ...s })),
-  expressMultiplier: SAMPLE_PRICING.expressMultiplier,
-});
-
 // Resolves to { token, user }; throws when the login is wrong
 export const login = (username, password) =>
   request("/auth/login", { method: "POST", body: { username, password } });
 
 // Resolves to { user } for a token the server still accepts
 export const getMe = (token) => request("/auth/me", { token });
+
+// ── Pricing ────────────────────────────────────────────────
+// The server calls the display name "name"; the pages call it "label".
+
+const toItem = (item) => ({
+  id: item.id,
+  label: item.name,
+  price: item.price,
+  active: item.active,
+});
+
+const toService = (service) => ({
+  id: service.id,
+  label: service.name,
+  multiplier: service.multiplier,
+});
+
+// Resolves to { items, services, expressMultiplier }.
+// Admins get turned-off items too; everyone else only active ones.
+export const getPricing = async (token) => {
+  const [items, services, settings] = await Promise.all([
+    request("/items?all=true", { token }),
+    request("/services", { token }),
+    request("/settings", { token }),
+  ]);
+
+  return {
+    items: items.map(toItem),
+    services: services.map(toService),
+    expressMultiplier: settings.expressMultiplier,
+  };
+};
+
+export const createItem = (token, { label, price }) =>
+  request("/items", { method: "POST", token, body: { name: label, price } });
+
+export const updateItem = (token, id, { label, price, active }) =>
+  request(`/items/${id}`, {
+    method: "PATCH",
+    token,
+    body: { name: label, price, active },
+  });
+
+export const updateService = (token, id, { label, multiplier }) =>
+  request(`/services/${id}`, {
+    method: "PATCH",
+    token,
+    body: { name: label, multiplier },
+  });
+
+export const setExpressMultiplier = (token, value) =>
+  request("/settings/express-multiplier", {
+    method: "PUT",
+    token,
+    body: { value },
+  });
