@@ -424,6 +424,10 @@
 }
 
 .dropdown-item:hover {
+  background: #f1f5f9;
+}
+
+.dropdown-item.logout:hover {
   background: #fef2f2;
 }
 

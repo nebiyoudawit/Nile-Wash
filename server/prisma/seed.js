@@ -1,6 +1,7 @@
 // Fills the database with the starting data the app needs.
 // Run with: npx prisma db seed
-// Safe to run more than once: upsert updates a row if it exists, creates it if not.
+// Safe to run more than once: it only adds rows that are missing. Prices,
+// account numbers and passwords changed in the app are never overwritten.
 import bcrypt from "bcryptjs";
 import { prisma } from "../src/lib/prisma.js";
 
@@ -35,7 +36,7 @@ const accounts = [
 ];
 
 // The two logins. Same usernames and password as the current fake login.
-// Change the password after the first real login.
+// Change the password after the first real login (user menu > Change password).
 const users = [
   { name: "Owner", username: "Dagim", password: "123456", role: "ADMIN" },
   { name: "Front Desk", username: "Dolly", password: "123456", role: "EMPLOYEE" },
@@ -45,7 +46,7 @@ async function main() {
   for (const item of items) {
     await prisma.item.upsert({
       where: { name: item.name },
-      update: { price: item.price },
+      update: {},
       create: item,
     });
   }
@@ -53,7 +54,7 @@ async function main() {
   for (const service of services) {
     await prisma.service.upsert({
       where: { name: service.name },
-      update: { multiplier: service.multiplier },
+      update: {},
       create: service,
     });
   }
@@ -61,7 +62,7 @@ async function main() {
   for (const account of accounts) {
     await prisma.paymentAccount.upsert({
       where: { name: account.name },
-      update: account,
+      update: {},
       create: account,
     });
   }
@@ -70,7 +71,7 @@ async function main() {
     const passwordHash = await bcrypt.hash(password, 10);
     await prisma.user.upsert({
       where: { username: user.username },
-      update: { name: user.name, role: user.role },
+      update: {},
       create: { ...user, passwordHash },
     });
   }

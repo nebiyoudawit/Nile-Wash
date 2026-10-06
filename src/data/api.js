@@ -36,6 +36,13 @@ export const login = (username, password) =>
 // Resolves to { user } for a token the server still accepts
 export const getMe = (token) => request("/auth/me", { token });
 
+export const changePassword = (token, currentPassword, newPassword) =>
+  request("/auth/password", {
+    method: "POST",
+    token,
+    body: { currentPassword, newPassword },
+  });
+
 // ── Pricing ────────────────────────────────────────────────
 // The server calls the display name "name"; the pages call it "label".
 

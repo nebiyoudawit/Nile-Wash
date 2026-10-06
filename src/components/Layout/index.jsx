@@ -8,6 +8,7 @@ import {
   Users,
   Wallet,
   LogOut,
+  KeyRound,
   ShieldCheck,
   Menu,
   X,
@@ -20,6 +21,7 @@ import {
 import logo from "../../assets/Logo.png";
 import { useAuth } from "../../auth/authContext";
 import { ConfirmDialog } from "../ConfirmDialog";
+import { ChangePasswordModal } from "../ChangePasswordModal";
 import "./index.css";
 
 const menuItems = [
@@ -58,6 +60,7 @@ export function Layout({
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [showChangePassword, setShowChangePassword] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -321,6 +324,19 @@ export function Layout({
                         role="menuitem"
                         onClick={() => {
                           setDropdownOpen(false);
+                          setShowChangePassword(true);
+                        }}
+                        className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg border-none bg-transparent text-left text-sm font-medium text-slate-700 cursor-pointer transition-colors hover:bg-slate-100"
+                      >
+                        <KeyRound size={16} />
+                        Change password
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setDropdownOpen(false);
                           handleLogout();
                         }}
                         className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg border-none bg-transparent text-left text-sm font-medium text-red-600 cursor-pointer transition-colors hover:bg-red-50"
@@ -349,6 +365,10 @@ export function Layout({
         danger
         onConfirm={confirmLogout}
         onCancel={() => setShowLogoutConfirm(false)}
+      />
+      <ChangePasswordModal
+        open={showChangePassword}
+        onClose={() => setShowChangePassword(false)}
       />
     </>
   );

@@ -8,6 +8,7 @@ import {
   FileText,
   Users,
   LogOut,
+  KeyRound,
   Bell,
   Search,
   Menu,
@@ -17,6 +18,7 @@ import {
 import logoImg from "../../assets/Logo.png";
 import { useAuth } from "../../auth/authContext";
 import { ConfirmDialog } from "../ConfirmDialog";
+import { ChangePasswordModal } from "../ChangePasswordModal";
 import "./index.css";
 
 export function AdminLayout({ children }) {
@@ -27,6 +29,7 @@ export function AdminLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [showChangePassword, setShowChangePassword] = useState(false);
 
   const navItems = [
     { path: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -151,6 +154,16 @@ export function AdminLayout({ children }) {
                     />
                     <div className="user-dropdown">
                       <button
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          setShowChangePassword(true);
+                        }}
+                        className="dropdown-item"
+                      >
+                        <KeyRound size={16} />
+                        <span>Change password</span>
+                      </button>
+                      <button
                         onClick={handleLogout}
                         className="dropdown-item logout"
                       >
@@ -178,6 +191,10 @@ export function AdminLayout({ children }) {
         danger
         onConfirm={confirmLogout}
         onCancel={() => setShowLogoutConfirm(false)}
+      />
+      <ChangePasswordModal
+        open={showChangePassword}
+        onClose={() => setShowChangePassword(false)}
       />
     </>
   );
