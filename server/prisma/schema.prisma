@@ -45,6 +45,10 @@ model User {
   passwordHash String
   role         Role
   createdAt    DateTime @default(now())
+
+  drawersOpened   DrawerDay[]      @relation("DrawerOpenedBy")
+  drawersClosed   DrawerDay[]      @relation("DrawerClosedBy")
+  cashWithdrawals CashWithdrawal[]
 }
 
 model Customer {
@@ -160,12 +164,29 @@ model PaymentAccount {
 }
 
 model DrawerDay {
-  id             Int      @id @default(autoincrement())
-  date           DateTime @unique @db.Date
-  openingBalance Int
+  id             Int       @id @default(autoincrement())
+  date           DateTime  @unique @db.Date
+  openingBalance Int // carried over from the previous day's count, never typed (except day one)
   countedCash    Int?
-  reconciled     Boolean  @default(false)
-  createdAt      DateTime @default(now())
+  reconciled     Boolean   @default(false)
+  createdAt      DateTime  @default(now()) // when the day was opened
+  closedAt       DateTime?
+  openedById     Int?
+  openedBy       User?     @relation("DrawerOpenedBy", fields: [openedById], references: [id])
+  closedById     Int?
+  closedBy       User?     @relation("DrawerClosedBy", fields: [closedById], references: [id])
+}
+
+// Cash the owner takes out of the drawer (to the bank, for expenses, ...)
+model CashWithdrawal {
+  id        Int      @id @default(autoincrement())
+  amount    Int
+  note      String?
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 // ── Shop-wide settings ─────────────────────────────────────

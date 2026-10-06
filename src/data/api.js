@@ -273,21 +273,35 @@ export const getPaymentAccounts = (token) =>
   request("/payment-accounts", { token });
 
 // ── Cash drawer ────────────────────────────────────────────
-// A "day" from the server: { date, opened, openingBalance, countedCash,
-// reconciled, cashIn, transfers, transferTotal, total, expectedCash, difference }.
-// Today's also carries `payments`, the list of today's transactions.
+// A "day" from the server: { date, opened, openingBalance, openedBy,
+// countedCash, reconciled, closedBy, cashIn, transfers, transferTotal, total,
+// withdrawals, withdrawalTotal, expectedCash, difference }.
+// Today's also carries `payments` (today's transactions), `firstDay`,
+// `nextOpening` (what today would open with) and `pendingClose` (an earlier
+// day that was never counted).
 
 export const getDrawerToday = (token) => request("/drawer/today", { token });
 
+// The opening cash is carried over from the last count. A number is only
+// sent on the very first day, when there is nothing to carry over.
 export const openDrawer = (token, openingBalance) =>
-  request("/drawer/open", { method: "POST", token, body: { openingBalance } });
+  request("/drawer/open", {
+    method: "POST",
+    token,
+    body: openingBalance === undefined ? {} : { openingBalance },
+  });
 
-// Admin only: fixes a mistyped opening balance before the day is closed
-export const correctDrawerOpening = (token, openingBalance) =>
-  request("/drawer/today", { method: "PATCH", token, body: { openingBalance } });
-
+// Closes whichever day is still open, which may be yesterday's
 export const closeDrawer = (token, countedCash) =>
   request("/drawer/close", { method: "POST", token, body: { countedCash } });
+
+// Admin only: the owner taking cash out of the drawer
+export const takeCashOut = (token, amount, note) =>
+  request("/drawer/withdrawals", {
+    method: "POST",
+    token,
+    body: { amount, note },
+  });
 
 // Admin only. from and to are days like "2026-10-05"; newest day first.
 export const getDrawerDays = (token, from, to) =>

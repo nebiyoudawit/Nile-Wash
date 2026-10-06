@@ -21,7 +21,7 @@ import dashenLogo from "../../../assets/bank logos/dashen.png";
 import telebirrLogo from "../../../assets/bank logos/tele.png";
 import { useAuth } from "../../../auth/authContext";
 import { useAppData } from "../../../data/appDataContext";
-import { getDrawerToday, openDrawer } from "../../../data/api";
+import { closeDrawer, getDrawerToday, openDrawer } from "../../../data/api";
 import "./index.css";
 
 const PAYMENT_METHODS = [
@@ -145,15 +145,36 @@ export function Drawer() {
       .catch((err) => setError(err.message));
   }, [token]);
 
+  const [countInput, setCountInput] = useState("");
+
+  // The opening cash is carried over from the last count; a number is only
+  // typed on the very first day
   const handleOpenDrawer = async () => {
     setError("");
 
     try {
-      setDay(await openDrawer(token, Number(openingInput)));
+      setDay(
+        await openDrawer(token, day.firstDay ? Number(openingInput) : undefined),
+      );
     } catch (err) {
       setError(err.message);
     }
   };
+
+  // Closes whichever day is still open: today's, or one left open earlier
+  const handleCloseDrawer = async () => {
+    setError("");
+
+    try {
+      setDay(await closeDrawer(token, Number(countInput)));
+      setCountInput("");
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  // The day waiting to be counted, if any
+  const openDay = day.pendingClose || (day.opened && !day.reconciled ? day : null);
 
   const OPENING_CASH = day.openingBalance;
 
@@ -210,7 +231,8 @@ export function Drawer() {
   const cashTotal = transactions
     .filter((t) => t.method === "cash")
     .reduce((s, t) => s + t.amount, 0);
-  const expectedCash = OPENING_CASH + cashTotal;
+  // Opening + cash collected − cash the owner took out
+  const expectedCash = day.expectedCash ?? OPENING_CASH + cashTotal;
 
   const breakdown = [...PAYMENT_METHODS, OTHER_BANK].map((pm) => {
     const txns = transactions.filter((t) => t.method === pm.key);
@@ -250,37 +272,93 @@ export function Drawer() {
         </p>
       )}
 
-      {/* Asked once a day, before the first cash is counted */}
-      {!day.opened && !error && (
+      {/* Opening: once a day, with the cash carried over from the last count */}
+      {!day.opened && !day.pendingClose && !error && (
         <div className="mb-6 flex flex-wrap items-end gap-3 rounded-[20px] border border-amber-200 bg-amber-50 p-4 sm:p-5">
           <div className="min-w-0 flex-1">
             <p className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900">
               Today's drawer isn't open yet
             </p>
             <p className="text-sm text-slate-600">
-              Count the cash in the drawer and enter it to start the day.
+              {day.firstDay
+                ? "Count the cash in the drawer and enter it to start the first day."
+                : `It opens with ${(day.nextOpening ?? 0).toLocaleString()} Birr, carried over from the last count.`}
             </p>
           </div>
 
-          <input
-            id="drawer-opening-balance"
-            type="number"
-            min="0"
-            placeholder="Opening cash (Birr)"
-            value={openingInput}
-            onChange={(e) => setOpeningInput(e.target.value)}
-            className="w-48 rounded-[10px] border-2 border-slate-200 bg-white px-4 py-2.5 text-[0.9375rem] focus:border-[#54B6C3] focus:outline-none"
-          />
+          {day.firstDay && (
+            <input
+              id="drawer-opening-balance"
+              type="number"
+              min="0"
+              placeholder="Opening cash (Birr)"
+              value={openingInput}
+              onChange={(e) => setOpeningInput(e.target.value)}
+              className="w-48 rounded-[10px] border-2 border-slate-200 bg-white px-4 py-2.5 text-[0.9375rem] focus:border-[#54B6C3] focus:outline-none"
+            />
+          )}
 
           <button
             type="button"
             onClick={handleOpenDrawer}
-            disabled={openingInput === ""}
+            disabled={day.firstDay && openingInput === ""}
             className="cursor-pointer rounded-[10px] border-none bg-gradient-to-br from-[#1D4771] to-[#54B6C3] px-5 py-2.5 text-[0.9375rem] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
             Open drawer
           </button>
         </div>
+      )}
+
+      {/* Closing: count the cash for the day that is still open */}
+      {openDay && (
+        <div
+          className={`mb-6 flex flex-wrap items-end gap-3 rounded-[20px] border p-4 sm:p-5 ${
+            day.pendingClose
+              ? "border-rose-200 bg-rose-50"
+              : "border-slate-200 bg-white"
+          }`}
+        >
+          <div className="min-w-0 flex-1">
+            <p className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900">
+              {day.pendingClose
+                ? `The drawer for ${openDay.date} was never closed`
+                : "Close today's drawer"}
+            </p>
+            <p className="text-sm text-slate-600">
+              Count the cash and enter it. It should be{" "}
+              {openDay.expectedCash.toLocaleString()} Birr
+              {day.pendingClose ? ", and today can't open until this is done." : "."}
+            </p>
+          </div>
+
+          <input
+            id="drawer-counted-cash"
+            type="number"
+            min="0"
+            placeholder="Counted cash (Birr)"
+            value={countInput}
+            onChange={(e) => setCountInput(e.target.value)}
+            className="w-48 rounded-[10px] border-2 border-slate-200 bg-white px-4 py-2.5 text-[0.9375rem] focus:border-[#54B6C3] focus:outline-none"
+          />
+
+          <button
+            type="button"
+            onClick={handleCloseDrawer}
+            disabled={countInput === ""}
+            className="cursor-pointer rounded-[10px] border-none bg-gradient-to-br from-emerald-500 to-emerald-600 px-5 py-2.5 text-[0.9375rem] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Close drawer
+          </button>
+        </div>
+      )}
+
+      {day.reconciled && (
+        <p className="mb-6 rounded-[10px] border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700">
+          Today's drawer is closed. Counted {(day.countedCash ?? 0).toLocaleString()} Birr
+          {day.difference === 0
+            ? ", which matches."
+            : `, ${Math.abs(day.difference).toLocaleString()} Birr ${day.difference > 0 ? "over" : "short"}.`}
+        </p>
       )}
 
       {/* ── Top summary strip ── */}

@@ -17,10 +17,9 @@ import { useAuth } from "../../../auth/authContext";
 import { useAppData } from "../../../data/appDataContext";
 import {
   closeDrawer,
-  correctDrawerOpening,
   getDrawerDays,
   getDrawerToday,
-  openDrawer,
+  takeCashOut,
 } from "../../../data/api";
 import {
   amountOwed,
@@ -37,6 +36,9 @@ const EMPTY_DAY = {
   cashIn: 0,
   transferTotal: 0,
   total: 0,
+  withdrawals: [],
+  withdrawalTotal: 0,
+  expectedCash: 0,
   difference: null,
 };
 
@@ -104,10 +106,12 @@ export function CashManagement() {
   // Today's income against what was expected from orders due
   const incomeDifference = dailyData.actualEarnings - dailyData.expectedIncome;
 
-  const [editingOpening, setEditingOpening] = useState(false);
-  const [newOpening, setNewOpening] = useState(0);
   const [, setEditingCounted] = useState(false);
   const [countedAmount, setCountedAmount] = useState("");
+
+  // "Take cash out" form
+  const [withdrawAmount, setWithdrawAmount] = useState("");
+  const [withdrawNote, setWithdrawNote] = useState("");
 
   // Sends one change to the server and shows its message if it is refused
   const save = async (action) => {
@@ -121,14 +125,12 @@ export function CashManagement() {
     }
   };
 
-  // The first save of the day opens the drawer; later ones correct it
-  const handleSaveOpening = async () => {
-    await save(() =>
-      today.opened
-        ? correctDrawerOpening(token, Number(newOpening))
-        : openDrawer(token, Number(newOpening)),
-    );
-    setEditingOpening(false);
+  const handleTakeCashOut = async () => {
+    if (!withdrawAmount) return;
+
+    await save(() => takeCashOut(token, Number(withdrawAmount), withdrawNote));
+    setWithdrawAmount("");
+    setWithdrawNote("");
   };
 
   const handleReconcile = async () => {
@@ -160,7 +162,8 @@ export function CashManagement() {
       total: sumOf(block, "total"),
     }));
 
-  const expectedCash = dailyData.openingBalance + dailyData.cashCollected;
+  // Opening + cash collected − cash taken out, worked out by the server
+  const expectedCash = today.expectedCash;
 
   return (
     <div className="cash-management-page">
@@ -209,50 +212,16 @@ export function CashManagement() {
                     className="cash-management-opening-balance-icon"
                   />
                 </div>
-                {!editingOpening ? (
-                  <button
-                    onClick={() => {
-                      setEditingOpening(true);
-                      setNewOpening(dailyData.openingBalance);
-                    }}
-                    className="cash-management-opening-balance-button"
-                  >
-                    <Edit2 size={13} />
-                  </button>
-                ) : null}
               </div>
               <p className="cash-management-morning-opening">Morning Opening</p>
-              {!editingOpening ? (
-                <p className="cash-management-birr">
-                  {dailyData.openingBalance.toLocaleString()} Birr
-                </p>
-              ) : (
-                <div className="cash-management-opening-balance-div-3">
-                  <input
-                    type="number"
-                    value={newOpening}
-                    onChange={(e) => setNewOpening(Number(e.target.value))}
-                    className="cash-management-opening-balance-input"
-                    onFocus={(e) => (e.target.style.borderColor = "#54B6C3")}
-                    onBlur={(e) => (e.target.style.borderColor = "#e2e8f0")}
-                  />
-                  <button
-                    onClick={handleSaveOpening}
-                    className="cash-management-opening-balance-button-2"
-                  >
-                    <Save size={13} />
-                  </button>
-                  <button
-                    onClick={() => {
-                      setEditingOpening(false);
-                      setNewOpening(dailyData.openingBalance);
-                    }}
-                    className="cash-management-opening-balance-button-3"
-                  >
-                    <X size={13} />
-                  </button>
-                </div>
-              )}
+              <p className="cash-management-birr">
+                {dailyData.openingBalance.toLocaleString()} Birr
+              </p>
+              <p className="cash-management-from-orders-due">
+                {today.opened
+                  ? `Carried over · opened by ${today.openedBy ?? "staff"}`
+                  : "Not opened yet today"}
+              </p>
             </div>
 
             {/* Expected Income */}
@@ -405,6 +374,72 @@ export function CashManagement() {
             </div>
           </div>
 
+          {/* Take cash out (owner only) */}
+          <div className="cash-management-opening-balance">
+            <h3 className="cash-management-payment-breakdown">Take Cash Out</h3>
+
+            <div className="cash-management-withdraw-form">
+              <input
+                id="cash-withdraw-amount"
+                type="number"
+                min="1"
+                placeholder="Amount (Birr)"
+                value={withdrawAmount}
+                onChange={(e) => setWithdrawAmount(e.target.value)}
+                className="cash-management-end-of-day-input"
+              />
+              <input
+                id="cash-withdraw-note"
+                type="text"
+                placeholder="What for? (optional)"
+                value={withdrawNote}
+                onChange={(e) => setWithdrawNote(e.target.value)}
+                className="cash-management-end-of-day-input"
+              />
+              <button
+                onClick={handleTakeCashOut}
+                disabled={!withdrawAmount}
+                className="cash-management-record-cash-count"
+                style={{
+                  background: withdrawAmount
+                    ? "linear-gradient(135deg,#1D4771,#54B6C3)"
+                    : "#e2e8f0",
+                  color: withdrawAmount ? "white" : "#94a3b8",
+                  cursor: withdrawAmount ? "pointer" : "not-allowed",
+                }}
+              >
+                Take out
+              </button>
+            </div>
+
+            {today.withdrawals.length > 0 && (
+              <div className="cash-management-outstanding-orders-div">
+                {today.withdrawals.map((w) => (
+                  <div
+                    key={w.id}
+                    className="cash-management-outstanding-orders-div-2"
+                  >
+                    <div>
+                      <p className="cash-management-outstanding-orders-p">
+                        {w.note || "Cash taken out"}
+                      </p>
+                      <p className="cash-management-outstanding-orders-p-2">
+                        {w.by ?? "Owner"} ·{" "}
+                        {new Date(w.createdAt).toLocaleTimeString("en-US", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </p>
+                    </div>
+                    <span className="cash-management-birr-7">
+                      −{w.amount.toLocaleString()} Birr
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           {/* End of Day Reconciliation */}
           <div className="cash-management-opening-balance">
             <h3 className="cash-management-end-of-day">
@@ -431,6 +466,16 @@ export function CashManagement() {
                       +{dailyData.cashCollected.toLocaleString()} Birr
                     </span>
                   </div>
+                  {today.withdrawalTotal > 0 && (
+                    <div className="cash-management-end-of-day-div-2">
+                      <span className="cash-management-track-cash-flow">
+                        − Cash Taken Out
+                      </span>
+                      <span className="cash-management-birr-8">
+                        −{today.withdrawalTotal.toLocaleString()} Birr
+                      </span>
+                    </div>
+                  )}
                   <div className="cash-management-end-of-day-div-3" />
                   <div className="cash-management-end-of-day-div-4">
                     <span className="cash-management-expected-in-drawer">
@@ -513,6 +558,7 @@ export function CashManagement() {
                       }}
                     >
                       Reconciliation completed
+                      {today.closedBy ? ` by ${today.closedBy}` : ""}
                     </p>
                   </div>
                 </div>

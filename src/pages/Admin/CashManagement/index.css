@@ -563,3 +563,16 @@
   font-weight: 600;
   font-size: 0.9375rem;
 }
+
+.cash-management-withdraw-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.cash-management-withdraw-form .cash-management-end-of-day-input {
+  flex: 1 1 160px;
+  min-width: 0;
+}
