@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   X,
   Search,
@@ -67,6 +67,17 @@ const inputBase =
   "text-[0.9375rem] font-['Inter',sans-serif] bg-white outline-none transition-[border-color,box-shadow] duration-200 " +
   "focus:border-[#54B6C3] focus:shadow-[0_0_0_3px_rgba(84,182,195,0.12)] box-border";
 
+const SectionHead = ({ icon, text }) => (
+  <div className="flex items-center gap-2 mb-4">
+    <div className="w-[26px] h-[26px] rounded-[7px] bg-[linear-gradient(135deg,#1D4771,#54B6C3)] flex items-center justify-center">
+      {icon}
+    </div>
+    <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[0.8125rem] text-slate-900 uppercase tracking-[0.07em]">
+      {text}
+    </span>
+  </div>
+);
+
 export function TakePaymentModal({
   isOpen,
   onClose,
@@ -88,12 +99,17 @@ export function TakePaymentModal({
   const [selectedBank, setSelectedBank] = useState("");
   const [bankAmount, setBankAmount] = useState("");
 
-  useEffect(() => {
+  // When the parent hands over a different order, jump straight to it
+  const [lastPreselected, setLastPreselected] = useState(preselectedOrder);
+
+  if (preselectedOrder !== lastPreselected) {
+    setLastPreselected(preselectedOrder);
+
     if (preselectedOrder) {
       setSelectedOrder(preselectedOrder);
       setScreen("main");
     }
-  }, [preselectedOrder]);
+  }
 
   const resetAll = () => {
     setScreen(preselectedOrder ? "main" : "search");
@@ -177,17 +193,6 @@ export function TakePaymentModal({
 
     setScreen("done");
   };
-
-  const SectionHead = ({ icon, text }) => (
-    <div className="flex items-center gap-2 mb-4">
-      <div className="w-[26px] h-[26px] rounded-[7px] bg-[linear-gradient(135deg,#1D4771,#54B6C3)] flex items-center justify-center">
-        {icon}
-      </div>
-      <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[0.8125rem] text-slate-900 uppercase tracking-[0.07em]">
-        {text}
-      </span>
-    </div>
-  );
 
   const showBackArrow = screen === "main" && !preselectedOrder;
 

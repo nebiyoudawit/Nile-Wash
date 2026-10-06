@@ -160,6 +160,9 @@ const FI_CLASS =
 
 // ── Main Modal ─────────────────────────────────────────────
 
+// Local ids for the lines on screen; the server gives the real ones
+let nextLineId = 1;
+
 export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
   // Items, services and the express rate come from Price Management
 
@@ -349,7 +352,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
       setOrderLines([
         ...orderLines,
         {
-          id: Date.now(),
+          id: nextLineId++,
 
           itemId: itemData.id,
 

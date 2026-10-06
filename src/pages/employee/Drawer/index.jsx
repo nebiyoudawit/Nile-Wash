@@ -213,7 +213,7 @@ export function Drawer() {
       textArea.remove();
       setCopiedKey(key);
       setTimeout(() => setCopiedKey(null), 1800);
-    } catch (err) {
+    } catch {
       console.error("Failed to copy");
       textArea.remove();
     }

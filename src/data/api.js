@@ -377,10 +377,11 @@ export const downloadReportExcel = async (token, from, to) => {
 
 // The latest order events, worded for the "Recent Activity" list.
 // kind is "new", "delivered", "canceled" or "status".
-export const getRecentActivity = async (token) => {
-  const changes = await request("/reports/activity", { token });
+// Resolves to { items, page, totalPages }; page 1 is the newest.
+export const getRecentActivity = async (token, page = 1) => {
+  const result = await request(`/reports/activity?page=${page}`, { token });
 
-  return changes.map((change) => {
+  const items = result.items.map((change) => {
     const status = change.toStatus.toLowerCase();
     const kind =
       change.fromStatus === null
@@ -398,4 +399,6 @@ export const getRecentActivity = async (token) => {
 
     return { id: change.id, kind, message, time: timeAgo(change.changedAt) };
   });
+
+  return { items, page: result.page, totalPages: result.totalPages };
 };

@@ -304,19 +304,30 @@ export async function getFinancial(req, res) {
   });
 }
 
-// GET /api/reports/activity  (any signed-in user)  ->  the last 8 status changes
+const ACTIVITY_PAGE_SIZE = 8;
+
+// GET /api/reports/activity?page=1  (any signed-in user)
+//   ->  { items, page, totalPages, total }, newest status changes first
 // Feeds "Recent Activity" on the front desk's dashboard.
 export async function getActivity(req, res) {
+  const asked = Number(req.query.page);
+  const total = await prisma.orderStatusChange.count();
+  const totalPages = Math.max(1, Math.ceil(total / ACTIVITY_PAGE_SIZE));
+
+  // A page that isn't a number counts as the first; one past the end as the last
+  const page = Number.isInteger(asked) && asked > 0 ? Math.min(asked, totalPages) : 1;
+
   const changes = await prisma.orderStatusChange.findMany({
-    orderBy: { changedAt: "desc" },
-    take: 8,
+    orderBy: [{ changedAt: "desc" }, { id: "desc" }],
+    skip: (page - 1) * ACTIVITY_PAGE_SIZE,
+    take: ACTIVITY_PAGE_SIZE,
     include: {
       order: { select: { code: true, customer: { select: { name: true } } } },
     },
   });
 
-  res.json(
-    changes.map((entry) => ({
+  res.json({
+    items: changes.map((entry) => ({
       id: entry.id,
       orderCode: entry.order.code,
       customerName: entry.order.customer.name,
@@ -324,5 +335,8 @@ export async function getActivity(req, res) {
       toStatus: entry.toStatus,
       changedAt: entry.changedAt,
     })),
-  );
+    page,
+    totalPages,
+    total,
+  });
 }

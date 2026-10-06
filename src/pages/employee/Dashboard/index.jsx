@@ -60,10 +60,6 @@ export function Dashboard({
   const [showOrderDetailsModal, setShowOrderDetailsModal] = useState(false);
 
 
-  useEffect(() => {
-    if (propOrders) setLocalOrders(propOrders);
-  }, [propOrders]);
-
   // Prefer parent-provided orders, fall back to local
 
   const orders = propOrders ?? localOrders;
@@ -141,12 +137,26 @@ export function Dashboard({
   // The latest order events from the server; refreshed whenever orders change
   const { token } = useAuth();
   const [activity, setActivity] = useState([]);
+  const [activityPage, setActivityPage] = useState(1);
+  const [activityPages, setActivityPages] = useState(1);
 
   useEffect(() => {
-    getRecentActivity(token)
-      .then(setActivity)
+    let ignore = false;
+
+    getRecentActivity(token, activityPage)
+      .then((result) => {
+        if (ignore) return;
+        setActivity(result.items);
+        setActivityPages(result.totalPages);
+        // The server answers with the last page when asked for one past the end
+        setActivityPage(result.page);
+      })
       .catch(() => {});
-  }, [token, propOrders]);
+
+    return () => {
+      ignore = true;
+    };
+  }, [token, propOrders, activityPage]);
 
   const recentActivities = activity.map((entry) => ({
     ...entry,
@@ -436,9 +446,11 @@ export function Dashboard({
             Recent Activity
           </h2>
 
-          <span className="text-xs text-slate-400 font-medium">
-            Last updated: just now
-          </span>
+          {activityPage === 1 && (
+            <span className="text-xs text-slate-400 font-medium">
+              Last updated: just now
+            </span>
+          )}
         </div>
 
         <div className="flex flex-col gap-5">
@@ -481,6 +493,32 @@ export function Dashboard({
             );
           })}
         </div>
+
+        {activityPages > 1 && (
+          <div className="flex justify-between items-center mt-6 px-2">
+            <button
+              onClick={() => setActivityPage(activityPage - 1)}
+              disabled={activityPage === 1}
+              aria-label="Newer activity"
+              className="p-2.5 bg-white border-2 border-slate-200 rounded-[10px] cursor-pointer transition-all duration-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <ChevronLeft size={18} />
+            </button>
+
+            <span className="text-sm text-slate-500 font-medium">
+              Page {activityPage} of {activityPages}
+            </span>
+
+            <button
+              onClick={() => setActivityPage(activityPage + 1)}
+              disabled={activityPage === activityPages}
+              aria-label="Older activity"
+              className="p-2.5 bg-white border-2 border-slate-200 rounded-[10px] cursor-pointer transition-all duration-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        )}
       </div>
 
       <OrderDetailsModal

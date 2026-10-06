@@ -115,11 +115,8 @@ export function LayoutWrapper({ page }) {
 
   return (
     <Layout
-      orders={orders}
-      onStatusChange={handleStatusChange}
       onOpenNewOrder={() => setShowNewOrderModal(true)}
       onOpenPickup={() => setShowPickupModal(true)}
-      onOpenTakePayment={() => setShowTakePaymentModal(true)}
     >
       {renderPage()}
 

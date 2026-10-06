@@ -52,11 +52,8 @@ const menuItems = [
 
 export function Layout({
   children,
-  orders,
-  onStatusChange,
   onOpenNewOrder,
   onOpenPickup,
-  onOpenTakePayment,
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
