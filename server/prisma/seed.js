@@ -28,11 +28,11 @@ const services = [
 
 // From the Drawer page. Replace the numbers with the shop's real ones.
 const accounts = [
-  { name: "Telebirr", type: "PHONE", number: "+251 911 234 567", holderName: "Nile Wash" },
+  { name: "Telebirr", type: "PHONE", number: "09799668808", holderName: "Nile Wash" },
   { name: "CBE Birr", type: "ACCOUNT", number: "1000 4567 8901 2345", holderName: "Nile Wash PLC" },
-  { name: "Zemen Bank", type: "ACCOUNT", number: "0123 4567 8901", holderName: "Nile Wash PLC" },
-  { name: "Dashen Bank", type: "ACCOUNT", number: "0112 2334 4556", holderName: "Nile Wash PLC" },
-  { name: "Abyssinia", type: "ACCOUNT", number: "1234 5678 9012", holderName: "Nile Wash PLC" },
+  { name: "Zemen Bank", type: "ACCOUNT", number: "54223 3242 2341", holderName: "Nile Wash PLC" },
+  { name: "Dashen Bank", type: "ACCOUNT", number: "0112 27823 4556", holderName: "Nile Wash PLC" },
+  { name: "Abyssinia", type: "ACCOUNT", number: "97657676", holderName: "Nile Wash PLC" },
 ];
 
 // The two logins. Same usernames and password as the current fake login.
