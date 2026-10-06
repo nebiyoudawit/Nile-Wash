@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { CheckCircle, KeyRound } from "lucide-react";
 import { useAuth } from "../../auth/authContext";
 import { changePassword } from "../../data/api";
+import { t } from "../../i18n";
 
 const MIN_PASSWORD = 8;
 
@@ -41,10 +42,10 @@ function ChangePasswordForm({ onClose }) {
     e.preventDefault();
 
     if (next.length < MIN_PASSWORD) {
-      return setError(`The new password must be at least ${MIN_PASSWORD} characters.`);
+      return setError(t("The new password must be at least {n} characters.", { n: MIN_PASSWORD }));
     }
     if (next !== repeat) {
-      return setError("The two new passwords don't match.");
+      return setError(t("The two new passwords don't match."));
     }
 
     setError("");
@@ -54,7 +55,7 @@ function ChangePasswordForm({ onClose }) {
       await changePassword(token, current, next);
       setDone(true);
     } catch (err) {
-      setError(err.message);
+      setError(t(err.message));
     } finally {
       setSaving(false);
     }
@@ -83,13 +84,13 @@ function ChangePasswordForm({ onClose }) {
             id="change-password-title"
             className="font-['Plus_Jakarta_Sans',sans-serif] text-lg font-bold text-slate-900 mb-1 text-center"
           >
-            {done ? "Password changed" : "Change password"}
+            {done ? t("Password changed") : t("Change password")}
           </h3>
 
           {done ? (
             <>
               <p className="text-sm text-slate-500 text-center">
-                Use the new password the next time you sign in.
+                {t("Use the new password the next time you sign in.")}
               </p>
               <button
                 type="button"
@@ -97,13 +98,13 @@ function ChangePasswordForm({ onClose }) {
                 onClick={onClose}
                 className="mt-6 w-full px-4 py-2.5 rounded-xl text-sm font-semibold text-white border-none cursor-pointer bg-gradient-to-br from-[#1D4771] to-[#54B6C3] shadow-[0_4px_12px_rgba(29,71,113,0.3)]"
               >
-                Done
+                {t("Done")}
               </button>
             </>
           ) : (
             <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3">
               <label className="text-xs font-semibold text-slate-600">
-                Current password
+                {t("Current password")}
                 <input
                   type="password"
                   autoFocus
@@ -116,7 +117,7 @@ function ChangePasswordForm({ onClose }) {
               </label>
 
               <label className="text-xs font-semibold text-slate-600">
-                New password
+                {t("New password")}
                 <input
                   type="password"
                   required
@@ -128,7 +129,7 @@ function ChangePasswordForm({ onClose }) {
               </label>
 
               <label className="text-xs font-semibold text-slate-600">
-                Repeat new password
+                {t("Repeat new password")}
                 <input
                   type="password"
                   required
@@ -151,7 +152,7 @@ function ChangePasswordForm({ onClose }) {
                   onClick={onClose}
                   className="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-white border-2 border-slate-200 cursor-pointer transition-colors hover:bg-slate-50"
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
 
                 <button
@@ -159,7 +160,7 @@ function ChangePasswordForm({ onClose }) {
                   disabled={saving}
                   className="px-4 py-2.5 rounded-xl text-sm font-semibold text-white border-none cursor-pointer bg-gradient-to-br from-[#1D4771] to-[#54B6C3] shadow-[0_4px_12px_rgba(29,71,113,0.3)] disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  {saving ? "Saving..." : "Save"}
+                  {saving ? t("Saving...") : t("Save")}
                 </button>
               </div>
             </form>

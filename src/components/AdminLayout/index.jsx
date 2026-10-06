@@ -19,7 +19,9 @@ import logoImg from "../../assets/Logo.png";
 import { useAuth } from "../../auth/authContext";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { ChangePasswordModal } from "../ChangePasswordModal";
+import { LanguageSwitch } from "../LanguageSwitch";
 import "./index.css";
+import { t } from "../../i18n";
 
 export function AdminLayout({ children }) {
   const navigate = useNavigate();
@@ -32,11 +34,11 @@ export function AdminLayout({ children }) {
   const [showChangePassword, setShowChangePassword] = useState(false);
 
   const navItems = [
-    { path: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { path: "/admin/orders", label: "All Orders", icon: Package },
-    { path: "/admin/cash", label: "Cash Management", icon: DollarSign },
-    { path: "/admin/pricing", label: "Price Management", icon: Tag },
-    { path: "/admin/reports", label: "Financial Reports", icon: FileText },
+    { path: "/admin/dashboard", label: t("Dashboard"), icon: LayoutDashboard },
+    { path: "/admin/orders", label: t("All Orders"), icon: Package },
+    { path: "/admin/cash", label: t("Cash Management"), icon: DollarSign },
+    { path: "/admin/pricing", label: t("Price Management"), icon: Tag },
+    { path: "/admin/reports", label: t("Financial Reports"), icon: FileText },
   ];
 
   const isActive = (path) =>
@@ -90,7 +92,7 @@ export function AdminLayout({ children }) {
               className="switch-btn"
             >
               <Users size={18} />
-              Switch to Employee
+              {t("Switch to Employee")}
             </button>
           </div>
         </aside>
@@ -119,13 +121,15 @@ export function AdminLayout({ children }) {
                 <Search className="search-icon" />
                 <input
                   type="text"
-                  placeholder="Search orders, customers..."
+                  placeholder={t("Search orders, customers...")}
                   className="search-input"
                 />
               </div>
             </div>
 
             <div className="header-right">
+              <LanguageSwitch />
+
               <button className="notification-btn">
                 <Bell size={20} />
                 <span className="notification-badge"></span>
@@ -141,7 +145,7 @@ export function AdminLayout({ children }) {
                   </div>
                   <div className="user-info">
                     <p className="user-name">{userName}</p>
-                    <p className="user-role">Administrator</p>
+                    <p className="user-role">{t("Administrator")}</p>
                   </div>
                   <ChevronDown size={16} />
                 </button>
@@ -161,14 +165,14 @@ export function AdminLayout({ children }) {
                         className="dropdown-item"
                       >
                         <KeyRound size={16} />
-                        <span>Change password</span>
+                        <span>{t("Change password")}</span>
                       </button>
                       <button
                         onClick={handleLogout}
                         className="dropdown-item logout"
                       >
                         <LogOut size={16} />
-                        <span>Logout</span>
+                        <span>{t("Logout")}</span>
                       </button>
                     </div>
                   </>
@@ -183,10 +187,10 @@ export function AdminLayout({ children }) {
       </div>
       <ConfirmDialog
         open={showLogoutConfirm}
-        title="Log out?"
-        message="You will need to sign in again to use Nile Wash."
-        confirmLabel="Log out"
-        cancelLabel="Stay"
+        title={t("Log out?")}
+        message={t("You will need to sign in again to use Nile Wash.")}
+        confirmLabel={t("Log out")}
+        cancelLabel={t("Stay")}
         icon={<LogOut size={26} />}
         danger
         onConfirm={confirmLogout}

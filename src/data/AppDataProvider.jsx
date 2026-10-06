@@ -8,6 +8,7 @@ import {
   getPricing,
 } from "./api";
 import { useAuth } from "../auth/authContext";
+import { t } from "../i18n";
 
 const EMPTY_PRICING = { items: [], services: [], expressMultiplier: 1 };
 
@@ -69,7 +70,7 @@ export function AppDataProvider({ children }) {
       await action();
       return true;
     } catch (err) {
-      setActionError(err.message);
+      setActionError(t(err.message));
       return false;
     } finally {
       await reloadOrders().catch(() => {});
@@ -130,7 +131,7 @@ export function AppDataProvider({ children }) {
 
           <button
             type="button"
-            aria-label="Dismiss"
+            aria-label={t("Dismiss")}
             onClick={() => setActionError("")}
             className="cursor-pointer border-none bg-transparent text-lg leading-none text-rose-700"
           >

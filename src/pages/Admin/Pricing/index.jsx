@@ -22,6 +22,7 @@ import {
 } from "../../../data/api";
 import { ConfirmDialog } from "../../../components/ConfirmDialog";
 import "./index.css";
+import { t } from "../../../i18n";
 
 const ITEMS_PER_PAGE = 5; // Pagination limit
 
@@ -181,13 +182,13 @@ function PricingEditor({ notice, onNotice }) {
         await saveExpressMultiplier(token, Number(expressMultiplier));
       }
     } catch (err) {
-      error = err.message;
+      error = t(err.message);
     }
 
     onNotice(
       error
         ? { type: "error", text: `Not everything was saved: ${error}` }
-        : { type: "saved", text: "Changes saved successfully!" },
+        : { type: "saved", text: t("Changes saved successfully!") },
     );
 
     try {
@@ -202,9 +203,9 @@ function PricingEditor({ notice, onNotice }) {
       {/* Header */}
       <div className="pricing-header">
         <div>
-          <h1 className="pricing-price-management">Price Management</h1>
+          <h1 className="pricing-price-management">{t("Price Management")}</h1>
           <p className="pricing-configure-item-prices">
-            Configure item prices, service multipliers, and express pricing
+            {t("Configure item prices, service multipliers, and express pricing")}
           </p>
         </div>
 
@@ -215,7 +216,7 @@ function PricingEditor({ notice, onNotice }) {
             disabled={saving}
             className="pricing-save-all-changes"
           >
-            <Save size={18} /> {saving ? "Saving…" : "Save All Changes"}
+            <Save size={18} /> {saving ? t("Saving…") : t("Save All Changes")}
           </button>
         )}
 
@@ -243,7 +244,7 @@ function PricingEditor({ notice, onNotice }) {
             <Tag size={16} color="white" />
           </div>
           <h2 className="pricing-express-service-pricing">
-            Express Service Pricing
+            {t("Express Service Pricing")}
           </h2>
         </div>
 
@@ -251,11 +252,11 @@ function PricingEditor({ notice, onNotice }) {
           <div className="pricing-express-service-settings-div-4">
             <div className="pricing-express-service-settings-div-5">
               <p className="pricing-express-service-multiplier">
-                Express service multiplier applied to all orders
+                {t("Express service multiplier applied to all orders")}
               </p>
               <p className="pricing-example-100-birr">
-                Example: 100 Birr order × {expressMultiplier} ={" "}
-                {(100 * expressMultiplier).toFixed(0)} Birr
+                {t("Example: 100 Birr order ×")} {expressMultiplier} ={" "}
+                {(100 * expressMultiplier).toFixed(0)} {t("Birr")}
               </p>
             </div>
 
@@ -314,13 +315,13 @@ function PricingEditor({ notice, onNotice }) {
               <div className="pricing-express-service-settings-div-2">
                 <Tag size={16} color="white" />
               </div>
-              <h2 className="pricing-express-service-pricing">Item Pricing</h2>
+              <h2 className="pricing-express-service-pricing">{t("Item Pricing")}</h2>
             </div>
             <button
               onClick={() => setAddingItem(true)}
               className="pricing-add-item"
             >
-              <Plus size={15} /> Add Item
+              <Plus size={15} /> {t("Add Item")}
             </button>
           </div>
 
@@ -330,7 +331,7 @@ function PricingEditor({ notice, onNotice }) {
               <div className="pricing-items-div-4">
                 <div className="pricing-items-div-5">
                   <input
-                    placeholder="Item name..."
+                    placeholder={t("Item name...")}
                     value={newItemLabel}
                     onChange={(e) => setNewItemLabel(e.target.value)}
                     className="price-input"
@@ -338,7 +339,7 @@ function PricingEditor({ notice, onNotice }) {
                   <input
                     type="number"
                     min="1"
-                    placeholder="Price"
+                    placeholder={t("Price")}
                     value={newItemPrice}
                     onChange={(e) => setNewItemPrice(e.target.value)}
                     className="price-input"
@@ -359,7 +360,7 @@ function PricingEditor({ notice, onNotice }) {
                           : "not-allowed",
                     }}
                   >
-                    Add
+                    {t("Add")}
                   </button>
                 </div>
                 <button
@@ -370,7 +371,7 @@ function PricingEditor({ notice, onNotice }) {
                   }}
                   className="pricing-cancel"
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
               </div>
             )}
@@ -388,14 +389,14 @@ function PricingEditor({ notice, onNotice }) {
                     <>
                       <div className="pricing-express-service-settings-div-5">
                         <p className="pricing-items-p">
-                          {item.label}
+                          {t(item.label)}
                           {isOff && (
-                            <span className="pricing-item-off-tag">Off</span>
+                            <span className="pricing-item-off-tag">{t("Off")}</span>
                           )}
                         </p>
                       </div>
                       <div className="pricing-items-div-7">
-                        <span className="pricing-birr">{item.price} Birr</span>
+                        <span className="pricing-birr">{item.price} {t("Birr")}</span>
                       </div>
                       <button
                         onClick={() => handleEditItem(item)}
@@ -407,8 +408,8 @@ function PricingEditor({ notice, onNotice }) {
                         <button
                           onClick={() => setItemActive(item.id, true)}
                           className="edit-btn"
-                          title="Turn back on"
-                          aria-label={`Turn ${item.label} back on`}
+                          title={t("Turn back on")}
+                          aria-label={t("Turn {name} back on", { name: item.label })}
                         >
                           <RotateCcw size={14} />
                         </button>
@@ -416,8 +417,8 @@ function PricingEditor({ notice, onNotice }) {
                         <button
                           onClick={() => setTurnOffItemId(item.id)}
                           className="pricing-items-button edit-btn"
-                          title="Turn off"
-                          aria-label={`Turn off ${item.label}`}
+                          title={t("Turn off")}
+                          aria-label={t("Turn off {name}", { name: item.label })}
                         >
                           <Power size={14} />
                         </button>
@@ -485,7 +486,7 @@ function PricingEditor({ notice, onNotice }) {
                   <ChevronLeft size={14} />
                 </button>
                 <span className="pricing-page-of">
-                  Page {currentPage} of {totalPages}
+                  {t("Page")} {currentPage} {t("of")} {totalPages}
                 </span>
                 <button
                   onClick={() => setCurrentPage(currentPage + 1)}
@@ -517,17 +518,16 @@ function PricingEditor({ notice, onNotice }) {
               <Tag size={16} color="white" />
             </div>
             <h2 className="pricing-express-service-pricing">
-              Service Multipliers
+              {t("Service Multipliers")}
             </h2>
           </div>
 
           <div className="pricing-services-div">
             <AlertCircle size={16} className="pricing-services-icon" />
             <div>
-              <p className="pricing-service-multipliers">Service Multipliers</p>
+              <p className="pricing-service-multipliers">{t("Service Multipliers")}</p>
               <p className="pricing-these-values-multiply">
-                These values multiply the base item price. Example: Shirt (35
-                Birr) × Dry Clean (1.5) = 52.5 Birr
+                {t("These values multiply the base item price. Example: Shirt (35 Birr) × Dry Clean (1.5) = 52.5 Birr")}
               </p>
             </div>
           </div>
@@ -540,7 +540,7 @@ function PricingEditor({ notice, onNotice }) {
                   {!isEditing ? (
                     <>
                       <div className="pricing-express-service-settings-div-5">
-                        <p className="pricing-items-p">{service.label}</p>
+                        <p className="pricing-items-p">{t(service.label)}</p>
                       </div>
                       <div className="pricing-items-div-7">
                         <span className="pricing-birr">
@@ -604,9 +604,9 @@ function PricingEditor({ notice, onNotice }) {
 
       <ConfirmDialog
         open={turnOffItemId !== null}
-        title="Turn off this item?"
-        message={`"${items.find((i) => i.id === turnOffItemId)?.label ?? "This item"}" will no longer appear in New Order. Old orders and receipts keep it, and you can turn it back on.`}
-        confirmLabel="Turn off"
+        title={t("Turn off this item?")}
+        message={t("\"{name}\" will no longer appear in New Order. Old orders and receipts keep it, and you can turn it back on.", { name: items.find((i) => i.id === turnOffItemId)?.label ?? t("This item") })}
+        confirmLabel={t("Turn off")}
         danger
         onConfirm={confirmTurnOffItem}
         onCancel={() => setTurnOffItemId(null)}

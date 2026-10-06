@@ -2,13 +2,14 @@ import { useState, useRef, useEffect } from "react";
 
 import { ChevronDown } from "lucide-react";
 import "./index.css";
+import { t } from "../../i18n";
 
 
 const STATUS_CONFIG = {
 
   new: {
 
-    label: "New",
+    label: t("New"),
 
     bg: "#ede9fe",
 
@@ -22,7 +23,7 @@ const STATUS_CONFIG = {
 
   washing: {
 
-    label: "Washing",
+    label: t("Washing"),
 
     bg: "#FDE68A",
 
@@ -36,7 +37,7 @@ const STATUS_CONFIG = {
 
   ready: {
 
-    label: "Ready",
+    label: t("Ready"),
 
     bg: "#d1fae5",
 
@@ -50,7 +51,7 @@ const STATUS_CONFIG = {
 
   delivered: {
 
-    label: "Delivered",
+    label: t("Delivered"),
 
     bg: "#f1f5f9",
 
@@ -64,7 +65,7 @@ const STATUS_CONFIG = {
 
   canceled: {
 
-    label: "Canceled",
+    label: t("Canceled"),
 
     bg: "#fee2e2",
 

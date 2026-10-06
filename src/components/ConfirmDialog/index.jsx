@@ -2,15 +2,16 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle } from "lucide-react";
 import "./index.css";
+import { t } from "../../i18n";
 
 // App-styled "Are you sure?" popup, used instead of the browser's confirm().
 // Rendered on <body> so page animations and layout can never affect it.
 export function ConfirmDialog({
   open,
-  title = "Are you sure?",
+  title = t("Are you sure?"),
   message,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel = t("Confirm"),
+  cancelLabel = t("Cancel"),
   icon,
   danger = false,
   onConfirm,

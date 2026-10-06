@@ -22,32 +22,34 @@ import logo from "../../assets/Logo.png";
 import { useAuth } from "../../auth/authContext";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { ChangePasswordModal } from "../ChangePasswordModal";
+import { LanguageSwitch } from "../LanguageSwitch";
 import "./index.css";
+import { t } from "../../i18n";
 
 const menuItems = [
   {
     icon: LayoutDashboard,
-    label: "Dashboard",
+    label: t("Dashboard"),
     path: "/dashboard",
     type: "link",
   },
   {
     icon: ShoppingCart,
-    label: "New Order",
+    label: t("New Order"),
     path: "/new-order",
     type: "modal",
     modalName: "newOrder",
   },
-  { icon: Package, label: "Orders", path: "/orders", type: "link" },
+  { icon: Package, label: t("Orders"), path: "/orders", type: "link" },
   {
     icon: Truck,
-    label: "Pickup",
+    label: t("Pickup"),
     path: "/pickup",
     type: "modal",
     modalName: "pickup",
   },
-  { icon: Users, label: "Customer", path: "/customer", type: "link" },
-  { icon: Wallet, label: "Drawer", path: "/drawer", type: "link" },
+  { icon: Users, label: t("Customer"), path: "/customer", type: "link" },
+  { icon: Wallet, label: t("Drawer"), path: "/drawer", type: "link" },
 ];
 
 export function Layout({
@@ -191,7 +193,7 @@ export function Layout({
                 "
               >
                 <ShieldCheck />
-                Switch to Admin
+                {t("Switch to Admin")}
               </button>
             )}
 
@@ -206,7 +208,7 @@ export function Layout({
               "
             >
               <LogOut />
-              <span>Logout</span>
+              <span>{t("Logout")}</span>
             </button>
           </div>
         </aside>
@@ -252,7 +254,7 @@ export function Layout({
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400 pointer-events-none" />
                 <input
                   type="text"
-                  placeholder="Search orders, customers..."
+                  placeholder={t("Search orders, customers...")}
                   className="
                     py-3 pl-11 pr-4 w-[320px] border-2 border-slate-200
                     rounded-xl text-[0.9375rem] bg-slate-50 text-slate-900
@@ -265,6 +267,8 @@ export function Layout({
             </div>
 
             <div className="flex items-center gap-3 max-md:gap-2">
+              <LanguageSwitch />
+
               <div className="relative">
                 <button
                   type="button"
@@ -281,7 +285,7 @@ export function Layout({
                       {userName}
                     </p>
                     <p className="text-[0.8125rem] text-slate-500 leading-tight">
-                      {user?.role === "admin" ? "Administrator" : "Employee"}
+                      {user?.role === "admin" ? t("Administrator") : t("Employee")}
                     </p>
                   </div>
                   <ChevronDown
@@ -312,7 +316,7 @@ export function Layout({
                           className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg border-none bg-transparent text-left text-sm font-medium text-slate-700 cursor-pointer transition-colors hover:bg-slate-100"
                         >
                           <ShieldCheck size={16} />
-                          Switch to Admin
+                          {t("Switch to Admin")}
                         </button>
                       )}
 
@@ -326,7 +330,7 @@ export function Layout({
                         className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg border-none bg-transparent text-left text-sm font-medium text-slate-700 cursor-pointer transition-colors hover:bg-slate-100"
                       >
                         <KeyRound size={16} />
-                        Change password
+                        {t("Change password")}
                       </button>
 
                       <button
@@ -339,7 +343,7 @@ export function Layout({
                         className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg border-none bg-transparent text-left text-sm font-medium text-red-600 cursor-pointer transition-colors hover:bg-red-50"
                       >
                         <LogOut size={16} />
-                        Logout
+                        {t("Logout")}
                       </button>
                     </div>
                   </>
@@ -354,10 +358,10 @@ export function Layout({
       </div>
       <ConfirmDialog
         open={showLogoutConfirm}
-        title="Log out?"
-        message="You will need to sign in again to use Nile Wash."
-        confirmLabel="Log out"
-        cancelLabel="Stay"
+        title={t("Log out?")}
+        message={t("You will need to sign in again to use Nile Wash.")}
+        confirmLabel={t("Log out")}
+        cancelLabel={t("Stay")}
         icon={<LogOut size={26} />}
         danger
         onConfirm={confirmLogout}

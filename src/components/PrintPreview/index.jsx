@@ -4,6 +4,7 @@ import { Printer, X } from "lucide-react";
 import { printHtml } from "./printDocument";
 import { PRINT_CSS } from "./printStyles";
 import "./index.css";
+import { t } from "../../i18n";
 
 function Row({ label, value, strong }) {
   return (
@@ -37,9 +38,9 @@ function Receipt({ data }) {
         <Row key={label} label={label} value={value} />
       ))}
 
-      <Row label="Customer" value={data.customerName || "—"} />
+      <Row label={t("Customer")} value={data.customerName || "—"} />
 
-      {data.customerPhone && <Row label="Phone" value={data.customerPhone} />}
+      {data.customerPhone && <Row label={t("Phone")} value={data.customerPhone} />}
 
       <hr className="nw-rule-light" />
 
@@ -54,7 +55,7 @@ function Receipt({ data }) {
 
           <div className="nw-item-detail">{line.detail}</div>
 
-          {line.note && <div className="nw-item-note">Note: {line.note}</div>}
+          {line.note && <div className="nw-item-note">{t("Note:")} {line.note}</div>}
         </div>
       ))}
 
@@ -71,7 +72,7 @@ function Receipt({ data }) {
 
       <hr className="nw-rule-light" />
 
-      <div className="nw-heading">Payment</div>
+      <div className="nw-heading">{t("Payment")}</div>
 
       {data.payment.map(([label, value]) => (
         <Row key={label} label={label} value={value} />
@@ -83,8 +84,8 @@ function Receipt({ data }) {
 
       {data.signature && (
         <div className="nw-signature">
-          <span>Customer signature</span>
-          <span>Date</span>
+          <span>{t("Customer signature")}</span>
+          <span>{t("Date")}</span>
         </div>
       )}
 
@@ -112,7 +113,7 @@ function GarmentTags({ tags }) {
 
           {tag.service && <div className="nw-tag-service">{tag.service}</div>}
 
-          {tag.note && <div className="nw-tag-note">Note: {tag.note}</div>}
+          {tag.note && <div className="nw-tag-note">{t("Note:")} {tag.note}</div>}
 
           <div className="nw-tag-customer">{tag.customer}</div>
         </div>
@@ -146,7 +147,7 @@ export function PrintPreview({ receipt, tags = [], onClose }) {
     if (!paperRef.current) return;
 
     printHtml(
-      `${showingTags ? "Tags" : receipt.title} ${receipt.orderId}`,
+      `${showingTags ? t("Tags") : receipt.title} ${receipt.orderId}`,
       paperRef.current.innerHTML,
     );
   };
@@ -168,7 +169,7 @@ export function PrintPreview({ receipt, tags = [], onClose }) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Print preview"
+        aria-label={t("Print preview")}
         onClick={(e) => e.stopPropagation()}
         className="flex max-h-[92vh] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_24px_64px_rgba(15,23,42,0.3)] animate-[print-preview-rise_0.22s_ease-out]"
       >
@@ -177,18 +178,18 @@ export function PrintPreview({ receipt, tags = [], onClose }) {
         <div className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200 px-6 py-4">
           <div className="min-w-0">
             <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-lg font-bold text-slate-900">
-              Print preview
+              {t("Print preview")}
             </h2>
 
             <p className="truncate text-sm text-slate-500">
-              Order {receipt.orderId} · {receipt.customerName || "No name"}
+              {t("Order")} {receipt.orderId} · {receipt.customerName || t("No name")}
             </p>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("Close")}
             className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border-none bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200"
           >
             <X size={16} />
@@ -201,7 +202,7 @@ export function PrintPreview({ receipt, tags = [], onClose }) {
           <div className="shrink-0 border-b border-slate-200 px-6 py-3">
             <div
               role="tablist"
-              aria-label="What to print"
+              aria-label={t("What to print")}
               className="inline-flex gap-1 rounded-xl bg-slate-100 p-1"
             >
               <button
@@ -211,7 +212,7 @@ export function PrintPreview({ receipt, tags = [], onClose }) {
                 onClick={() => setTab("receipt")}
                 className={tabClass(!showingTags)}
               >
-                Receipt
+                {t("Receipt")}
               </button>
 
               <button
@@ -221,7 +222,7 @@ export function PrintPreview({ receipt, tags = [], onClose }) {
                 onClick={() => setTab("tags")}
                 className={tabClass(showingTags)}
               >
-                Garment tags ({tags.length})
+                {t("Garment tags")} ({tags.length})
               </button>
             </div>
           </div>
@@ -247,8 +248,8 @@ export function PrintPreview({ receipt, tags = [], onClose }) {
         <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 px-6 py-4">
           <p className="text-[0.8125rem] text-slate-500">
             {showingTags
-              ? "One tag per piece."
-              : "Sized for an 80 mm receipt printer."}
+              ? t("One tag per piece.")
+              : t("Sized for an 80 mm receipt printer.")}
           </p>
 
           <div className="flex gap-2.5">
@@ -257,7 +258,7 @@ export function PrintPreview({ receipt, tags = [], onClose }) {
               onClick={onClose}
               className="cursor-pointer rounded-xl border-2 border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50"
             >
-              Close
+              {t("Close")}
             </button>
 
             <button
@@ -267,7 +268,7 @@ export function PrintPreview({ receipt, tags = [], onClose }) {
               className="flex cursor-pointer items-center gap-2 rounded-xl border-none bg-gradient-to-br from-[#1D4771] to-[#54B6C3] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(29,71,113,0.3)] transition-shadow hover:shadow-[0_6px_20px_rgba(29,71,113,0.4)]"
             >
               <Printer size={15} />
-              {showingTags ? "Print tags" : "Print receipt"}
+              {showingTags ? t("Print tags") : t("Print receipt")}
             </button>
           </div>
         </div>

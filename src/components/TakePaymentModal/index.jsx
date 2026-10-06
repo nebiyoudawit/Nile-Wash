@@ -17,34 +17,35 @@ import {
 import { matchesSearch, toDetailOrder } from "../../utils/orderHelpers";
 import { useAppData } from "../../data/appDataContext";
 import "./index.css";
+import { t } from "../../i18n";
 
 const STATUS_META = {
   ready: {
-    label: "Ready",
+    label: t("Ready"),
     bg: "bg-[#d1fae5]",
     text: "text-[#065f46]",
     border: "border-[#6ee7b7]",
   },
   washing: {
-    label: "Washing",
+    label: t("Washing"),
     bg: "bg-[#fef3c7]",
     text: "text-[#92400e]",
     border: "border-[#fcd34d]",
   },
   new: {
-    label: "Received",
+    label: t("Received"),
     bg: "bg-[#dbeafe]",
     text: "text-[#1e40af]",
     border: "border-[#93c5fd]",
   },
   delivered: {
-    label: "Delivered",
+    label: t("Delivered"),
     bg: "bg-[#f1f5f9]",
     text: "text-[#475569]",
     border: "border-[#cbd5e1]",
   },
   canceled: {
-    label: "Canceled",
+    label: t("Canceled"),
     bg: "bg-[#fee2e2]",
     text: "text-[#991b1b]",
     border: "border-[#fca5a5]",
@@ -225,16 +226,16 @@ export function TakePaymentModal({
             <div>
               <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-[1.1875rem] text-white">
                 {screen === "search"
-                  ? "Take Payment"
+                  ? t("Take Payment")
                   : screen === "done"
-                    ? "Payment Recorded"
-                    : `Payment — ${selectedOrder?.id}`}
+                    ? t("Payment Recorded")
+                    : `${t("Payment")} — ${selectedOrder?.id}`}
               </h2>
               <p className="text-[0.8125rem] text-[rgba(255,255,255,0.45)] mt-[0.1rem]">
                 {screen === "search"
-                  ? "Search by phone or order ID"
+                  ? t("Search by phone or order ID")
                   : screen === "done"
-                    ? "Balance updated"
+                    ? t("Balance updated")
                     : selectedOrder?.customerName}
               </p>
             </div>
@@ -252,8 +253,8 @@ export function TakePaymentModal({
           <div className="flex-1 overflow-y-auto py-[1.75rem] px-8 animate-[take-payment-fadeSlide_0.22s_ease-out]">
             <div className="flex gap-2 mb-[1.25rem] bg-slate-200 rounded-xl p-1">
               {[
-                { v: "phone", icon: <Phone size={14} />, label: "Phone / Name" },
-                { v: "id", icon: <Hash size={14} />, label: "Order ID" },
+                { v: "phone", icon: <Phone size={14} />, label: t("Phone / Name") },
+                { v: "id", icon: <Hash size={14} />, label: t("Order ID") },
               ].map((opt) => (
                 <button
                   key={opt.v}
@@ -291,8 +292,8 @@ export function TakePaymentModal({
                   className={`${inputBase} pl-10`}
                   placeholder={
                     queryType === "phone"
-                      ? "+251 9XX XXX XXX or name…"
-                      : "e.g. LS-007"
+                      ? t("+251 9XX XXX XXX or name…")
+                      : t("e.g. LS-007")
                   }
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -303,7 +304,7 @@ export function TakePaymentModal({
                 onClick={handleSearch}
                 className="px-[1.375rem] py-0 text-white border-none rounded-[10px] font-semibold text-[0.9375rem] cursor-pointer flex items-center gap-2 font-['Inter',sans-serif] whitespace-nowrap bg-[linear-gradient(135deg,#1D4771,#54B6C3)]"
               >
-                <Search size={16} /> Search
+                <Search size={16} /> {t("Search")}
               </button>
             </div>
 
@@ -311,7 +312,7 @@ export function TakePaymentModal({
               <div className="text-center py-12 px-4 text-slate-400">
                 <DollarSign size={44} className="mx-auto mb-4 opacity-25 block" />
                 <p className="text-[0.9375rem]">
-                  Enter a phone number, name, or order ID to search
+                  {t("Enter a phone number, name, or order ID to search")}
                 </p>
               </div>
             )}
@@ -322,9 +323,9 @@ export function TakePaymentModal({
                   size={38}
                   className="mx-auto mb-3 text-amber-500 block"
                 />
-                <p className="font-bold text-slate-900 mb-1.5">No order found</p>
+                <p className="font-bold text-slate-900 mb-1.5">{t("No order found")}</p>
                 <p className="text-slate-400 text-sm">
-                  Try a different phone number or order ID
+                  {t("Try a different phone number or order ID")}
                 </p>
               </div>
             )}
@@ -363,11 +364,11 @@ export function TakePaymentModal({
                           </span>
                           {hasDue ? (
                             <span className="px-[0.625rem] py-[0.2rem] rounded-[100px] text-[0.6875rem] font-bold uppercase tracking-[0.05em] bg-amber-100 text-amber-700">
-                              OWES {order.balanceDue} Birr
+                              {t("OWES")} {order.balanceDue} {t("Birr")}
                             </span>
                           ) : (
                             <span className="px-[0.625rem] py-[0.2rem] rounded-[100px] text-[0.6875rem] font-bold uppercase tracking-[0.05em] bg-emerald-100 text-emerald-700">
-                              PAID ✓
+                              {t("PAID ✓")}
                             </span>
                           )}
                         </div>
@@ -378,9 +379,9 @@ export function TakePaymentModal({
                           {Array.isArray(order.items)
                             ? order.items.reduce((sum, i) => sum + i.qty, 0)
                             : order.items}{" "}
-                          items · Total:{" "}
-                          {order.total.toLocaleString()} Birr · Paid:{" "}
-                          {order.paidNow.toLocaleString()} Birr
+                          {t("items · Total:")}{" "}
+                          {order.total.toLocaleString()} {t("Birr · Paid:")}{" "}
+                          {order.paidNow.toLocaleString()} {t("Birr")}
                         </p>
                       </div>
 
@@ -400,14 +401,14 @@ export function TakePaymentModal({
         {screen === "main" && selectedOrder && (
           <div className="flex-1 overflow-y-auto py-6 px-8 flex flex-col gap-[1.125rem] animate-[take-payment-fadeSlide_0.22s_ease-out]">
             <div className="bg-white rounded-2xl p-[1.375rem] border border-slate-200">
-              <SectionHead icon={<Package size={13} color="white" />} text="Order Details" />
+              <SectionHead icon={<Package size={13} color="white" />} text={t("Order Details")} />
               <div className="grid grid-cols-2 gap-[0.875rem] mb-4">
                 {[
-                  { label: "Customer", value: selectedOrder.customerName },
-                  { label: "Phone", value: selectedOrder.customerPhone },
-                  { label: "Order ID", value: selectedOrder.id },
+                  { label: t("Customer"), value: selectedOrder.customerName },
+                  { label: t("Phone"), value: selectedOrder.customerPhone },
+                  { label: t("Order ID"), value: selectedOrder.id },
                   {
-                    label: "Status",
+                    label: t("Status"),
                     value: (() => {
                       const s = sm(selectedOrder.status);
                       return (
@@ -434,18 +435,18 @@ export function TakePaymentModal({
               <div className="grid grid-cols-3 gap-3">
                 {[
                   {
-                    label: "Order Total",
-                    value: `${selectedOrder.total.toLocaleString()} Birr`,
+                    label: t("Order Total"),
+                    value: `${selectedOrder.total.toLocaleString()} ${t("Birr")}`,
                     color: "text-slate-900",
                   },
                   {
-                    label: "Already Paid",
-                    value: `${selectedOrder.paidNow.toLocaleString()} Birr`,
+                    label: t("Already Paid"),
+                    value: `${selectedOrder.paidNow.toLocaleString()} ${t("Birr")}`,
                     color: "text-emerald-500",
                   },
                   {
-                    label: "Balance Due",
-                    value: balanceDue > 0 ? `${balanceDue.toLocaleString()} Birr` : "Paid ✓",
+                    label: t("Balance Due"),
+                    value: balanceDue > 0 ? `${balanceDue.toLocaleString()} ${t("Birr")}` : t("Paid ✓"),
                     color: balanceDue > 0 ? "text-rose-600" : "text-emerald-500",
                   },
                 ].map(({ label, value, color }) => (
@@ -470,14 +471,14 @@ export function TakePaymentModal({
               <div className="bg-white rounded-2xl p-[1.375rem] border border-slate-200">
                 <SectionHead
                   icon={<CreditCard size={13} color="white" />}
-                  text="Record Payment"
+                  text={t("Record Payment")}
                 />
 
                 <div className="flex gap-[0.625rem] mb-[1.125rem]">
                   {[
                     {
                       v: "cash",
-                      label: "Cash",
+                      label: t("Cash"),
                       icon: (
                         <svg
                           width="20"
@@ -497,7 +498,7 @@ export function TakePaymentModal({
                     },
                     {
                       v: "bank",
-                      label: "Bank",
+                      label: t("Bank"),
                       icon: (
                         <svg
                           width="20"
@@ -542,7 +543,7 @@ export function TakePaymentModal({
                   <div className="grid grid-cols-2 gap-3 p-[1.125rem] bg-slate-50 rounded-xl">
                     <div>
                       <label className="block text-[0.8125rem] font-semibold text-slate-600 mb-[0.375rem]">
-                        Cash Received
+                        {t("Cash Received")}
                       </label>
                       <input
                         className={inputBase}
@@ -552,12 +553,12 @@ export function TakePaymentModal({
                         onChange={(e) => setCashReceived(e.target.value)}
                       />
                       <p className="text-xs text-slate-400 mt-[0.3rem]">
-                        Max: {balanceDue.toLocaleString()} Birr
+                        {t("Max:")} {balanceDue.toLocaleString()} {t("Birr")}
                       </p>
                     </div>
                     <div>
                       <label className="block text-[0.8125rem] font-semibold text-slate-600 mb-[0.375rem]">
-                        Change to Give
+                        {t("Change to Give")}
                       </label>
                       <div
                         className={`w-full py-[0.6875rem] px-[0.875rem] rounded-[10px] font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[1.0625rem] flex items-center border-[1.5px] box-border ${
@@ -566,7 +567,7 @@ export function TakePaymentModal({
                             : "bg-slate-50 text-slate-400 border-slate-200"
                         }`}
                       >
-                        {cashReceived ? `${cashChange.toLocaleString()} Birr` : "—"}
+                        {cashReceived ? `${cashChange.toLocaleString()} ${t("Birr")}` : "—"}
                       </div>
                     </div>
                   </div>
@@ -576,14 +577,14 @@ export function TakePaymentModal({
                   <div className="grid grid-cols-2 gap-3 p-[1.125rem] bg-slate-50 rounded-xl">
                     <div>
                       <label className="block text-[0.8125rem] font-semibold text-slate-600 mb-[0.375rem]">
-                        Bank / Service
+                        {t("Bank / Service")}
                       </label>
                       <select
                         className={`take-payment-select ${inputBase} appearance-none bg-no-repeat pr-9`}
                         value={selectedBank}
                         onChange={(e) => setSelectedBank(e.target.value)}
                       >
-                        <option value="">Choose bank…</option>
+                        <option value="">{t("Choose bank…")}</option>
                         {BANKS.map((b) => (
                           <option key={b} value={b}>{b}</option>
                         ))}
@@ -591,7 +592,7 @@ export function TakePaymentModal({
                     </div>
                     <div>
                       <label className="block text-[0.8125rem] font-semibold text-slate-600 mb-[0.375rem]">
-                        Amount Paid
+                        {t("Amount Paid")}
                       </label>
                       <input
                         className={inputBase}
@@ -601,7 +602,7 @@ export function TakePaymentModal({
                         onChange={(e) => setBankAmount(e.target.value)}
                       />
                       <p className="text-xs text-slate-400 mt-[0.3rem]">
-                        Max: {balanceDue.toLocaleString()} Birr
+                        {t("Max:")} {balanceDue.toLocaleString()} {t("Birr")}
                       </p>
                     </div>
                   </div>
@@ -611,20 +612,20 @@ export function TakePaymentModal({
                   <div className="mt-4 py-4 px-5 rounded-xl border-[1.5px] border-[rgba(16,185,129,0.2)] bg-[linear-gradient(135deg,rgba(16,185,129,0.08),rgba(16,185,129,0.03))]">
                     <div className="flex justify-between mb-2">
                       <span className="text-emerald-600 font-semibold text-sm">
-                        Payment Amount
+                        {t("Payment Amount")}
                       </span>
                       <span className="font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-emerald-500 text-xl">
-                        {paymentAmount.toLocaleString()} Birr
+                        {paymentAmount.toLocaleString()} {t("Birr")}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500 text-sm">New Balance Due</span>
+                      <span className="text-slate-500 text-sm">{t("New Balance Due")}</span>
                       <span
                         className={`font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[1.0625rem] ${
                           newBalanceDue > 0 ? "text-rose-600" : "text-emerald-500"
                         }`}
                       >
-                        {newBalanceDue.toLocaleString()} Birr
+                        {newBalanceDue.toLocaleString()} {t("Birr")}
                       </span>
                     </div>
                   </div>
@@ -637,10 +638,10 @@ export function TakePaymentModal({
                 <CheckCircle size={18} className="text-emerald-600 flex-shrink-0" />
                 <div>
                   <p className="text-[0.9375rem] text-emerald-700 font-semibold">
-                    Order Fully Paid
+                    {t("Order Fully Paid")}
                   </p>
                   <p className="text-sm text-emerald-600">
-                    This order has no outstanding balance.
+                    {t("This order has no outstanding balance.")}
                   </p>
                 </div>
               </div>
@@ -656,35 +657,35 @@ export function TakePaymentModal({
                 <CheckCircle size={38} color="white" />
               </div>
               <h3 className="font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-2xl text-slate-900 mb-2">
-                Payment Recorded!
+                {t("Payment Recorded!")}
               </h3>
               <p className="text-slate-500 mb-1">
-                Payment of{" "}
+                {t("Payment of")}{" "}
                 <strong className="text-emerald-500">
-                  {paymentAmount.toLocaleString()} Birr
+                  {paymentAmount.toLocaleString()} {t("Birr")}
                 </strong>{" "}
-                recorded for
+                {t("recorded for")}
               </p>
               <p className="font-bold text-slate-900 text-lg mb-1">
                 {selectedOrder.customerName}
               </p>
-              <p className="text-slate-400 text-sm mb-2">Order {selectedOrder.id}</p>
+              <p className="text-slate-400 text-sm mb-2">{t("Order")} {selectedOrder.id}</p>
               {newBalanceDue > 0 ? (
                 <div className="inline-flex items-center gap-[0.375rem] py-[0.375rem] px-[0.875rem] bg-amber-100 rounded-[100px] mb-2">
                   <span className="text-[0.8125rem] font-bold text-amber-700">
-                    Remaining: {newBalanceDue.toLocaleString()} Birr
+                    {t("Remaining:")} {newBalanceDue.toLocaleString()} {t("Birr")}
                   </span>
                 </div>
               ) : (
                 <div className="inline-flex items-center gap-[0.375rem] py-[0.375rem] px-[0.875rem] bg-emerald-50 rounded-[100px] mb-2">
                   <span className="text-[0.8125rem] font-bold text-emerald-600">
-                    Fully Paid ✓
+                    {t("Fully Paid ✓")}
                   </span>
                 </div>
               )}
               <p className="text-slate-500 text-[0.8125rem] mt-4">
-                Payment method:{" "}
-                {payMethod === "cash" ? "Cash" : `Bank (${selectedBank})`}
+                {t("Payment method:")}{" "}
+                {payMethod === "cash" ? t("Cash") : `${t("Bank")} (${selectedBank})`}
               </p>
             </div>
           </div>
@@ -696,12 +697,12 @@ export function TakePaymentModal({
             onClick={handleClose}
             className="py-[0.6875rem] px-[1.125rem] rounded-[11px] border-2 border-slate-200 bg-white text-slate-500 font-semibold text-[0.9375rem] cursor-pointer font-['Inter',sans-serif] hover:bg-slate-50 transition-colors duration-150"
           >
-            Cancel
+            {t("Cancel")}
           </button>
 
           {screen === "search" && (
             <div className="text-slate-400 text-[0.8125rem]">
-              Select an order to continue
+              {t("Select an order to continue")}
             </div>
           )}
 
@@ -709,7 +710,7 @@ export function TakePaymentModal({
             <div className="flex items-center gap-[0.875rem]">
               {!canRecord && (
                 <p className="text-[0.8125rem] text-amber-500 font-semibold">
-                  ⚠️ Enter payment details
+                  {t("⚠️ Enter payment details")}
                 </p>
               )}
               <button
@@ -721,13 +722,13 @@ export function TakePaymentModal({
                     : "bg-slate-200 text-slate-400 cursor-not-allowed"
                 }`}
               >
-                <CheckCircle size={16} /> Record Payment
+                <CheckCircle size={16} /> {t("Record Payment")}
               </button>
             </div>
           )}
 
           {screen === "main" && balanceDue === 0 && (
-            <div className="text-slate-400 text-[0.8125rem]">No payment needed</div>
+            <div className="text-slate-400 text-[0.8125rem]">{t("No payment needed")}</div>
           )}
 
           {screen === "done" && (
@@ -735,7 +736,7 @@ export function TakePaymentModal({
               onClick={resetAll}
               className="py-[0.6875rem] px-5 rounded-[11px] border-none text-white font-bold text-[0.9375rem] cursor-pointer flex items-center gap-2 font-['Plus_Jakarta_Sans',sans-serif] bg-[linear-gradient(135deg,#1D4771,#54B6C3)]"
             >
-              <DollarSign size={15} /> New Payment
+              <DollarSign size={15} /> {t("New Payment")}
             </button>
           )}
         </div>

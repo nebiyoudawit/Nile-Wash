@@ -23,16 +23,17 @@ import {
   toDetailOrder,
 } from "../../../utils/orderHelpers";
 import "./index.css";
+import { t } from "../../../i18n";
 
 const TABS = ["all", "new", "washing", "ready", "delivered", "canceled"];
 
 const ITEMS_PER_PAGE = 5;
 
 const BULK_ACTIONS = [
-  { status: "washing", label: "Start washing" },
-  { status: "ready", label: "Mark ready" },
-  { status: "delivered", label: "Hand over" },
-  { status: "canceled", label: "Cancel" },
+  { status: "washing", label: t("Start washing") },
+  { status: "ready", label: t("Mark ready") },
+  { status: "delivered", label: t("Hand over") },
+  { status: "canceled", label: t("Cancel") },
 ];
 
 const PAY_TONE = {
@@ -272,11 +273,11 @@ export function Orders({
       <div className="flex justify-between items-start mb-6 flex-wrap gap-4">
         <div>
           <h1 className="employee-orders-orders-management font-['Plus_Jakarta_Sans',sans-serif] text-4xl font-extrabold mb-2 tracking-[-0.02em]">
-            Orders
+            {t("Orders")}
           </h1>
 
           <p className="text-slate-500 text-base">
-            {openCount} open orders · {dueTodayCount} due today
+            {openCount} {t("open orders ·")} {dueTodayCount} {t("due today")}
           </p>
         </div>
 
@@ -286,7 +287,7 @@ export function Orders({
             className="action-btn flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-[0.9375rem] cursor-pointer transition-all duration-300 border-none text-white bg-gradient-to-br from-[#1D4771] to-[#54B6C3] shadow-[0_4px_12px_rgba(29,71,113,0.3)] hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(29,71,113,0.4)] [&_svg]:w-[18px] [&_svg]:h-[18px]"
           >
             <Plus />
-            New Order
+            {t("New Order")}
           </button>
         </div>
       </div>
@@ -302,8 +303,8 @@ export function Orders({
 
           <input
             type="search"
-            aria-label="Search orders"
-            placeholder="Search order #, name or phone"
+            aria-label={t("Search orders")}
+            placeholder={t("Search order #, name or phone")}
             value={searchQuery}
             onChange={handleSearchChange}
             className="w-full py-3 pl-11 pr-4 border-2 border-slate-200 rounded-xl text-[0.9375rem] bg-white transition-all duration-200 placeholder:text-slate-400 focus:outline-none focus:border-[#54B6C3] focus:shadow-[0_0_0_3px_rgba(84,182,195,0.1)]"
@@ -312,18 +313,18 @@ export function Orders({
 
         <div
           role="group"
-          aria-label="Quick filters"
+          aria-label={t("Quick filters")}
           className="flex gap-2 flex-wrap"
         >
           <FilterChip
-            label="Due today"
+            label={t("Due today")}
             count={dueTodayCount}
             active={filters.today}
             onClick={() => toggleFilter("today")}
           />
 
           <FilterChip
-            label="Overdue"
+            label={t("Overdue")}
             count={overdueCount}
             active={filters.overdue}
             alert
@@ -331,7 +332,7 @@ export function Orders({
           />
 
           <FilterChip
-            label="Unpaid"
+            label={t("Unpaid")}
             count={unpaidCount}
             active={filters.unpaid}
             onClick={() => toggleFilter("unpaid")}
@@ -344,7 +345,7 @@ export function Orders({
 
         <div
           role="tablist"
-          aria-label="Status"
+          aria-label={t("Status")}
           className="flex border-b border-slate-200 overflow-x-auto px-3"
         >
           {TABS.map((tab) => (
@@ -360,7 +361,7 @@ export function Orders({
                   : "text-slate-500 border-transparent hover:text-slate-700"
               }`}
             >
-              {tab === "all" ? "All" : STATUS_CONFIG[tab].label}
+              {tab === "all" ? t("All") : STATUS_CONFIG[tab].label}
 
               <span className="px-2 py-0.5 rounded-full text-xs bg-slate-100 text-slate-600 border border-slate-200">
                 {countFor(tab)}
@@ -376,7 +377,7 @@ export function Orders({
             <Package size={48} className="mb-4 opacity-50" />
 
             <p className="text-[0.9375rem] font-medium">
-              No orders match. Try clearing a filter.
+              {t("No orders match. Try clearing a filter.")}
             </p>
           </div>
         ) : (
@@ -387,28 +388,28 @@ export function Orders({
                   <th className={`${th} w-10`}>
                     <input
                       type="checkbox"
-                      aria-label="Select all on this page"
+                      aria-label={t("Select all on this page")}
                       checked={allOnPageSelected}
                       onChange={handleSelectAll}
                       className={checkboxClass}
                     />
                   </th>
 
-                  <th className={th}>Order</th>
+                  <th className={th}>{t("Order")}</th>
 
-                  <th className={th}>Customer</th>
+                  <th className={th}>{t("Customer")}</th>
 
-                  <th className={th}>Items</th>
+                  <th className={th}>{t("Items")}</th>
 
-                  <th className={th}>Total</th>
+                  <th className={th}>{t("Total")}</th>
 
-                  <th className={th}>Payment</th>
+                  <th className={th}>{t("Payment")}</th>
 
-                  <th className={th}>Due</th>
+                  <th className={th}>{t("Due")}</th>
 
-                  <th className={th}>Status</th>
+                  <th className={th}>{t("Status")}</th>
 
-                  <th className={`${th} text-right`}>Next step</th>
+                  <th className={`${th} text-right`}>{t("Next step")}</th>
                 </tr>
               </thead>
 
@@ -438,7 +439,7 @@ export function Orders({
                       >
                         <input
                           type="checkbox"
-                          aria-label={`Select ${order.id}`}
+                          aria-label={t("Select {id}", { id: order.id })}
                           checked={selected}
                           onChange={() => handleSelectOne(order.id)}
                           className={checkboxClass}
@@ -473,7 +474,7 @@ export function Orders({
 
                       <td className={td}>
                         <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900 whitespace-nowrap">
-                          {order.total} Birr
+                          {order.total} {t("Birr")}
                         </span>
                       </td>
 
@@ -515,13 +516,13 @@ export function Orders({
 
         <div className="flex justify-between items-center gap-3 flex-wrap px-5 py-4 border-t border-slate-100">
           <span className="text-sm text-slate-500">
-            Showing {pageOrders.length} of {listed.length} orders
+            {t("Showing")} {pageOrders.length} {t("of")} {listed.length} {t("orders")}
           </span>
 
           {totalPages > 1 && (
             <div className="flex items-center gap-3">
               <button
-                aria-label="Previous page"
+                aria-label={t("Previous page")}
                 onClick={() => setCurrentPage(page - 1)}
                 disabled={page === 1}
                 className="p-2 bg-white border-2 border-slate-200 rounded-[10px] cursor-pointer transition-all duration-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed"
@@ -530,11 +531,11 @@ export function Orders({
               </button>
 
               <span className="text-sm text-slate-500 font-medium">
-                Page {page} of {totalPages}
+                {t("Page")} {page} {t("of")} {totalPages}
               </span>
 
               <button
-                aria-label="Next page"
+                aria-label={t("Next page")}
                 onClick={() => setCurrentPage(page + 1)}
                 disabled={page === totalPages}
                 className="p-2 bg-white border-2 border-slate-200 rounded-[10px] cursor-pointer transition-all duration-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed"
@@ -551,7 +552,7 @@ export function Orders({
       {selectedIds.length > 0 && (
         <div className="sticky bottom-4 z-20 mt-4 flex items-center gap-2 flex-wrap px-4 py-3 rounded-xl bg-slate-900 text-white shadow-[0_8px_24px_rgba(15,23,42,0.3)]">
           <span className="text-sm font-bold mr-2">
-            {selectedIds.length} selected
+            {selectedIds.length} {t("selected")}
           </span>
 
           {bulkActions.map((action) => (
@@ -570,7 +571,7 @@ export function Orders({
             onClick={() => setSelectedIds([])}
             className="ml-auto px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-transparent border border-white/30 cursor-pointer transition-colors hover:bg-white/10"
           >
-            Clear
+            {t("Clear")}
           </button>
         </div>
       )}

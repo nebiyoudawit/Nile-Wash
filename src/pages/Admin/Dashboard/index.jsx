@@ -17,6 +17,7 @@ import { useAppData } from "../../../data/appDataContext";
 import { getDashboardReport } from "../../../data/api";
 import { amountOwed } from "../../../utils/orderHelpers";
 import "./index.css";
+import { t } from "../../../i18n";
 
 // Shown until the real numbers arrive
 const EMPTY_REPORT = {
@@ -37,17 +38,17 @@ const EMPTY_REPORT = {
 
 // The same meaning these colours have on the order status pills
 const STATUS_LOOK = {
-  new: { label: "New", color: "#7c3aed" },
-  washing: { label: "Washing", color: "#d97706" },
-  ready: { label: "Ready", color: "#059669" },
-  delivered: { label: "Delivered", color: "#64748b" },
-  canceled: { label: "Canceled", color: "#dc2626" },
+  new: { label: t("New"), color: "#7c3aed" },
+  washing: { label: t("Washing"), color: "#d97706" },
+  ready: { label: t("Ready"), color: "#059669" },
+  delivered: { label: t("Delivered"), color: "#64748b" },
+  canceled: { label: t("Canceled"), color: "#dc2626" },
 };
 
 const RANGES = [
-  { value: 7, label: "7 days" },
-  { value: 30, label: "30 days" },
-  { value: 90, label: "90 days" },
+  { value: 7, label: t("7 days") },
+  { value: 30, label: t("30 days") },
+  { value: 90, label: t("90 days") },
 ];
 
 export function AdminDashboard() {
@@ -62,7 +63,7 @@ export function AdminDashboard() {
   useEffect(() => {
     getDashboardReport(token)
       .then(setReport)
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(t(err.message)));
   }, [token]);
 
   const { today } = report;
@@ -79,7 +80,7 @@ export function AdminDashboard() {
   return (
     <div className="flex flex-col gap-5 font-['Inter',sans-serif] sm:gap-6">
       <header>
-        <h1 className="admin-dashboard-title">Dashboard</h1>
+        <h1 className="admin-dashboard-title">{t("Dashboard")}</h1>
         <p className="mt-1 text-[0.9375rem] text-slate-500">{dateLine}</p>
       </header>
 
@@ -93,7 +94,7 @@ export function AdminDashboard() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           icon={DollarSign}
-          label="Revenue today"
+          label={t("Revenue today")}
           value={formatBirr(today.revenue)}
           change={today.revenueChange}
           changeLabel="yesterday"
@@ -101,7 +102,7 @@ export function AdminDashboard() {
         />
         <KpiCard
           icon={Package}
-          label="Orders today"
+          label={t("Orders today")}
           value={today.orders.toLocaleString()}
           change={today.ordersChange}
           changeLabel="yesterday"
@@ -109,25 +110,25 @@ export function AdminDashboard() {
         />
         <KpiCard
           icon={AlertCircle}
-          label="Unpaid balance"
+          label={t("Unpaid balance")}
           value={formatBirr(today.unpaidBalance)}
-          hint="Owed by customers on open orders"
+          hint={t("Owed by customers on open orders")}
         />
         <KpiCard
           icon={Wallet}
-          label="Cash in drawer"
+          label={t("Cash in drawer")}
           value={formatBirr(today.cashInDrawer)}
-          hint={`${today.pendingPickups} ${today.pendingPickups === 1 ? "order" : "orders"} ready for pickup`}
+          hint={t(today.pendingPickups === 1 ? "{n} order ready for pickup" : "{n} orders ready for pickup", { n: today.pendingPickups })}
         />
       </div>
 
       {/* Revenue over time */}
       <Card
-        title="Revenue"
-        subtitle="Payments received per day"
+        title={t("Revenue")}
+        subtitle={t("Payments received per day")}
         action={
           <Segmented
-            label="Revenue range"
+            label={t("Revenue range")}
             options={RANGES}
             value={range}
             onChange={setRange}
@@ -138,7 +139,7 @@ export function AdminDashboard() {
       </Card>
 
       <div className="grid grid-cols-1 gap-5 sm:gap-6 xl:grid-cols-2">
-        <Card title="Orders by status" subtitle="Every order in the system">
+        <Card title={t("Orders by status")} subtitle={t("Every order in the system")}>
           <Donut
             rows={report.orderStatus.map((row) => ({
               label: STATUS_LOOK[row.status]?.label ?? row.status,
@@ -146,45 +147,45 @@ export function AdminDashboard() {
               value: row.count,
             }))}
             totalLabel="orders"
-            empty="No orders yet."
+            empty={t("No orders yet.")}
           />
         </Card>
 
-        <Card title="Payment methods" subtitle="Received in the last 30 days">
+        <Card title={t("Payment methods")} subtitle={t("Received in the last 30 days")}>
           <BarList
             rows={report.paymentMethods.map((row) => ({
               label: row.method,
               value: row.amount,
             }))}
-            empty="No payments in the last 30 days."
+            empty={t("No payments in the last 30 days.")}
           />
         </Card>
       </div>
 
       <div className="grid grid-cols-1 gap-5 sm:gap-6 xl:grid-cols-[1.6fr_1fr]">
         <Card
-          title="Recent orders"
+          title={t("Recent orders")}
           action={
             <Link
               to="/admin/orders"
               className="text-[0.8125rem] font-semibold text-[#1D4771] no-underline hover:underline"
             >
-              View all
+              {t("View all")}
             </Link>
           }
         >
           {recentOrders.length === 0 ? (
-            <Empty>No orders yet.</Empty>
+            <Empty>{t("No orders yet.")}</Empty>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[480px] border-collapse text-sm">
                 <thead>
                   <tr className="text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    <th className="pb-3 pr-3 font-semibold">Order</th>
-                    <th className="pb-3 pr-3 font-semibold">Customer</th>
-                    <th className="pb-3 pr-3 font-semibold">Status</th>
-                    <th className="pb-3 pr-3 text-right font-semibold">Total</th>
-                    <th className="pb-3 text-right font-semibold">Balance</th>
+                    <th className="pb-3 pr-3 font-semibold">{t("Order")}</th>
+                    <th className="pb-3 pr-3 font-semibold">{t("Customer")}</th>
+                    <th className="pb-3 pr-3 font-semibold">{t("Status")}</th>
+                    <th className="pb-3 pr-3 text-right font-semibold">{t("Total")}</th>
+                    <th className="pb-3 text-right font-semibold">{t("Balance")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -213,7 +214,7 @@ export function AdminDashboard() {
                             {formatBirr(amountOwed(order))}
                           </span>
                         ) : (
-                          <span className="text-slate-400">Paid</span>
+                          <span className="text-slate-400">{t("Paid")}</span>
                         )}
                       </td>
                     </tr>
@@ -224,7 +225,7 @@ export function AdminDashboard() {
           )}
         </Card>
 
-        <Card title="Top items" subtitle="Sales in the last 30 days">
+        <Card title={t("Top items")} subtitle={t("Sales in the last 30 days")}>
           <BarList
             rows={report.topItems.map((row) => ({
               label: row.item,
@@ -232,7 +233,7 @@ export function AdminDashboard() {
               note: `${row.quantity} pcs`,
             }))}
             color="#2f93a1"
-            empty="No sales in the last 30 days."
+            empty={t("No sales in the last 30 days.")}
           />
         </Card>
       </div>

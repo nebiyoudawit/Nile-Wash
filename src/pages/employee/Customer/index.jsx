@@ -27,6 +27,7 @@ import {
   updateCustomer,
 } from "../../../data/api";
 import "./index.css";
+import { t } from "../../../i18n";
 
 const STATUS_STYLES = {
   new: "bg-[#dbeafe] text-[#1e40af]",
@@ -53,7 +54,7 @@ export function Customer({
   useEffect(() => {
     getCustomers(token)
       .then(setCustomers)
-      .catch((err) => setPageError(err.message));
+      .catch((err) => setPageError(t(err.message)));
   }, [token]);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -102,7 +103,7 @@ export function Customer({
       setCustomers((prev) => prev.filter((c) => c.id !== id));
       if (expandedRow === id) setExpandedRow(null);
     } catch (err) {
-      setPageError(err.message);
+      setPageError(t(err.message));
     }
   };
 
@@ -115,7 +116,7 @@ export function Customer({
       setCustomers((prev) => prev.map((c) => (c.id === saved.id ? saved : c)));
       setEditingCustomer(null);
     } catch (err) {
-      setFormError(err.message);
+      setFormError(t(err.message));
     }
   };
 
@@ -128,7 +129,7 @@ export function Customer({
       setCustomers((prev) => [added, ...prev]);
       setShowAddModal(false);
     } catch (err) {
-      setFormError(err.message);
+      setFormError(t(err.message));
     }
   };
 
@@ -145,10 +146,10 @@ export function Customer({
         <div className="flex justify-between items-start mb-5 flex-wrap gap-4">
           <div>
             <h1 className="customer-customers font-['Plus_Jakarta_Sans',sans-serif] text-4xl font-extrabold mb-1 tracking-[-0.02em]">
-              Customers
+              {t("Customers")}
             </h1>
             <p className="text-slate-500 text-[0.9375rem]">
-              {customers.length} total customers
+              {customers.length} {t("total customers")}
             </p>
           </div>
           <button
@@ -156,7 +157,7 @@ export function Customer({
             className="customer-add-customer px-[1.375rem] py-3 rounded-[11px] font-semibold text-[0.9375rem] cursor-pointer border-none inline-flex items-center gap-2 transition-all duration-200 text-white hover:-translate-y-px hover:shadow-[0_6px_16px_rgba(29,71,113,0.28)]"
           >
             <UserPlus size={17} />
-            Add Customer
+            {t("Add Customer")}
           </button>
         </div>
         <div className="relative max-w-[420px]">
@@ -165,7 +166,7 @@ export function Customer({
             className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
           />
           <input
-            placeholder="Search by name, phone, or ID…"
+            placeholder={t("Search by name, phone, or ID…")}
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
@@ -189,22 +190,22 @@ export function Customer({
             <thead>
               <tr className="bg-slate-50">
                 <th className="px-5 py-3.5 text-left text-[0.6875rem] font-bold text-slate-400 uppercase tracking-[0.07em] border-b border-slate-200 whitespace-nowrap">
-                  Customer
+                  {t("Customer")}
                 </th>
                 <th className="px-5 py-3.5 text-left text-[0.6875rem] font-bold text-slate-400 uppercase tracking-[0.07em] border-b border-slate-200 whitespace-nowrap min-w-[200px]">
-                  Phone
+                  {t("Phone")}
                 </th>
                 <th className="px-5 py-3.5 text-left text-[0.6875rem] font-bold text-slate-400 uppercase tracking-[0.07em] border-b border-slate-200 whitespace-nowrap">
-                  Total Orders
+                  {t("Total Orders")}
                 </th>
                 <th className="px-5 py-3.5 text-left text-[0.6875rem] font-bold text-slate-400 uppercase tracking-[0.07em] border-b border-slate-200 whitespace-nowrap">
-                  Total Spent
+                  {t("Total Spent")}
                 </th>
                 <th className="px-5 py-3.5 text-left text-[0.6875rem] font-bold text-slate-400 uppercase tracking-[0.07em] border-b border-slate-200 whitespace-nowrap">
-                  Amount Owed
+                  {t("Amount Owed")}
                 </th>
                 <th className="px-5 py-3.5 text-left text-[0.6875rem] font-bold text-slate-400 uppercase tracking-[0.07em] border-b border-slate-200 whitespace-nowrap">
-                  Actions
+                  {t("Actions")}
                 </th>
                 <th className="px-5 py-3.5 border-b border-slate-200" />
               </tr>
@@ -220,7 +221,7 @@ export function Customer({
                       size={38}
                       className="mx-auto mb-3 opacity-35 block"
                     />
-                    No customers found
+                    {t("No customers found")}
                   </td>
                 </tr>
               ) : (
@@ -270,7 +271,7 @@ export function Customer({
                         <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-emerald-500">
                           {customer.totalSpent.toLocaleString()}{" "}
                           <span className="font-medium text-[0.8rem] text-slate-400">
-                            Birr
+                            {t("Birr")}
                           </span>
                         </span>
                       </td>
@@ -287,7 +288,7 @@ export function Customer({
                           if (owed === 0) {
                             return (
                               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-[100px] text-[0.6875rem] font-bold uppercase tracking-[0.05em] whitespace-nowrap bg-emerald-50 text-emerald-600">
-                                Clear
+                                {t("Clear")}
                               </span>
                             );
                           }
@@ -295,11 +296,11 @@ export function Customer({
                             <div>
                               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-[100px] text-[0.6875rem] font-bold uppercase tracking-[0.05em] whitespace-nowrap bg-rose-50 text-rose-600">
                                 <AlertCircle size={11} />
-                                {owed} Birr
+                                {owed} {t("Birr")}
                               </span>
                               {pendingTotal > 0 && owed < pendingTotal && (
                                 <p className="text-xs text-slate-400 mt-1">
-                                  of {pendingTotal} Birr pending
+                                  {t("of")} {pendingTotal} {t("Birr pending")}
                                 </p>
                               )}
                             </div>
@@ -313,14 +314,14 @@ export function Customer({
                       >
                         <div className="flex gap-1.5">
                           <button
-                            title="New Order"
+                            title={t("New Order")}
                             onClick={() => onOpenNewOrder && onOpenNewOrder()}
                             className="w-[30px] h-[30px] rounded-lg border border-slate-200 bg-white inline-flex items-center justify-center cursor-pointer transition-all duration-150 text-slate-500 hover:bg-blue-50 hover:text-[#1D4771] hover:border-blue-200"
                           >
                             <ShoppingCart size={14} />
                           </button>
                           <button
-                            title="Edit"
+                            title={t("Edit")}
                             onClick={() => setEditingCustomer({ ...customer })}
                             className="w-[30px] h-[30px] rounded-lg border border-slate-200 bg-white inline-flex items-center justify-center cursor-pointer transition-all duration-150 text-slate-500 hover:bg-slate-100 hover:text-slate-700 hover:border-slate-300"
                           >
@@ -330,8 +331,8 @@ export function Customer({
                             <button
                               title={
                                 hasOrders(customer)
-                                  ? "Customers with orders can't be deleted"
-                                  : "Delete"
+                                  ? t("Customers with orders can't be deleted")
+                                  : t("Delete")
                               }
                               disabled={hasOrders(customer)}
                               onClick={() => handleDelete(customer.id)}
@@ -374,15 +375,15 @@ export function Customer({
                               {/* Contact info */}
                               <div>
                                 <p className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-xs text-[#1D4771] uppercase tracking-[0.08em] mb-4">
-                                  Contact Details
+                                  {t("Contact Details")}
                                 </p>
                                 <div className="flex flex-col gap-2.5">
                                   {[
-                                    { Icon: Mail, text: customer.email || "No email" },
-                                    { Icon: MapPin, text: customer.address || "No address" },
+                                    { Icon: Mail, text: customer.email || t("No email") },
+                                    { Icon: MapPin, text: customer.address || t("No address") },
                                     {
                                       Icon: Calendar,
-                                      text: `Member since ${customer.joinDate}`,
+                                      text: t("Member since {date}", { date: customer.joinDate }),
                                     },
                                   ].map(({ Icon, text }) => (
                                     <div
@@ -404,7 +405,7 @@ export function Customer({
                               {/* Pending orders */}
                               <div>
                                 <p className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-xs text-[#1D4771] uppercase tracking-[0.08em] mb-4">
-                                  Pending Orders
+                                  {t("Pending Orders")}
                                 </p>
                                 {(() => {
                                   const pending = customer.orders.filter((o) =>
@@ -415,7 +416,7 @@ export function Customer({
                                   if (pending.length === 0) {
                                     return (
                                       <p className="text-slate-400 text-[0.9375rem]">
-                                        No pending orders
+                                        {t("No pending orders")}
                                       </p>
                                     );
                                   }
@@ -451,7 +452,7 @@ export function Customer({
                                               />
                                             </div>
                                             <p className="text-[0.8rem] text-slate-400">
-                                              {order.date} · {order.items} items
+                                              {order.date} · {order.items} {t("items")}
                                             </p>
                                           </div>
                                           <div className="flex flex-col items-end gap-1.5">
@@ -461,7 +462,7 @@ export function Customer({
                                               {order.status}
                                             </span>
                                             <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-emerald-500 text-sm">
-                                              {order.total} Birr
+                                              {order.total} {t("Birr")}
                                             </span>
                                           </div>
                                         </div>
@@ -487,7 +488,7 @@ export function Customer({
         {/* ── Pagination ── */}
         <div className="flex justify-between items-center px-6 py-4 border-t border-slate-100 flex-wrap gap-3">
           <p className="text-sm text-slate-400">
-            Showing{" "}
+            {t("Showing")}{" "}
             <strong className="text-slate-700">
               {Math.min((currentPage - 1) * itemsPerPage + 1, filtered.length)}
             </strong>
@@ -495,7 +496,7 @@ export function Customer({
             <strong className="text-slate-700">
               {Math.min(currentPage * itemsPerPage, filtered.length)}
             </strong>{" "}
-            of <strong className="text-slate-700">{filtered.length}</strong>
+            {t("of")} <strong className="text-slate-700">{filtered.length}</strong>
           </p>
           <div className="flex items-center gap-1.5">
             <button
@@ -537,24 +538,24 @@ export function Customer({
       {/* ── Edit Modal ── */}
       {editingCustomer && (
         <CustomerFormModal
-          title="Edit Customer"
+          title={t("Edit Customer")}
           initialData={editingCustomer}
           error={formError}
           onClose={closeForm}
           onSubmit={handleSaveEdit}
-          submitLabel="Save Changes"
+          submitLabel={t("Save Changes")}
         />
       )}
 
       {/* ── Add Modal ── */}
       {showAddModal && (
         <CustomerFormModal
-          title="Add New Customer"
+          title={t("Add New Customer")}
           initialData={{ name: "", phone: "", email: "", address: "" }}
           error={formError}
           onClose={closeForm}
           onSubmit={handleAdd}
-          submitLabel="Add Customer"
+          submitLabel={t("Add Customer")}
           isNew
         />
       )}
@@ -562,9 +563,9 @@ export function Customer({
       {/* ── Order Details Modal ── */}
       <ConfirmDialog
         open={deleteCustomerId !== null}
-        title="Delete this customer?"
-        message={`${customers.find((c) => c.id === deleteCustomerId)?.name ?? "This customer"} will be removed from the customer list.`}
-        confirmLabel="Delete"
+        title={t("Delete this customer?")}
+        message={t("{name} will be removed from the customer list.", { name: customers.find((c) => c.id === deleteCustomerId)?.name ?? t("This customer") })}
+        confirmLabel={t("Delete")}
         danger
         onConfirm={confirmDelete}
         onCancel={() => setDeleteCustomerId(null)}
@@ -596,31 +597,31 @@ function CustomerFormModal({
   const [form, setForm] = useState({ ...initialData });
   const fields = [
     {
-      label: "Full Name",
+      label: t("Full Name"),
       key: "name",
       type: "text",
-      placeholder: "Full name",
+      placeholder: t("Full name"),
       required: true,
     },
     {
-      label: "Phone Number",
+      label: t("Phone Number"),
       key: "phone",
       type: "tel",
       placeholder: "+251 XXX XXX XXX",
       required: true,
     },
     {
-      label: "Email",
+      label: t("Email"),
       key: "email",
       type: "email",
       placeholder: "email@example.com",
       required: false,
     },
     {
-      label: "Address",
+      label: t("Address"),
       key: "address",
       type: "text",
-      placeholder: "Address",
+      placeholder: t("Address"),
       required: false,
     },
   ];
@@ -682,7 +683,7 @@ function CustomerFormModal({
             onClick={onClose}
             className="px-[1.375rem] py-3 rounded-[11px] font-semibold text-[0.9375rem] cursor-pointer inline-flex items-center gap-2 transition-all duration-200 bg-white text-slate-500 border-2 border-slate-200 hover:bg-slate-50"
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             disabled={!form.name || !form.phone}

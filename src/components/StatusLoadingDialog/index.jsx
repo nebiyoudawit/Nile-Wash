@@ -1,12 +1,13 @@
 import { Shirt, Droplet, Sparkles, AlertCircle } from "lucide-react";
 import "./index.css";
+import { t } from "../../i18n";
 
 const STATUS_MESSAGES = {
-  new:       { label: "New Order",  verb: "Creating the order" },
-  washing:   { label: "In Washing", verb: "Starting the wash cycle" },
-  ready:     { label: "Ready",      verb: "Marking as ready" },
-  delivered: { label: "Delivered",  verb: "Marking as delivered" },
-  canceled:  { label: "Canceled",   verb: "Canceling the order" },
+  new:       { label: t("New Order"),  verb: t("Creating the order") },
+  washing:   { label: t("In Washing"), verb: t("Starting the wash cycle") },
+  ready:     { label: t("Ready"),      verb: t("Marking as ready") },
+  delivered: { label: t("Delivered"),  verb: t("Marking as delivered") },
+  canceled:  { label: t("Canceled"),   verb: t("Canceling the order") },
 };
 
 export function StatusLoadingDialog({
@@ -20,7 +21,7 @@ export function StatusLoadingDialog({
 }) {
   if (!open) return null;
 
-  const info = STATUS_MESSAGES[toStatus] || { label: toStatus, verb: "Updating" };
+  const info = STATUS_MESSAGES[toStatus] || { label: toStatus, verb: t("Updating") };
 
   return (
     <div
@@ -86,11 +87,11 @@ export function StatusLoadingDialog({
               <div className="flex items-center justify-center gap-2 mb-1">
                 <AlertCircle size={20} className="text-red-500" />
                 <h3 className="text-lg font-bold text-red-600">
-                  Couldn't update status
+                  {t("Couldn't update status")}
                 </h3>
               </div>
               <p className="text-sm text-slate-500 mb-5">
-                {fromStatus} → {info.label} didn't go through.
+                {t(fromStatus)} → {info.label} {t("didn't go through.")}
               </p>
             </>
           ) : (
@@ -99,9 +100,9 @@ export function StatusLoadingDialog({
                 {info.verb}…
               </h3>
               <p className="text-sm text-slate-500 mb-5">
-                Order{" "}
+                {t("Order")}{" "}
                 <span className="font-semibold text-slate-700">{orderId}</span>{" "}
-                · {fromStatus} → {info.label}
+                · {t(fromStatus)} → {info.label}
               </p>
             </>
           )}
@@ -119,18 +120,18 @@ export function StatusLoadingDialog({
                 onClick={onDismiss}
                 className="px-4 py-2 text-sm font-semibold text-slate-600 bg-white border-2 border-slate-200 rounded-xl hover:bg-slate-50 transition-colors"
               >
-                Dismiss
+                {t("Dismiss")}
               </button>
               <button
                 onClick={onRetry}
                 className="px-4 py-2 text-sm font-semibold text-white bg-gradient-to-br from-[#1D4771] to-[#54B6C3] rounded-xl shadow-md hover:shadow-lg transition-shadow"
               >
-                Try again
+                {t("Try again")}
               </button>
             </div>
           ) : (
             <p className="text-[11px] uppercase tracking-widest text-slate-400 font-semibold">
-              Please wait…
+              {t("Please wait…")}
             </p>
           )}
         </div>

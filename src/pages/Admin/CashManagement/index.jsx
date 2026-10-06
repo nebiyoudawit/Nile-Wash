@@ -27,6 +27,7 @@ import {
   isOpenOrder,
 } from "../../../utils/orderHelpers";
 import "./index.css";
+import { t } from "../../../i18n";
 
 const EMPTY_DAY = {
   opened: false,
@@ -78,7 +79,7 @@ export function CashManagement() {
   );
 
   useEffect(() => {
-    load().catch((err) => setError(err.message));
+    load().catch((err) => setError(t(err.message)));
   }, [load]);
 
   // Orders due today (or late) that still owe money
@@ -121,7 +122,7 @@ export function CashManagement() {
       setToday(await action());
       await load();
     } catch (err) {
-      setError(err.message);
+      setError(t(err.message));
     }
   };
 
@@ -169,9 +170,9 @@ export function CashManagement() {
     <div className="cash-management-page">
       {/* Header */}
       <div className="cash-management-header">
-        <h1 className="cash-management-title">Cash Management</h1>
+        <h1 className="cash-management-title">{t("Cash Management")}</h1>
         <p className="cash-management-track-cash-flow">
-          Track cash flow, reconcile drawer, and monitor outstanding payments
+          {t("Track cash flow, reconcile drawer, and monitor outstanding payments")}
         </p>
       </div>
 
@@ -184,9 +185,9 @@ export function CashManagement() {
       {/* View Selector */}
       <div className="cash-management-view-selector">
         {[
-          { v: "daily", label: "Daily" },
-          { v: "weekly", label: "Weekly" },
-          { v: "monthly", label: "Monthly" },
+          { v: "daily", label: t("Daily") },
+          { v: "weekly", label: t("Weekly") },
+          { v: "monthly", label: t("Monthly") },
         ].map((opt) => (
           <button
             key={opt.v}
@@ -213,14 +214,14 @@ export function CashManagement() {
                   />
                 </div>
               </div>
-              <p className="cash-management-morning-opening">Morning Opening</p>
+              <p className="cash-management-morning-opening">{t("Morning Opening")}</p>
               <p className="cash-management-birr">
-                {dailyData.openingBalance.toLocaleString()} Birr
+                {dailyData.openingBalance.toLocaleString()} {t("Birr")}
               </p>
               <p className="cash-management-from-orders-due">
                 {today.opened
-                  ? `Carried over · opened by ${today.openedBy ?? "staff"}`
-                  : "Not opened yet today"}
+                  ? t("Carried over · opened by {name}", { name: today.openedBy ?? t("staff") })
+                  : t("Not opened yet today")}
               </p>
             </div>
 
@@ -234,12 +235,12 @@ export function CashManagement() {
                   />
                 </div>
               </div>
-              <p className="cash-management-morning-opening">Expected Income</p>
+              <p className="cash-management-morning-opening">{t("Expected Income")}</p>
               <p className="cash-management-birr-2">
-                {dailyData.expectedIncome.toLocaleString()} Birr
+                {dailyData.expectedIncome.toLocaleString()} {t("Birr")}
               </p>
               <p className="cash-management-from-orders-due">
-                From orders due today
+                {t("From orders due today")}
               </p>
             </div>
 
@@ -253,9 +254,9 @@ export function CashManagement() {
                   />
                 </div>
               </div>
-              <p className="cash-management-morning-opening">Actual Earnings</p>
+              <p className="cash-management-morning-opening">{t("Actual Earnings")}</p>
               <p className="cash-management-birr-3">
-                {dailyData.actualEarnings.toLocaleString()} Birr
+                {dailyData.actualEarnings.toLocaleString()} {t("Birr")}
               </p>
               <div className="cash-management-actual-earnings-div-2">
                 {incomeDifference >= 0 ? (
@@ -276,7 +277,7 @@ export function CashManagement() {
                   }}
                 >
                   {incomeDifference >= 0 ? "+" : ""}
-                  {incomeDifference} Birr vs expected
+                  {incomeDifference} {t("Birr vs expected")}
                 </span>
               </div>
             </div>
@@ -287,7 +288,7 @@ export function CashManagement() {
             {/* Payment Methods */}
             <div className="cash-management-opening-balance">
               <h3 className="cash-management-payment-breakdown">
-                Payment Breakdown
+                {t("Payment Breakdown")}
               </h3>
               <div className="cash-management-payment-methods-div">
                 <div className="cash-management-payment-methods-div-2">
@@ -298,11 +299,11 @@ export function CashManagement() {
                         className="cash-management-payment-methods-icon"
                       />
                       <span className="cash-management-cash-collected">
-                        Cash Collected
+                        {t("Cash Collected")}
                       </span>
                     </div>
                     <span className="cash-management-birr-4">
-                      {dailyData.cashCollected.toLocaleString()} Birr
+                      {dailyData.cashCollected.toLocaleString()} {t("Birr")}
                     </span>
                   </div>
                 </div>
@@ -314,21 +315,21 @@ export function CashManagement() {
                         className="cash-management-expected-income-icon"
                       />
                       <span className="cash-management-cash-collected">
-                        Online Payments
+                        {t("Online Payments")}
                       </span>
                     </div>
                     <span className="cash-management-birr-5">
-                      {dailyData.onlinePayments.toLocaleString()} Birr
+                      {dailyData.onlinePayments.toLocaleString()} {t("Birr")}
                     </span>
                   </div>
                 </div>
                 <div className="cash-management-payment-methods-div-5">
                   <div className="cash-management-payment-methods-div-3">
                     <span className="cash-management-total-today">
-                      Total Today
+                      {t("Total Today")}
                     </span>
                     <span className="cash-management-birr-6">
-                      {dailyData.actualEarnings.toLocaleString()} Birr
+                      {dailyData.actualEarnings.toLocaleString()} {t("Birr")}
                     </span>
                   </div>
                 </div>
@@ -338,7 +339,7 @@ export function CashManagement() {
             {/* Outstanding Orders */}
             <div className="cash-management-opening-balance">
               <h3 className="cash-management-payment-breakdown">
-                Outstanding Orders
+                {t("Outstanding Orders")}
               </h3>
               <div className="cash-management-outstanding-orders-div">
                 {dailyData.outstandingOrders.map((order) => (
@@ -355,7 +356,7 @@ export function CashManagement() {
                       </p>
                     </div>
                     <span className="cash-management-birr-7">
-                      {order.due.toLocaleString()} Birr
+                      {order.due.toLocaleString()} {t("Birr")}
                     </span>
                   </div>
                 ))}
@@ -366,7 +367,7 @@ export function CashManagement() {
                       className="cash-management-outstanding-orders-icon"
                     />
                     <p className="cash-management-all-orders-collected">
-                      All orders collected!
+                      {t("All orders collected!")}
                     </p>
                   </div>
                 )}
@@ -376,14 +377,14 @@ export function CashManagement() {
 
           {/* Take cash out (owner only) */}
           <div className="cash-management-opening-balance">
-            <h3 className="cash-management-payment-breakdown">Take Cash Out</h3>
+            <h3 className="cash-management-payment-breakdown">{t("Take Cash Out")}</h3>
 
             <div className="cash-management-withdraw-form">
               <input
                 id="cash-withdraw-amount"
                 type="number"
                 min="1"
-                placeholder="Amount (Birr)"
+                placeholder={t("Amount (Birr)")}
                 value={withdrawAmount}
                 onChange={(e) => setWithdrawAmount(e.target.value)}
                 className="cash-management-end-of-day-input"
@@ -391,7 +392,7 @@ export function CashManagement() {
               <input
                 id="cash-withdraw-note"
                 type="text"
-                placeholder="What for? (optional)"
+                placeholder={t("What for? (optional)")}
                 value={withdrawNote}
                 onChange={(e) => setWithdrawNote(e.target.value)}
                 className="cash-management-end-of-day-input"
@@ -408,7 +409,7 @@ export function CashManagement() {
                   cursor: withdrawAmount ? "pointer" : "not-allowed",
                 }}
               >
-                Take out
+                {t("Take out")}
               </button>
             </div>
 
@@ -421,10 +422,10 @@ export function CashManagement() {
                   >
                     <div>
                       <p className="cash-management-outstanding-orders-p">
-                        {w.note || "Cash taken out"}
+                        {w.note || t("Cash taken out")}
                       </p>
                       <p className="cash-management-outstanding-orders-p-2">
-                        {w.by ?? "Owner"} ·{" "}
+                        {w.by ?? t("Owner")} ·{" "}
                         {new Date(w.createdAt).toLocaleTimeString("en-US", {
                           hour: "2-digit",
                           minute: "2-digit",
@@ -432,7 +433,7 @@ export function CashManagement() {
                       </p>
                     </div>
                     <span className="cash-management-birr-7">
-                      −{w.amount.toLocaleString()} Birr
+                      −{w.amount.toLocaleString()} {t("Birr")}
                     </span>
                   </div>
                 ))}
@@ -444,7 +445,7 @@ export function CashManagement() {
           <div className="cash-management-opening-balance">
             <h3 className="cash-management-end-of-day">
               <Clock size={18} className="cash-management-end-of-day-icon" />
-              End of Day Reconciliation
+              {t("End of Day Reconciliation")}
             </h3>
 
             {!dailyData.reconciled ? (
@@ -452,37 +453,37 @@ export function CashManagement() {
                 <div className="cash-management-end-of-day-div">
                   <div className="cash-management-end-of-day-div-2">
                     <span className="cash-management-track-cash-flow">
-                      Opening Balance
+                      {t("Opening Balance")}
                     </span>
                     <span className="cash-management-birr-8">
-                      {dailyData.openingBalance.toLocaleString()} Birr
+                      {dailyData.openingBalance.toLocaleString()} {t("Birr")}
                     </span>
                   </div>
                   <div className="cash-management-end-of-day-div-2">
                     <span className="cash-management-track-cash-flow">
-                      + Cash Collected
+                      {t("+ Cash Collected")}
                     </span>
                     <span className="cash-management-birr-9">
-                      +{dailyData.cashCollected.toLocaleString()} Birr
+                      +{dailyData.cashCollected.toLocaleString()} {t("Birr")}
                     </span>
                   </div>
                   {today.withdrawalTotal > 0 && (
                     <div className="cash-management-end-of-day-div-2">
                       <span className="cash-management-track-cash-flow">
-                        − Cash Taken Out
+                        {t("− Cash Taken Out")}
                       </span>
                       <span className="cash-management-birr-8">
-                        −{today.withdrawalTotal.toLocaleString()} Birr
+                        −{today.withdrawalTotal.toLocaleString()} {t("Birr")}
                       </span>
                     </div>
                   )}
                   <div className="cash-management-end-of-day-div-3" />
                   <div className="cash-management-end-of-day-div-4">
                     <span className="cash-management-expected-in-drawer">
-                      Expected in Drawer
+                      {t("Expected in Drawer")}
                     </span>
                     <span className="cash-management-birr-10">
-                      {expectedCash.toLocaleString()} Birr
+                      {expectedCash.toLocaleString()} {t("Birr")}
                     </span>
                   </div>
                 </div>
@@ -490,13 +491,13 @@ export function CashManagement() {
                 <div className="cash-management-end-of-day-div-5">
                   <div className="cash-management-end-of-day-div-6">
                     <label className="cash-management-actual-cash-counted">
-                      Actual Cash Counted
+                      {t("Actual Cash Counted")}
                     </label>
                     <input
                       type="number"
                       value={countedAmount}
                       onChange={(e) => setCountedAmount(e.target.value)}
-                      placeholder="Enter counted amount..."
+                      placeholder={t("Enter counted amount...")}
                       className="cash-management-end-of-day-input"
                       onFocus={(e) => (e.target.style.borderColor = "#54B6C3")}
                       onBlur={(e) => (e.target.style.borderColor = "#e2e8f0")}
@@ -514,7 +515,7 @@ export function CashManagement() {
                       cursor: countedAmount ? "pointer" : "not-allowed",
                     }}
                   >
-                    <CheckCircle size={16} /> Record Cash Count
+                    <CheckCircle size={16} /> {t("Record Cash Count")}
                   </button>
                 </div>
               </div>
@@ -547,8 +548,8 @@ export function CashManagement() {
                       }}
                     >
                       {dailyData.difference >= 0
-                        ? "Cash Balanced ✓"
-                        : "Cash Shortage"}
+                        ? t("Cash Balanced ✓")
+                        : t("Cash Shortage")}
                     </p>
                     <p
                       className="cash-management-all-orders-collected"
@@ -557,21 +558,21 @@ export function CashManagement() {
                           dailyData.difference >= 0 ? "#16a34a" : "#dc2626",
                       }}
                     >
-                      Reconciliation completed
-                      {today.closedBy ? ` by ${today.closedBy}` : ""}
+                      {t("Reconciliation completed")}
+                      {today.closedBy ? ` ${t("by {name}", { name: today.closedBy })}` : ""}
                     </p>
                   </div>
                 </div>
                 <div className="cash-management-end-of-day-div-8">
-                  <span className="cash-management-expected">Expected:</span>
+                  <span className="cash-management-expected">{t("Expected:")}</span>
                   <span className="cash-management-birr-11">
-                    {expectedCash.toLocaleString()} Birr
+                    {expectedCash.toLocaleString()} {t("Birr")}
                   </span>
                 </div>
                 <div className="cash-management-end-of-day-div-8">
-                  <span className="cash-management-expected">Counted:</span>
+                  <span className="cash-management-expected">{t("Counted:")}</span>
                   <span className="cash-management-birr-11">
-                    {dailyData.endOfDayCounted.toLocaleString()} Birr
+                    {dailyData.endOfDayCounted.toLocaleString()} {t("Birr")}
                   </span>
                 </div>
                 <div
@@ -588,7 +589,7 @@ export function CashManagement() {
                       color: dailyData.difference >= 0 ? "#15803d" : "#991b1b",
                     }}
                   >
-                    Difference:
+                    {t("Difference:")}
                   </span>
                   <span
                     className="cash-management-birr-12"
@@ -597,7 +598,7 @@ export function CashManagement() {
                     }}
                   >
                     {dailyData.difference >= 0 ? "+" : ""}
-                    {dailyData.difference} Birr
+                    {dailyData.difference} {t("Birr")}
                   </span>
                 </div>
               </div>
@@ -613,7 +614,7 @@ export function CashManagement() {
             <table className="cash-management-table">
               <thead>
                 <tr className="cash-management-tr">
-                  {["Date", "Opening", "Cash Collected", "Online", "Total"].map(
+                  {[t("Date"), t("Opening"), t("Cash Collected"), t("Online"), t("Total")].map(
                     (h) => (
                       <th key={h} className="cash-management-th">
                         {h}
@@ -630,22 +631,22 @@ export function CashManagement() {
                     </td>
                     <td className="cash-management-td">
                       <span className="cash-management-birr-13">
-                        {day.opening.toLocaleString()} Birr
+                        {day.opening.toLocaleString()} {t("Birr")}
                       </span>
                     </td>
                     <td className="cash-management-td">
                       <span className="cash-management-birr-14">
-                        {day.collected.toLocaleString()} Birr
+                        {day.collected.toLocaleString()} {t("Birr")}
                       </span>
                     </td>
                     <td className="cash-management-td">
                       <span className="cash-management-birr-15">
-                        {day.online.toLocaleString()} Birr
+                        {day.online.toLocaleString()} {t("Birr")}
                       </span>
                     </td>
                     <td className="cash-management-td">
                       <span className="cash-management-birr-16">
-                        {day.total.toLocaleString()} Birr
+                        {day.total.toLocaleString()} {t("Birr")}
                       </span>
                     </td>
                   </tr>
@@ -663,13 +664,7 @@ export function CashManagement() {
             <table className="cash-management-table">
               <thead>
                 <tr className="cash-management-tr">
-                  {[
-                    "Period",
-                    "Opening",
-                    "Cash Collected",
-                    "Online",
-                    "Total",
-                  ].map((h) => (
+                  {[t("Period"), t("Opening"), t("Cash Collected"), t("Online"), t("Total")].map((h) => (
                     <th key={h} className="cash-management-th">
                       {h}
                     </th>
@@ -686,22 +681,22 @@ export function CashManagement() {
                     </td>
                     <td className="cash-management-td">
                       <span className="cash-management-birr-13">
-                        {week.opening.toLocaleString()} Birr
+                        {week.opening.toLocaleString()} {t("Birr")}
                       </span>
                     </td>
                     <td className="cash-management-td">
                       <span className="cash-management-birr-14">
-                        {week.collected.toLocaleString()} Birr
+                        {week.collected.toLocaleString()} {t("Birr")}
                       </span>
                     </td>
                     <td className="cash-management-td">
                       <span className="cash-management-birr-15">
-                        {week.online.toLocaleString()} Birr
+                        {week.online.toLocaleString()} {t("Birr")}
                       </span>
                     </td>
                     <td className="cash-management-td">
                       <span className="cash-management-birr-17">
-                        {week.total.toLocaleString()} Birr
+                        {week.total.toLocaleString()} {t("Birr")}
                       </span>
                     </td>
                   </tr>

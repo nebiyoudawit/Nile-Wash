@@ -24,6 +24,7 @@ import {
   tagsFromLines,
 } from "../PrintPreview/receiptData";
 import "./index.css";
+import { t } from "../../i18n";
 
 // ── Mock order data ────────────────────────────────────────
 const MOCK_ORDER = {
@@ -140,7 +141,7 @@ function OrderDetailsContent({
               </div>
               <div>
                 <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-[1.1875rem] font-extrabold text-white">
-                  Order Details
+                  {t("Order Details")}
                 </h2>
                 <p className="mt-px text-[0.8125rem] text-white/45">
                   {order.id} · {order.customerName}
@@ -164,14 +165,14 @@ function OrderDetailsContent({
                   <Package size={13} color="white" />
                 </div>
                 <span className="font-['Plus_Jakarta_Sans',sans-serif] text-[0.8125rem] font-bold uppercase tracking-[0.07em] text-[#0f172a]">
-                  Basic Information
+                  {t("Basic Information")}
                 </span>
               </div>
 
               <div className="mb-4 grid grid-cols-3 gap-3.5">
                 <div>
                   <p className="mb-[0.3rem] text-[0.75rem] font-bold uppercase tracking-[0.06em] text-[#94a3b8]">
-                    Order ID
+                    {t("Order ID")}
                   </p>
                   <p className="font-['Plus_Jakarta_Sans',sans-serif] text-base font-bold text-[#1D4771]">
                     {order.id}
@@ -179,7 +180,7 @@ function OrderDetailsContent({
                 </div>
                 <div>
                   <p className="mb-[0.3rem] text-[0.75rem] font-bold uppercase tracking-[0.06em] text-[#94a3b8]">
-                    Customer
+                    {t("Customer")}
                   </p>
                   <p className="text-[0.9375rem] font-semibold text-[#0f172a]">
                     {order.customerName}
@@ -190,10 +191,10 @@ function OrderDetailsContent({
                 </div>
                 <div>
                   <p className="mb-[0.3rem] text-[0.75rem] font-bold uppercase tracking-[0.06em] text-[#94a3b8]">
-                    Service Type
+                    {t("Service Type")}
                   </p>
                   <p className="text-[0.9375rem] font-semibold text-[#0f172a]">
-                    {order.serviceType === "express" ? "⚡ Express" : "Regular"}
+                    {order.serviceType === "express" ? t("⚡ Express") : t("Regular")}
                   </p>
                 </div>
               </div>
@@ -201,7 +202,7 @@ function OrderDetailsContent({
               <div className="grid grid-cols-3 gap-3.5">
                 <div>
                   <p className="mb-[0.3rem] text-[0.75rem] font-bold uppercase tracking-[0.06em] text-[#94a3b8]">
-                    Created
+                    {t("Created")}
                   </p>
                   <p className="text-[0.9375rem] font-semibold text-[#0f172a]">
                     {order.createdDate}
@@ -212,7 +213,7 @@ function OrderDetailsContent({
                 </div>
                 <div>
                   <p className="mb-[0.3rem] text-[0.75rem] font-bold uppercase tracking-[0.06em] text-[#94a3b8]">
-                    Pickup Date
+                    {t("Pickup Date")}
                   </p>
                   <p className="text-[0.9375rem] font-semibold text-[#0f172a]">
                     {order.pickupDate}
@@ -220,7 +221,7 @@ function OrderDetailsContent({
                 </div>
                 <div>
                   <p className="mb-[0.3rem] text-[0.75rem] font-bold uppercase tracking-[0.06em] text-[#94a3b8]">
-                    Current Status
+                    {t("Current Status")}
                   </p>
 
                   {!editingStatus ? (
@@ -243,7 +244,7 @@ function OrderDetailsContent({
                       <button
                         onClick={() => setEditingStatus(false)}
                         className="flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-md border border-[#e2e8f0] bg-white text-[#64748b]"
-                        title="Cancel"
+                        title={t("Cancel")}
                       >
                         <X size={12} />
                       </button>
@@ -260,13 +261,13 @@ function OrderDetailsContent({
                   <Package size={13} color="white" />
                 </div>
                 <span className="font-['Plus_Jakarta_Sans',sans-serif] text-[0.8125rem] font-bold uppercase tracking-[0.07em] text-[#0f172a]">
-                  Order Items
+                  {t("Order Items")}
                 </span>
               </div>
 
               <div className="mb-4 overflow-hidden rounded-xl border border-[#f1f5f9]">
                 <div className="grid grid-cols-[1.5fr_1fr_80px_100px_100px] gap-2 border-b border-[#e2e8f0] bg-[#f8fafc] px-4 py-[0.625rem]">
-                  {["Item", "Service", "Qty", "Unit Price", "Total"].map((h) => (
+                  {[t("Item"), t("Service"), t("Qty"), t("Unit Price"), t("Total")].map((h) => (
                     <span
                       key={h}
                       className="text-[0.6875rem] font-bold uppercase tracking-[0.06em] text-[#94a3b8]"
@@ -282,15 +283,15 @@ function OrderDetailsContent({
                     className="grid grid-cols-[1.5fr_1fr_80px_100px_100px] items-center gap-2 border-b border-[#f1f5f9] px-4 py-3.5"
                   >
                     <span className="text-[0.9375rem] font-semibold text-[#0f172a]">
-                      {item.itemLabel}
+                      {t(item.itemLabel)}
                     </span>
-                    <span className="text-sm text-[#64748b]">{item.serviceLabel}</span>
+                    <span className="text-sm text-[#64748b]">{t(item.serviceLabel)}</span>
                     <span className="text-[0.9375rem] text-[#475569]">{item.qty}</span>
                     <span className="text-sm text-[#64748b]">
-                      {item.unitPrice != null ? `${item.unitPrice} Birr` : "—"}
+                      {item.unitPrice != null ? `${item.unitPrice} ${t("Birr")}` : "—"}
                     </span>
                     <span className="font-['Plus_Jakarta_Sans',sans-serif] text-[0.9375rem] font-bold text-emerald-500">
-                      {item.lineTotal} Birr
+                      {item.lineTotal} {t("Birr")}
                     </span>
                   </div>
                 ))}
@@ -298,26 +299,26 @@ function OrderDetailsContent({
 
               <div className="rounded-xl bg-[#f8fafc] p-4">
                 <div className="mb-2 flex justify-between">
-                  <span className="text-[0.9375rem] text-[#64748b]">Subtotal</span>
-                  <span className="font-semibold text-[#334155]">{order.subtotal} Birr</span>
+                  <span className="text-[0.9375rem] text-[#64748b]">{t("Subtotal")}</span>
+                  <span className="font-semibold text-[#334155]">{order.subtotal} {t("Birr")}</span>
                 </div>
                 {order.serviceType === "express" && (
                   <div className="mb-2 flex justify-between">
                     <span className="text-[0.9375rem] text-amber-500">
-                      Express surcharge (×1.5)
+                      {t("Express surcharge (×1.5)")}
                     </span>
                     <span className="font-semibold text-amber-500">
-                      +{order.total - order.subtotal} Birr
+                      +{order.total - order.subtotal} {t("Birr")}
                     </span>
                   </div>
                 )}
                 <div className="my-3 h-px bg-[#e2e8f0]" />
                 <div className="flex items-center justify-between">
                   <span className="font-['Plus_Jakarta_Sans',sans-serif] text-[1.0625rem] font-bold text-[#0f172a]">
-                    Total
+                    {t("Total")}
                   </span>
                   <span className="font-['Plus_Jakarta_Sans',sans-serif] text-[1.375rem] font-extrabold text-[#1D4771]">
-                    {order.total} Birr
+                    {order.total} {t("Birr")}
                   </span>
                 </div>
               </div>
@@ -330,17 +331,17 @@ function OrderDetailsContent({
                   <CreditCard size={13} color="white" />
                 </div>
                 <span className="font-['Plus_Jakarta_Sans',sans-serif] text-[0.8125rem] font-bold uppercase tracking-[0.07em] text-[#0f172a]">
-                  Payment Information
+                  {t("Payment Information")}
                 </span>
               </div>
 
               <div className="mb-[1.125rem] grid grid-cols-3 gap-3">
                 {[
-                  { label: "Total Amount", value: `${order.total} Birr`, color: "#0f172a" },
-                  { label: "Paid to Date", value: `${order.paidNow} Birr`, color: "#10b981" },
+                  { label: t("Total Amount"), value: `${order.total} ${t("Birr")}`, color: "#0f172a" },
+                  { label: t("Paid to Date"), value: `${order.paidNow} ${t("Birr")}`, color: "#10b981" },
                   {
-                    label: "Balance Due",
-                    value: order.balanceDue > 0 ? `${order.balanceDue} Birr` : "Paid ✓",
+                    label: t("Balance Due"),
+                    value: order.balanceDue > 0 ? `${order.balanceDue} ${t("Birr")}` : t("Paid ✓"),
                     color: order.balanceDue > 0 ? "#dc2626" : "#10b981",
                   },
                 ].map(({ label, value, color }) => (
@@ -363,7 +364,7 @@ function OrderDetailsContent({
 
               <div className="mb-2">
                 <p className="mb-2.5 text-[0.75rem] font-bold uppercase tracking-[0.06em] text-[#94a3b8]">
-                  Payment History
+                  {t("Payment History")}
                 </p>
                 {order.paymentHistory.length > 0 ? (
                   <div className="flex flex-col gap-2">
@@ -377,17 +378,17 @@ function OrderDetailsContent({
                             {payment.date} · {payment.time}
                           </p>
                           <p className="text-[0.8125rem] text-[#64748b]">
-                            {payment.method} · {payment.note}
+                            {t(payment.method)} · {t(payment.note)}
                           </p>
                         </div>
                         <span className="font-['Plus_Jakarta_Sans',sans-serif] text-base font-bold text-emerald-500">
-                          +{payment.amount} Birr
+                          +{payment.amount} {t("Birr")}
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm italic text-[#94a3b8]">No payments recorded yet.</p>
+                  <p className="text-sm italic text-[#94a3b8]">{t("No payments recorded yet.")}</p>
                 )}
               </div>
             </div>
@@ -399,7 +400,7 @@ function OrderDetailsContent({
               onClick={onClose}
               className="cursor-pointer rounded-[11px] border-2 border-[#e2e8f0] bg-white px-[1.125rem] py-[0.6875rem] font-['Inter',sans-serif] text-[0.9375rem] font-semibold text-[#64748b]"
             >
-              Cancel
+              {t("Cancel")}
             </button>
 
             <div className="flex gap-2.5">
@@ -412,7 +413,7 @@ function OrderDetailsContent({
                     : "cursor-not-allowed border-none bg-[#f1f5f9] text-[#cbd5e1]"
                 }`}
               >
-                <DollarSign size={15} /> Take Payment
+                <DollarSign size={15} /> {t("Take Payment")}
               </button>
 
               <button
@@ -421,7 +422,7 @@ function OrderDetailsContent({
                 title={
                   order.status === "ready"
                     ? undefined
-                    : "Only orders marked Ready can be picked up"
+                    : t("Only orders marked Ready can be picked up")
                 }
                 className={`flex items-center gap-2 rounded-[11px] px-[1.125rem] py-[0.6875rem] font-['Inter',sans-serif] text-[0.9375rem] font-semibold ${
                   order.status === "ready"
@@ -429,14 +430,14 @@ function OrderDetailsContent({
                     : "cursor-not-allowed border-none bg-[#f1f5f9] text-[#cbd5e1]"
                 }`}
               >
-                <Package size={15} /> Pickup
+                <Package size={15} /> {t("Pickup")}
               </button>
 
               <button
                 onClick={() => setShowPrint(true)}
                 className="flex cursor-pointer items-center gap-2 rounded-[11px] border-none bg-gradient-to-br from-[#1D4771] to-[#54B6C3] px-5 py-[0.6875rem] font-['Plus_Jakarta_Sans',sans-serif] text-[0.9375rem] font-bold text-white"
               >
-                <Printer size={15} /> Print Receipt
+                <Printer size={15} /> {t("Print Receipt")}
               </button>
             </div>
           </div>

@@ -26,6 +26,7 @@ import { PrintPreview } from "../PrintPreview";
 import { receiptFromPickup } from "../PrintPreview/receiptData";
 import { useAppData } from "../../data/appDataContext";
 import "./index.css";
+import { t } from "../../i18n";
 
 // ── Mock order data ────────────────────────────────────────
 
@@ -33,7 +34,7 @@ import "./index.css";
 
 const STATUS_META = {
   ready: {
-    label: "Ready",
+    label: t("Ready"),
     color: "#065f46",
     bg: "#d1fae5",
     border: "#6ee7b7",
@@ -41,7 +42,7 @@ const STATUS_META = {
   },
 
   washing: {
-    label: "Washing",
+    label: t("Washing"),
     color: "#92400e",
     bg: "#fef3c7",
     border: "#fcd34d",
@@ -49,7 +50,7 @@ const STATUS_META = {
   },
 
   new: {
-    label: "Received",
+    label: t("Received"),
     color: "#1e40af",
     bg: "#dbeafe",
     border: "#93c5fd",
@@ -57,7 +58,7 @@ const STATUS_META = {
   },
 
   delivered: {
-    label: "Delivered",
+    label: t("Delivered"),
     color: "#475569",
     bg: "#f1f5f9",
     border: "#cbd5e1",
@@ -65,7 +66,7 @@ const STATUS_META = {
   },
 
   canceled: {
-    label: "Canceled",
+    label: t("Canceled"),
     color: "#991b1b",
     bg: "#fee2e2",
     border: "#fca5a5",
@@ -260,17 +261,17 @@ export function PickupModal({
               <div>
                 <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-[1.1875rem] font-extrabold text-white">
                   {screen === "search"
-                    ? "Schedule Pickup"
+                    ? t("Schedule Pickup")
                     : screen === "done"
-                      ? "Pickup Complete"
-                      : `Pickup — ${selectedOrder?.id}`}
+                      ? t("Pickup Complete")
+                      : `${t("Pickup")} — ${selectedOrder?.id}`}
                 </h2>
 
                 <p className="mt-px text-[0.8125rem] text-white/45">
                   {screen === "search"
-                    ? "Search by phone or order ID"
+                    ? t("Search by phone or order ID")
                     : screen === "done"
-                      ? "Order marked as delivered"
+                      ? t("Order marked as delivered")
                       : `${selectedOrder?.customerName}`}
                 </p>
               </div>
@@ -295,9 +296,9 @@ export function PickupModal({
                   {
                     v: "phone",
                     icon: <Phone size={14} />,
-                    label: "Phone / Name",
+                    label: t("Phone / Name"),
                   },
-                  { v: "id", icon: <Hash size={14} />, label: "Order ID" },
+                  { v: "id", icon: <Hash size={14} />, label: t("Order ID") },
                 ].map((opt) => (
                   <button
                     key={opt.v}
@@ -330,8 +331,8 @@ export function PickupModal({
                     className="pfi w-full rounded-[10px] border-[1.5px] border-[#e2e8f0] bg-white py-[0.6875rem] pl-10 pr-3.5 font-['Inter',sans-serif] text-[0.9375rem] outline-none transition-[border-color,box-shadow] duration-200"
                     placeholder={
                       queryType === "phone"
-                        ? "+251 9XX XXX XXX or name…"
-                        : "e.g. LS-007"
+                        ? t("+251 9XX XXX XXX or name…")
+                        : t("e.g. LS-007")
                     }
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
@@ -343,7 +344,7 @@ export function PickupModal({
                   onClick={handleSearch}
                   className="flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-[10px] border-none bg-gradient-to-br from-[#1D4771] to-[#54B6C3] px-[1.375rem] py-0 font-['Inter',sans-serif] text-[0.9375rem] font-semibold text-white"
                 >
-                  <Search size={16} /> Search
+                  <Search size={16} /> {t("Search")}
                 </button>
               </div>
 
@@ -357,7 +358,7 @@ export function PickupModal({
                   />
 
                   <p className="text-[0.9375rem]">
-                    Enter a phone number, name, or order ID to search
+                    {t("Enter a phone number, name, or order ID to search")}
                   </p>
                 </div>
               )}
@@ -370,11 +371,11 @@ export function PickupModal({
                   />
 
                   <p className="mb-1.5 font-bold text-[#0f172a]">
-                    No orders found
+                    {t("No orders found")}
                   </p>
 
                   <p className="text-sm text-[#94a3b8]">
-                    Try a different phone number or order ID
+                    {t("Try a different phone number or order ID")}
                   </p>
                 </div>
               )}
@@ -423,7 +424,7 @@ export function PickupModal({
 
                             {isReady && (
                               <span className="rounded-full bg-[#1D4771] px-2.5 py-[0.2rem] text-[0.6875rem] font-bold uppercase tracking-[0.05em] text-white">
-                                PICKUP NOW
+                                {t("PICKUP NOW")}
                               </span>
                             )}
                           </div>
@@ -433,10 +434,10 @@ export function PickupModal({
                           </p>
 
                           <p className="text-[0.8125rem] text-[#94a3b8]">
-                            {order.items.length} items ·{" "}
-                            {order.total.toLocaleString()} Birr
+                            {order.items.length} {t("items")} ·{" "}
+                            {order.total.toLocaleString()} {t("Birr")}
                             {order.balanceDue > 0
-                              ? ` · Owes ${order.balanceDue} Birr`
+                              ? ` · ${t("Owes {amount} Birr", { amount: order.balanceDue })}`
                               : ""}
                           </p>
                         </div>
@@ -462,30 +463,30 @@ export function PickupModal({
               <div className="rounded-2xl border border-[#e2e8f0] bg-white p-[1.375rem]">
                 <SectionHead
                   icon={<User size={13} color="white" />}
-                  text="Customer & Order"
+                  text={t("Customer & Order")}
                 />
 
                 <div className="grid grid-cols-2 gap-3.5">
                   {[
-                    { label: "Customer", value: selectedOrder.customerName },
+                    { label: t("Customer"), value: selectedOrder.customerName },
 
-                    { label: "Phone", value: selectedOrder.customerPhone },
+                    { label: t("Phone"), value: selectedOrder.customerPhone },
 
-                    { label: "Order ID", value: selectedOrder.id },
+                    { label: t("Order ID"), value: selectedOrder.id },
 
-                    { label: "Created", value: selectedOrder.createdDate },
+                    { label: t("Created"), value: selectedOrder.createdDate },
 
                     {
-                      label: "Expected Pickup",
+                      label: t("Expected Pickup"),
                       value: selectedOrder.pickupDate,
                     },
 
                     {
-                      label: "Service Type",
+                      label: t("Service Type"),
                       value:
                         selectedOrder.serviceType === "express"
-                          ? "⚡ Express"
-                          : "Regular",
+                          ? t("⚡ Express")
+                          : t("Regular"),
                     },
                   ].map(({ label, value }) => (
                     <div key={label}>
@@ -520,7 +521,7 @@ export function PickupModal({
                           className="text-[0.9375rem] font-bold"
                           style={{ color: s.color }}
                         >
-                          Status: {s.label}
+                          {t("Status:")} {s.label}
                         </span>
 
                         {selectedOrder.status !== "ready" && (
@@ -528,7 +529,7 @@ export function PickupModal({
                             className="text-[0.8125rem] opacity-80"
                             style={{ color: s.color }}
                           >
-                            · Not yet ready for pickup
+                            {t("· Not yet ready for pickup")}
                           </span>
                         )}
                       </div>
@@ -542,7 +543,7 @@ export function PickupModal({
               <div className="rounded-2xl border border-[#e2e8f0] bg-white p-[1.375rem]">
                 <SectionHead
                   icon={<Package size={13} color="white" />}
-                  text="Items to Hand Over"
+                  text={t("Items to Hand Over")}
                 />
 
                 <div className="flex flex-col gap-2">
@@ -557,19 +558,19 @@ export function PickupModal({
 
                       <div className="flex-1">
                         <p className="text-[0.9375rem] font-bold text-[#0f172a]">
-                          {item.itemLabel}{" "}
+                          {t(item.itemLabel)}{" "}
                           <span className="font-normal text-[#64748b]">
                             × {item.qty}
                           </span>
                         </p>
 
                         <p className="text-[0.8125rem] text-[#94a3b8]">
-                          {item.serviceLabel}
+                          {t(item.serviceLabel)}
                         </p>
                       </div>
 
                       <span className="font-['Plus_Jakarta_Sans',sans-serif] text-[0.9375rem] font-bold text-emerald-500">
-                        {item.lineTotal} Birr
+                        {item.lineTotal} {t("Birr")}
                       </span>
                     </div>
                   ))}
@@ -581,7 +582,7 @@ export function PickupModal({
               <div className="rounded-2xl border border-[#e2e8f0] bg-white p-[1.375rem]">
                 <SectionHead
                   icon={<CreditCard size={13} color="white" />}
-                  text="Payment"
+                  text={t("Payment")}
                 />
 
                 <div
@@ -589,23 +590,23 @@ export function PickupModal({
                 >
                   {[
                     {
-                      label: "Order Total",
-                      value: `${selectedOrder.total.toLocaleString()} Birr`,
+                      label: t("Order Total"),
+                      value: `${selectedOrder.total.toLocaleString()} ${t("Birr")}`,
                       color: "#0f172a",
                     },
 
                     {
-                      label: "Already Paid",
-                      value: `${selectedOrder.paidNow.toLocaleString()} Birr`,
+                      label: t("Already Paid"),
+                      value: `${selectedOrder.paidNow.toLocaleString()} ${t("Birr")}`,
                       color: "#10b981",
                     },
 
                     {
-                      label: "Balance Due",
+                      label: t("Balance Due"),
                       value:
                         balanceDue > 0
-                          ? `${balanceDue.toLocaleString()} Birr`
-                          : "Paid ✓",
+                          ? `${balanceDue.toLocaleString()} ${t("Birr")}`
+                          : t("Paid ✓"),
                       color: balanceDue > 0 ? "#dc2626" : "#10b981",
                     },
                   ].map(({ label, value, color }) => (
@@ -632,20 +633,20 @@ export function PickupModal({
                 {balanceDue > 0 && (
                   <div>
                     <p className="mb-2.5 text-[0.8125rem] font-bold text-[#334155]">
-                      Collect remaining payment:
+                      {t("Collect remaining payment:")}
                     </p>
 
                     <div className="mb-3.5 flex gap-2.5">
                       {[
                         {
                           v: "cash",
-                          label: "Cash",
+                          label: t("Cash"),
                           icon: <Banknote size={20} />,
                         },
 
                         {
                           v: "bank",
-                          label: "Bank",
+                          label: t("Bank"),
                           icon: <Building2 size={20} />,
                         },
                       ].map((opt) => (
@@ -673,7 +674,7 @@ export function PickupModal({
                       <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#f8fafc] p-4">
                         <div>
                           <label className="mb-1.5 block text-[0.8125rem] font-semibold text-[#475569]">
-                            Cash Received
+                            {t("Cash Received")}
                           </label>
 
                           <input
@@ -687,14 +688,14 @@ export function PickupModal({
 
                         <div>
                           <label className="mb-1.5 block text-[0.8125rem] font-semibold text-[#475569]">
-                            Change to Give
+                            {t("Change to Give")}
                           </label>
 
                           <div
                             className={`flex items-center rounded-[10px] border-[1.5px] px-3.5 py-[0.6875rem] font-['Plus_Jakarta_Sans',sans-serif] text-[1.0625rem] font-bold ${cashChange > 0 ? "border-[#86efac] bg-[#f0fdf4] text-emerald-600" : "border-[#e2e8f0] bg-[#f8fafc] text-[#94a3b8]"}`}
                           >
                             {cashReceived
-                              ? `${cashChange.toLocaleString()} Birr`
+                              ? `${cashChange.toLocaleString()} ${t("Birr")}`
                               : "—"}
                           </div>
                         </div>
@@ -705,7 +706,7 @@ export function PickupModal({
                       <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#f8fafc] p-4">
                         <div>
                           <label className="mb-1.5 block text-[0.8125rem] font-semibold text-[#475569]">
-                            Bank / Service
+                            {t("Bank / Service")}
                           </label>
 
                           <select
@@ -713,7 +714,7 @@ export function PickupModal({
                             value={selectedBank}
                             onChange={(e) => setSelectedBank(e.target.value)}
                           >
-                            <option value="">Choose bank…</option>
+                            <option value="">{t("Choose bank…")}</option>
 
                             {BANKS.map((b) => (
                               <option key={b} value={b}>
@@ -725,7 +726,7 @@ export function PickupModal({
 
                         <div>
                           <label className="mb-1.5 block text-[0.8125rem] font-semibold text-[#475569]">
-                            Amount Paid
+                            {t("Amount Paid")}
                           </label>
 
                           <input
@@ -748,7 +749,7 @@ export function PickupModal({
                 <Printer size={16} className="shrink-0 text-[#54B6C3]" />
 
                 <p className="text-sm text-[#334155]">
-                  A final receipt will be printed when the pickup is completed.
+                  {t("A final receipt will be printed when the pickup is completed.")}
                 </p>
               </div>
             </div>
@@ -764,13 +765,13 @@ export function PickupModal({
                 </div>
 
                 <h3 className="mb-2 font-['Plus_Jakarta_Sans',sans-serif] text-2xl font-extrabold text-[#0f172a]">
-                  Pickup Complete!
+                  {t("Pickup Complete!")}
                 </h3>
 
                 <p className="mb-1 text-[#64748b]">
-                  Order{" "}
+                  {t("Order")}{" "}
                   <strong className="text-[#1D4771]">{selectedOrder.id}</strong>{" "}
-                  handed to
+                  {t("handed to")}
                 </p>
 
                 <p className="mb-1 text-[1.125rem] font-bold text-[#0f172a]">
@@ -780,7 +781,7 @@ export function PickupModal({
                 {finalBalanceDue > 0 && (
                   <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[#fef2f2] px-3.5 py-1.5">
                     <span className="text-[0.8125rem] font-bold text-red-600">
-                      Still owes: {finalBalanceDue.toLocaleString()} Birr
+                      {t("Still owes:")} {finalBalanceDue.toLocaleString()} {t("Birr")}
                     </span>
                   </div>
                 )}
@@ -788,13 +789,13 @@ export function PickupModal({
                 {finalBalanceDue === 0 && (
                   <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[#f0fdf4] px-3.5 py-1.5">
                     <span className="text-[0.8125rem] font-bold text-emerald-600">
-                      Fully Paid
+                      {t("Fully Paid")}
                     </span>
                   </div>
                 )}
 
                 <p className="mb-8 text-sm text-[#94a3b8]">
-                  Status updated to Delivered
+                  {t("Status updated to Delivered")}
                 </p>
 
                 <div className="flex justify-center gap-3">
@@ -802,7 +803,7 @@ export function PickupModal({
                     onClick={() => setShowReceipt(true)}
                     className="flex cursor-pointer items-center gap-2 rounded-xl border-none bg-gradient-to-br from-[#1D4771] to-[#54B6C3] px-5 py-3 font-['Plus_Jakarta_Sans',sans-serif] font-bold text-white"
                   >
-                    <Printer size={16} /> Print Receipt
+                    <Printer size={16} /> {t("Print Receipt")}
                   </button>
                 </div>
               </div>
@@ -816,12 +817,12 @@ export function PickupModal({
               onClick={onClose}
               className="cursor-pointer rounded-[11px] border-2 border-[#e2e8f0] bg-white px-[1.125rem] py-[0.6875rem] font-['Inter',sans-serif] text-[0.9375rem] font-semibold text-[#64748b]"
             >
-              Cancel
+              {t("Cancel")}
             </button>
 
             {screen === "search" && (
               <div className="text-[0.8125rem] text-[#94a3b8]">
-                Select an order to continue
+                {t("Select an order to continue")}
               </div>
             )}
 
@@ -829,7 +830,7 @@ export function PickupModal({
               <div className="flex items-center gap-3.5">
                 {!canComplete && balanceDue > 0 && (
                   <p className="text-[0.8125rem] font-semibold text-red-600">
-                    Collect {balanceDue.toLocaleString()} Birr before completing
+                    {t("Collect {amount} Birr before completing", { amount: balanceDue.toLocaleString() })}
                   </p>
                 )}
 
@@ -838,7 +839,7 @@ export function PickupModal({
                   disabled={!canComplete}
                   className={`flex cursor-pointer items-center gap-2 rounded-[11px] border-none px-6 py-[0.6875rem] font-['Plus_Jakarta_Sans',sans-serif] text-[0.9375rem] font-bold ${canComplete ? "cursor-pointer bg-gradient-to-br from-emerald-500 to-emerald-600 text-white" : "cursor-not-allowed bg-[#e2e8f0] text-[#94a3b8]"}`}
                 >
-                  <CheckCircle size={16} /> Complete Pickup
+                  <CheckCircle size={16} /> {t("Complete Pickup")}
                 </button>
               </div>
             )}
@@ -848,7 +849,7 @@ export function PickupModal({
                 onClick={resetAll}
                 className="flex cursor-pointer items-center gap-2 rounded-[11px] border-none bg-gradient-to-br from-[#1D4771] to-[#54B6C3] px-5 py-[0.6875rem] font-['Plus_Jakarta_Sans',sans-serif] text-[0.9375rem] font-bold text-white"
               >
-                <RotateCcw size={15} /> Search New
+                <RotateCcw size={15} /> {t("Search New")}
               </button>
             )}
           </div>

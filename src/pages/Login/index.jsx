@@ -9,6 +9,7 @@ import { Eye, EyeOff, Loader2, ChevronDown, ArrowRight } from "lucide-react";
 import logo from "../../assets/Logo2.png";
 import { homeFor, useAuth } from "../../auth/authContext";
 import "./index.css";
+import { LANGUAGES, getLanguage, setLanguage, t } from "../../i18n";
 
 export function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -17,7 +18,6 @@ export function Login() {
 
   const [error, setError] = useState("");
 
-  const [lang, setLang] = useState("English");
 
   const navigate = useNavigate();
 
@@ -41,7 +41,7 @@ export function Login() {
     } catch (err) {
       setIsLoading(false);
 
-      setError(err.message);
+      setError(t(err.message));
     }
   };
 
@@ -96,25 +96,27 @@ export function Login() {
 
               <div className="my-6 max-w-[340px]">
                 <h1 className="text-[32px] font-semibold leading-[1.15] tracking-tight text-neutral-900">
-                  Spin up your laundry operations.
+                  {t("Spin up your laundry operations.")}
                 </h1>
 
                 <p className="mt-3.5 text-[14.5px] leading-[1.7] text-neutral-500">
-                  Track every order, pickup and delivery in one place. Faster
-                  turnaround, happier customers, cleaner books.
+                  {t("Track every order, pickup and delivery in one place. Faster turnaround, happier customers, cleaner books.")}
                 </p>
               </div>
 
               <div className="flex items-center justify-between">
                 <div className="relative">
                   <select
-                    value={lang}
-                    onChange={(e) => setLang(e.target.value)}
+                    value={getLanguage()}
+                    onChange={(e) => setLanguage(e.target.value)}
+                    aria-label="Language"
                     className="appearance-none rounded-lg border border-neutral-200 bg-white py-1.5 pl-3 pr-8 text-[12px] font-medium text-neutral-700 outline-none transition hover:border-neutral-300 focus:border-indigo-400"
                   >
-                    <option>English</option>
-
-                    <option>Amharic</option>
+                    {LANGUAGES.map((language) => (
+                      <option key={language.code} value={language.code}>
+                        {language.label}
+                      </option>
+                    ))}
                   </select>
 
                   <ChevronDown
@@ -125,15 +127,15 @@ export function Login() {
 
                 <div className="flex items-center gap-5 text-[13px] text-neutral-500">
                   <a href="" className="transition hover:text-neutral-900">
-                    Terms
+                    {t("Terms")}
                   </a>
 
                   <a href="" className="transition hover:text-neutral-900">
-                    Support us
+                    {t("Support us")}
                   </a>
 
                   <a href="" className="transition hover:text-neutral-900">
-                    Contact
+                    {t("Contact")}
                   </a>
                 </div>
               </div>
@@ -145,11 +147,11 @@ export function Login() {
               <div className="w-full max-w-[380px] mx-auto">
                 <header className="mb-5 mt-20">
                   <h2 className="text-[28px] font-semibold leading-tight tracking-tight text-neutral-900">
-                    Sign in
+                    {t("Sign in")}
                   </h2>
 
                   <p className="mt-1.5 text-[14px] text-neutral-500">
-                    Manage your laundry operations.
+                    {t("Manage your laundry operations.")}
                   </p>
                 </header>
 
@@ -169,13 +171,13 @@ export function Login() {
                       htmlFor="username"
                       className="mb-1.5 block text-[13.5px] font-medium text-neutral-700"
                     >
-                      Username
+                      {t("Username")}
                     </label>
 
                     <input
                       id="username"
                       type="text"
-                      placeholder="Enter your username"
+                      placeholder={t("Enter your username")}
                       autoComplete="username"
                       className={`h-11 w-full rounded-lg border bg-white px-3.5 text-[14.5px] text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 ${
                         errors.username
@@ -183,11 +185,11 @@ export function Login() {
                           : "border-neutral-200"
                       }`}
                       {...register("username", {
-                        required: "Username is required",
+                        required: t("Username is required"),
 
                         minLength: {
                           value: 3,
-                          message: "At least 3 characters",
+                          message: t("At least 3 characters"),
                         },
                       })}
                     />
@@ -205,14 +207,14 @@ export function Login() {
                         htmlFor="password"
                         className="text-[13.5px] font-medium text-neutral-700"
                       >
-                        Password
+                        {t("Password")}
                       </label>
 
                       <a
                         href="#"
                         className="text-[12px] font-medium text-neutral-500 transition hover:text-neutral-900"
                       >
-                        Forgot?
+                        {t("Forgot?")}
                       </a>
                     </div>
 
@@ -228,11 +230,11 @@ export function Login() {
                             : "border-neutral-200"
                         }`}
                         {...register("password", {
-                          required: "Password is required",
+                          required: t("Password is required"),
 
                           minLength: {
                             value: 6,
-                            message: "At least 6 characters",
+                            message: t("At least 6 characters"),
                           },
                         })}
                       />
@@ -243,7 +245,7 @@ export function Login() {
                         tabIndex={-1}
                         className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700"
                         aria-label={
-                          showPassword ? "Hide password" : "Show password"
+                          showPassword ? t("Hide password") : t("Show password")
                         }
                       >
                         {showPassword ? (
@@ -266,7 +268,7 @@ export function Login() {
                       type="checkbox"
                       className="h-4 w-4 rounded border-neutral-300 text-indigo-600 focus:ring-indigo-500"
                     />
-                    Remember me on this device
+                    {t("Remember me on this device")}
                   </label>
 
                   <button
@@ -277,11 +279,11 @@ export function Login() {
                     {isLoading ? (
                       <>
                         <Loader2 size={16} className="animate-spin" />
-                        Signing in…
+                        {t("Signing in…")}
                       </>
                     ) : (
                       <>
-                        Sign in
+                        {t("Sign in")}
                         <ArrowRight
                           size={15}
                           className="transition-transform group-hover:translate-x-0.5"
@@ -294,7 +296,7 @@ export function Login() {
 
               <div className="w-full max-w-[380px] mx-auto mb-5">
                 <p className="text-right text-[13px] text-neutral-500">
-                  Developed By Nebiyou Dawit
+                  {t("Developed By Nebiyou Dawit")}
                 </p>
               </div>
             </div>

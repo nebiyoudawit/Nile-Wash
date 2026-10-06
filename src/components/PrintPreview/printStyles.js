@@ -6,7 +6,7 @@ export const PRINT_CSS = `
 .nw-paper, .nw-paper * { box-sizing: border-box; margin: 0; padding: 0; }
 
 .nw-paper {
-  font-family: "Inter", "Segoe UI", Arial, Helvetica, sans-serif;
+  font-family: "Inter", "Segoe UI", "Noto Sans Ethiopic", "Nyala", Arial, Helvetica, sans-serif;
   font-size: 11px;
   line-height: 1.45;
   color: #000;

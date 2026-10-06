@@ -17,6 +17,7 @@ import {
 } from "recharts";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { NAVY, TEAL, dayLabel, formatBirr, shortNumber } from "./format";
+import { t } from "../../i18n";
 
 const GRID = "#e2e8f0";
 const AXIS = { fontSize: 12, fill: "#64748b" };
@@ -43,7 +44,7 @@ export function Card({ title, subtitle, action, children, className = "" }) {
 }
 
 // Shown in place of a chart or list that has nothing to draw yet
-export function Empty({ children = "Nothing to show yet." }) {
+export function Empty({ children = t("Nothing to show yet.") }) {
   return (
     <p className="flex min-h-[120px] items-center justify-center rounded-xl bg-slate-50 px-4 text-center text-sm text-slate-400">
       {children}
@@ -54,7 +55,7 @@ export function Empty({ children = "Nothing to show yet." }) {
 // Up or down against the period before; nothing when there is no comparison
 function Delta({ value, label }) {
   if (value === null || value === undefined) {
-    return <span className="text-xs text-slate-400">{label ? `No ${label} to compare` : ""}</span>;
+    return <span className="text-xs text-slate-400">{label ? t("No {label} to compare", { label }) : ""}</span>;
   }
 
   const up = value >= 0;
@@ -70,7 +71,7 @@ function Delta({ value, label }) {
         <Icon size={13} />
         {Math.abs(value)}%
       </span>
-      {label && <span className="font-normal text-slate-400">vs {label}</span>}
+      {label && <span className="font-normal text-slate-400">{t("vs")} {label}</span>}
     </span>
   );
 }
@@ -152,7 +153,7 @@ const hasValues = (data, key) => data.some((row) => row[key] > 0);
 
 // Money received per day (or month) as one filled line
 export function RevenueChart({ data, height = 280 }) {
-  if (!hasValues(data, "revenue")) return <Empty>No payments in this period yet.</Empty>;
+  if (!hasValues(data, "revenue")) return <Empty>{t("No payments in this period yet.")}</Empty>;
 
   const rows = data.map((row) => ({ ...row, label: dayLabel(row.day) }));
 
@@ -198,7 +199,7 @@ export function RevenueChart({ data, height = 280 }) {
 
 // Orders created per day (or month) as thin bars
 export function OrdersChart({ data, height = 200 }) {
-  if (!hasValues(data, "orders")) return <Empty>No orders in this period yet.</Empty>;
+  if (!hasValues(data, "orders")) return <Empty>{t("No orders in this period yet.")}</Empty>;
 
   const rows = data.map((row) => ({ ...row, label: dayLabel(row.day) }));
 
@@ -248,7 +249,7 @@ export function BarList({ rows, format = formatBirr, color = NAVY, empty }) {
       {rows.map((row) => (
         <li key={row.label}>
           <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
-            <span className="truncate font-medium text-slate-700">{row.label}</span>
+            <span className="truncate font-medium text-slate-700">{t(row.label)}</span>
             <span className="shrink-0 tabular-nums">
               <span className="font-semibold text-slate-900">{format(row.value)}</span>
               {row.note && <span className="ml-2 text-xs text-slate-400">{row.note}</span>}
@@ -315,7 +316,7 @@ export function Donut({ rows, totalLabel, format = (v) => v.toLocaleString(), em
                 className="h-2.5 w-2.5 shrink-0 rounded-[3px]"
                 style={{ background: row.color }}
               />
-              <span className="truncate">{row.label}</span>
+              <span className="truncate">{t(row.label)}</span>
             </span>
             <span className="shrink-0 tabular-nums">
               <span className="font-semibold text-slate-900">{format(row.value)}</span>

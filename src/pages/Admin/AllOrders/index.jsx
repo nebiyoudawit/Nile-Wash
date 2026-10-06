@@ -18,13 +18,14 @@ import {
   dayFromToday,
 } from "../../../utils/orderHelpers";
 import "./index.css";
+import { t } from "../../../i18n";
 
 const STATUS_META = {
-  new: { label: "New", color: "#1e40af", bg: "#dbeafe" },
-  washing: { label: "Washing", color: "#92400e", bg: "#fef3c7" },
-  ready: { label: "Ready", color: "#065f46", bg: "#d1fae5" },
-  delivered: { label: "Delivered", color: "#475569", bg: "#f1f5f9" },
-  canceled: { label: "Canceled", color: "#991b1b", bg: "#fee2e2" },
+  new: { label: t("New"), color: "#1e40af", bg: "#dbeafe" },
+  washing: { label: t("Washing"), color: "#92400e", bg: "#fef3c7" },
+  ready: { label: t("Ready"), color: "#065f46", bg: "#d1fae5" },
+  delivered: { label: t("Delivered"), color: "#475569", bg: "#f1f5f9" },
+  canceled: { label: t("Canceled"), color: "#991b1b", bg: "#fee2e2" },
 };
 
 export function AllOrders() {
@@ -85,9 +86,9 @@ export function AllOrders() {
     <div className="all-orders-page">
       {/* Header */}
       <div className="all-orders-header">
-        <h1 className="all-orders-title">All Orders</h1>
+        <h1 className="all-orders-title">{t("All Orders")}</h1>
         <p className="all-orders-view-and-manage">
-          View and manage orders by date with bulk actions
+          {t("View and manage orders by date with bulk actions")}
         </p>
       </div>
 
@@ -96,7 +97,7 @@ export function AllOrders() {
         <div className="all-orders-filters-actions-div">
           {/* Date picker */}
           <div className="all-orders-date-picker">
-            <label className="all-orders-date">Date</label>
+            <label className="all-orders-date">{t("Date")}</label>
             <div className="all-orders-date-picker-div">
               <Calendar size={16} className="all-orders-date-picker-icon" />
               <input
@@ -112,7 +113,7 @@ export function AllOrders() {
 
           {/* Status filter */}
           <div className="all-orders-status-filter">
-            <label className="all-orders-date">Status</label>
+            <label className="all-orders-date">{t("Status")}</label>
             <div className="all-orders-date-picker-div">
               <Filter size={16} className="all-orders-date-picker-icon" />
               <select
@@ -122,7 +123,7 @@ export function AllOrders() {
                 onFocus={(e) => (e.target.style.borderColor = "#54B6C3")}
                 onBlur={(e) => (e.target.style.borderColor = "#e2e8f0")}
               >
-                <option value="all">All Status</option>
+                <option value="all">{t("All Status")}</option>
                 {Object.entries(STATUS_META).map(([key, s]) => (
                   <option key={key} value={key}>
                     {s.label}
@@ -134,11 +135,11 @@ export function AllOrders() {
 
           {/* Search */}
           <div className="all-orders-search">
-            <label className="all-orders-date">Search</label>
+            <label className="all-orders-date">{t("Search")}</label>
             <div className="all-orders-date-picker-div">
               <Search size={16} className="all-orders-date-picker-icon" />
               <input
-                placeholder="Order ID, customer, phone..."
+                placeholder={t("Order ID, customer, phone...")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="all-orders-date-picker-input"
@@ -153,14 +154,14 @@ export function AllOrders() {
         {selectedOrders.length > 0 && (
           <div className="all-orders-filters-actions-div-2">
             <span className="all-orders-selected">
-              {selectedOrders.length} selected
+              {selectedOrders.length} {t("selected")}
             </span>
             <div className="all-orders-filters-actions-div-3" />
             <button className="bulk-btn">
-              <Printer size={16} /> Print
+              <Printer size={16} /> {t("Print")}
             </button>
             <button className="bulk-btn">
-              <Download size={16} /> Export
+              <Download size={16} /> {t("Export")}
             </button>
           </div>
         )}
@@ -184,16 +185,7 @@ export function AllOrders() {
                     )}
                   </button>
                 </th>
-                {[
-                  "Order ID",
-                  "Customer",
-                  "Phone",
-                  "Status",
-                  "Items",
-                  "Total",
-                  "Paid",
-                  "Due",
-                ].map((h) => (
+                {[t("Order ID"), t("Customer"), t("Phone"), t("Status"), t("Items"), t("Total"), t("Paid"), t("Due")].map((h) => (
                   <th key={h} className="all-orders-orders-table-th-2">
                     {h}
                   </th>
@@ -259,12 +251,12 @@ export function AllOrders() {
                     </td>
                     <td className="all-orders-orders-table-td">
                       <span className="all-orders-birr">
-                        {order.total.toLocaleString()} Birr
+                        {order.total.toLocaleString()} {t("Birr")}
                       </span>
                     </td>
                     <td className="all-orders-orders-table-td">
                       <span className="all-orders-birr-2">
-                        {order.paid.toLocaleString()} Birr
+                        {order.paid.toLocaleString()} {t("Birr")}
                       </span>
                     </td>
                     <td className="all-orders-orders-table-td">
@@ -273,7 +265,7 @@ export function AllOrders() {
                         style={{ color: order.due > 0 ? "#dc2626" : "#10b981" }}
                       >
                         {order.due > 0
-                          ? `${order.due.toLocaleString()} Birr`
+                          ? `${order.due.toLocaleString()} ${t("Birr")}`
                           : "✓"}
                       </span>
                     </td>
@@ -287,9 +279,9 @@ export function AllOrders() {
         {filteredOrders.length === 0 && (
           <div className="all-orders-orders-table-div-2">
             <Package size={48} className="all-orders-orders-table-icon" />
-            <p className="all-orders-no-orders-found">No orders found</p>
+            <p className="all-orders-no-orders-found">{t("No orders found")}</p>
             <p className="all-orders-try-adjusting-your">
-              Try adjusting your filters or search query
+              {t("Try adjusting your filters or search query")}
             </p>
           </div>
         )}
@@ -298,7 +290,7 @@ export function AllOrders() {
       {/* Summary */}
       <div className="all-orders-summary">
         <h3 className="all-orders-summary-for">
-          Summary for{" "}
+          {t("Summary for")}{" "}
           {new Date(selectedDate).toLocaleDateString("en-US", {
             month: "long",
             day: "numeric",
@@ -308,28 +300,28 @@ export function AllOrders() {
         <div className="all-orders-summary-div">
           {[
             {
-              label: "Total Orders",
+              label: t("Total Orders"),
               value: summary.totalOrders,
               color: "#3b82f6",
             },
             {
-              label: "Outstanding",
+              label: t("Outstanding"),
               value: summary.outstanding,
               color: "#f59e0b",
             },
             {
-              label: "Total Revenue",
-              value: `${summary.totalRevenue.toLocaleString()} Birr`,
+              label: t("Total Revenue"),
+              value: `${summary.totalRevenue.toLocaleString()} ${t("Birr")}`,
               color: "#10b981",
             },
             {
-              label: "Total Paid",
-              value: `${summary.totalPaid.toLocaleString()} Birr`,
+              label: t("Total Paid"),
+              value: `${summary.totalPaid.toLocaleString()} ${t("Birr")}`,
               color: "#10b981",
             },
             {
-              label: "Total Due",
-              value: `${summary.totalDue.toLocaleString()} Birr`,
+              label: t("Total Due"),
+              value: `${summary.totalDue.toLocaleString()} ${t("Birr")}`,
               color: "#dc2626",
             },
           ].map((stat, i) => (

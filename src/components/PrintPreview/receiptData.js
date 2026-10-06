@@ -1,13 +1,16 @@
 // Turns the app's different order shapes into the one shape <Receipt>
 // and <GarmentTags> print. Keeps the modals free of receipt layout.
 
+import { t } from "../../i18n";
+
 const SHOP = {
   name: "NILE WASH",
-  tagline: "Laundry & Dry Cleaning",
-  contact: "Bole, Addis Ababa · +251 911 000 000",
+  tagline: t("Laundry & Dry Cleaning"),
+  contact: t("Bole, Addis Ababa · +251 911 000 000"),
 };
 
-export const money = (value) => `${(Number(value) || 0).toLocaleString()} Birr`;
+export const money = (value) =>
+  `${(Number(value) || 0).toLocaleString()} ${t("Birr")}`;
 
 const formatDate = (date) =>
   date.toLocaleDateString("en-GB", {
@@ -27,29 +30,37 @@ const formatPickup = (value) => {
 };
 
 const payMethodLabel = (method, bank) => {
-  if (method === "cash") return "Cash";
-  if (method === "bank") return bank ? `Bank transfer (${bank})` : "Bank transfer";
-  if (method === "later") return "Pay later";
+  if (method === "cash") return t("Cash");
+  if (method === "bank")
+    return bank ? `${t("Bank transfer")} (${t(bank)})` : t("Bank transfer");
+  if (method === "later") return t("Pay later");
   return "";
 };
 
+// Item, service and colour names are saved in English; translate on paper
+const labelParts = (line) =>
+  [line.serviceLabel, line.colorLabel]
+    .filter((part) => part && part !== "—")
+    .map((part) => t(part));
+
 const toLine = (line) => {
-  const parts = [line.serviceLabel, line.colorLabel].filter(
-    (part) => part && part !== "—",
-  );
   const price =
-    line.unitPrice != null ? `${line.qty} × ${money(line.unitPrice)}` : `Qty ${line.qty}`;
+    line.unitPrice != null
+      ? `${line.qty} × ${money(line.unitPrice)}`
+      : `${t("Qty")} ${line.qty}`;
 
   return {
-    name: line.itemLabel,
-    detail: [...parts, price].join(" · "),
+    name: t(line.itemLabel),
+    detail: [...labelParts(line), price].join(" · "),
     note: line.note || "",
     amount: money(line.lineTotal),
   };
 };
 
 const settled = (balanceDue) =>
-  balanceDue > 0 ? `BALANCE DUE ${money(balanceDue)}` : "PAID IN FULL";
+  balanceDue > 0
+    ? `${t("BALANCE DUE")} ${money(balanceDue)}`
+    : t("PAID IN FULL");
 
 // Order just taken in the New Order modal
 export const receiptFromNewOrder = (order) => {
@@ -58,32 +69,35 @@ export const receiptFromNewOrder = (order) => {
 
   return {
     shop: SHOP,
-    title: "Receipt",
+    title: t("Receipt"),
     orderId: order.orderId,
     meta: [
-      ["Date", `${formatDate(now)}, ${formatTime(now)}`],
-      order.pickupDate && ["Pickup", formatPickup(order.pickupDate)],
-      ["Service", isExpress ? "Express" : "Regular"],
+      [t("Date"), `${formatDate(now)}, ${formatTime(now)}`],
+      order.pickupDate && [t("Pickup"), formatPickup(order.pickupDate)],
+      [t("Service"), isExpress ? t("Express") : t("Regular")],
     ].filter(Boolean),
     customerName: order.customerName,
     customerPhone: order.customerPhone,
-    itemsHeading: "Items",
+    itemsHeading: t("Items"),
     lines: order.lines.map(toLine),
     totals: [
-      ["Subtotal", money(order.subtotal)],
+      [t("Subtotal"), money(order.subtotal)],
       isExpress && [
-        `Express ×${order.expressMultiplier ?? 1.5}`,
+        `${t("Express")} ×${order.expressMultiplier ?? 1.5}`,
         `+${money(order.total - order.subtotal)}`,
       ],
     ].filter(Boolean),
-    total: ["Total", money(order.total)],
+    total: [t("Total"), money(order.total)],
     payment: [
-      ["Method", payMethodLabel(order.payMethod, order.selectedBank)],
-      ["Paid", money(order.paidNow)],
-      order.change > 0 && ["Change", money(order.change)],
+      [t("Method"), payMethodLabel(order.payMethod, order.selectedBank)],
+      [t("Paid"), money(order.paidNow)],
+      order.change > 0 && [t("Change"), money(order.change)],
     ].filter(Boolean),
     stamp: settled(order.balanceDue),
-    footer: ["Thank you for choosing Nile Wash.", "Please keep this receipt for pickup."],
+    footer: [
+      t("Thank you for choosing Nile Wash."),
+      t("Please keep this receipt for pickup."),
+    ],
   };
 };
 
@@ -93,25 +107,25 @@ export const receiptFromDetailOrder = (order) => {
 
   return {
     shop: SHOP,
-    title: "Receipt",
+    title: t("Receipt"),
     orderId: order.id,
     meta: [
-      ["Created", [order.createdDate, order.createdTime].filter(Boolean).join(", ")],
-      order.pickupDate && order.pickupDate !== "—" && ["Pickup", order.pickupDate],
-      ["Service", isExpress ? "Express" : "Regular"],
+      [t("Created"), [order.createdDate, order.createdTime].filter(Boolean).join(", ")],
+      order.pickupDate && order.pickupDate !== "—" && [t("Pickup"), order.pickupDate],
+      [t("Service"), isExpress ? t("Express") : t("Regular")],
     ].filter(Boolean),
     customerName: order.customerName,
     customerPhone: order.customerPhone,
-    itemsHeading: "Items",
+    itemsHeading: t("Items"),
     lines: order.items.map(toLine),
     totals: [
-      ["Subtotal", money(order.subtotal)],
-      isExpress && ["Express", `+${money(order.total - order.subtotal)}`],
+      [t("Subtotal"), money(order.subtotal)],
+      isExpress && [t("Express"), `+${money(order.total - order.subtotal)}`],
     ].filter(Boolean),
-    total: ["Total", money(order.total)],
-    payment: [["Paid to date", money(order.paidNow)]],
+    total: [t("Total"), money(order.total)],
+    payment: [[t("Paid to date"), money(order.paidNow)]],
     stamp: settled(order.balanceDue),
-    footer: ["Thank you for choosing Nile Wash."],
+    footer: [t("Thank you for choosing Nile Wash.")],
   };
 };
 
@@ -121,22 +135,22 @@ export const receiptFromPickup = (order) => {
 
   return {
     shop: SHOP,
-    title: "Pickup receipt",
+    title: t("Pickup receipt"),
     orderId: order.id,
-    meta: [["Picked up", `${formatDate(now)}, ${formatTime(now)}`]],
+    meta: [[t("Picked up"), `${formatDate(now)}, ${formatTime(now)}`]],
     customerName: order.customerName,
     customerPhone: order.customerPhone,
-    itemsHeading: "Items collected",
+    itemsHeading: t("Items collected"),
     lines: order.items.map(toLine),
     totals: [],
-    total: ["Order total", money(order.total)],
+    total: [t("Order total"), money(order.total)],
     payment: [
-      ["Previously paid", money(order.paidNow)],
-      order.finalPayment > 0 && ["Paid at pickup", money(order.finalPayment)],
+      [t("Previously paid"), money(order.paidNow)],
+      order.finalPayment > 0 && [t("Paid at pickup"), money(order.finalPayment)],
     ].filter(Boolean),
     stamp: settled(order.finalBalanceDue),
     signature: true,
-    footer: ["Thank you for choosing Nile Wash.", "See you next time."],
+    footer: [t("Thank you for choosing Nile Wash."), t("See you next time.")],
   };
 };
 
@@ -148,10 +162,8 @@ export const tagsFromLines = (orderId, customerName, lines = []) =>
       Array.from({ length: Number(line.qty) || 0 }, (_, i) => ({
         orderId,
         count: `${i + 1}/${line.qty}`,
-        item: line.itemLabel,
-        service: [line.serviceLabel, line.colorLabel]
-          .filter((part) => part && part !== "—")
-          .join(" · "),
+        item: t(line.itemLabel),
+        service: labelParts(line).join(" · "),
         note: line.note || "",
         customer: customerName,
       })),

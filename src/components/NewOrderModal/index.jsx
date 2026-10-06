@@ -26,6 +26,7 @@ import {
 import { useAuth } from "../../auth/authContext";
 import { createCustomer, createOrder, getCustomers } from "../../data/api";
 import "./index.css";
+import { t } from "../../i18n";
 
 // ── Static data ────────────────────────────────────────────
 
@@ -65,7 +66,7 @@ const COLOR_PALETTE = [
 const PAY_METHODS = [
   {
     v: "cash",
-    label: "Cash",
+    label: t("Cash"),
 
     Icon: ({ active }) => (
       <svg
@@ -89,7 +90,7 @@ const PAY_METHODS = [
 
   {
     v: "bank",
-    label: "Bank Transfer",
+    label: t("Bank Transfer"),
 
     Icon: ({ active }) => (
       <svg
@@ -114,7 +115,7 @@ const PAY_METHODS = [
   },
   {
     v: "later",
-    label: "Pay Later",
+    label: t("Pay Later"),
 
     Icon: ({ active }) => (
       <svg
@@ -319,7 +320,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
       setSearchDone(true);
     } catch (err) {
-      setCustomerError(err.message);
+      setCustomerError(t(err.message));
     }
   };
 
@@ -454,7 +455,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
       reloadOrders().catch(() => {});
       onOrderCreated?.(saved);
     } catch (err) {
-      setCustomerError(err.message);
+      setCustomerError(t(err.message));
     }
   };
 
@@ -478,11 +479,11 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
             </div>
 
             <h2 className="mb-2 font-['Plus_Jakarta_Sans',sans-serif] text-2xl font-extrabold text-[#0f172a]">
-              Order Created!
+              {t("Order Created!")}
             </h2>
 
             <p className="mb-1 text-[#64748b]">
-              Order <strong className="text-[#1D4771]">{orderId}</strong>
+              {t("Order")} <strong className="text-[#1D4771]">{orderId}</strong>
             </p>
 
             <p className="mb-0.5 text-[1.125rem] font-bold text-[#0f172a]">
@@ -490,13 +491,13 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
             </p>
 
             <p className="mb-3 text-sm text-[#94a3b8]">
-              {total.toLocaleString()} Birr · {orderLines.length} items
+              {total.toLocaleString()} {t("Birr ·")} {orderLines.length} {t("items")}
             </p>
 
             {balanceDue > 0 && (
               <div className="mb-3 inline-flex items-center rounded-full bg-[#fef2f2] px-3.5 py-1.5">
                 <span className="text-[0.8125rem] font-bold text-red-600">
-                  Balance due: {balanceDue.toLocaleString()} Birr
+                  {t("Balance due:")} {balanceDue.toLocaleString()} {t("Birr")}
                 </span>
               </div>
             )}
@@ -508,14 +509,14 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                 onClick={onClose}
                 className="flex-1 cursor-pointer rounded-xl border-2 border-[#e2e8f0] bg-white px-3 py-3 font-['Inter',sans-serif] text-[0.9375rem] font-semibold text-[#64748b]"
               >
-                Close
+                {t("Close")}
               </button>
 
               <button
                 onClick={() => setShowPrint(true)}
                 className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border-none bg-gradient-to-br from-[#1D4771] to-[#54B6C3] px-3 py-3 font-['Inter',sans-serif] text-[0.9375rem] font-semibold text-white"
               >
-                <Printer size={16} /> Print
+                <Printer size={16} /> {t("Print")}
               </button>
             </div>
           </div>
@@ -551,11 +552,11 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
               <div>
                 <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-xl font-extrabold text-white">
-                  New Order
+                  {t("New Order")}
                 </h2>
 
                 <p className="mt-0.5 text-[0.8125rem] text-white/45">
-                  The order number is given when it is saved
+                  {t("The order number is given when it is saved")}
                 </p>
               </div>
             </div>
@@ -576,13 +577,13 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
             <div className="rounded-2xl border border-[#e2e8f0] bg-white p-[1.375rem]">
               <SectionHead
                 icon={<User size={14} color="white" />}
-                text="Customer"
+                text={t("Customer")}
               />
 
               <div className="mb-3.5 flex gap-3">
                 <div className="flex-1">
                   <label className="mb-1.5 block text-[0.8125rem] font-semibold text-[#475569]">
-                    Search by phone
+                    {t("Search by phone")}
                   </label>
 
                   <div className="relative">
@@ -593,7 +594,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
                     <input
                       className={`${FI_CLASS} pl-10`}
-                      placeholder="+251 9XX XXX XXX"
+                      placeholder={t("+251 9XX XXX XXX")}
                       value={phoneSearch}
                       onChange={(e) => {
                         setPhoneSearch(e.target.value);
@@ -611,7 +612,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                     onClick={handleSearch}
                     className="flex cursor-pointer items-center gap-1.5 rounded-[10px] border-none bg-gradient-to-br from-[#1D4771] to-[#54B6C3] px-[1.125rem] py-[0.6875rem] font-['Inter',sans-serif] text-[0.9375rem] font-semibold text-white"
                   >
-                    <Search size={15} /> Search
+                    <Search size={15} /> {t("Search")}
                   </button>
                 </div>
               </div>
@@ -638,7 +639,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                           className={`text-[0.8125rem] ${selectedCustomer ? "text-emerald-600" : "text-amber-600"}`}
                         >
                           {searchResult.phone}
-                          {selectedCustomer ? " · Selected ✓" : ""}
+                          {selectedCustomer ? t(" · Selected ✓") : ""}
                         </p>
                       </div>
 
@@ -647,7 +648,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                           onClick={() => setSelectedCustomer(searchResult)}
                           className="cursor-pointer rounded-lg border-none bg-gradient-to-br from-[#1D4771] to-[#54B6C3] px-4 py-2 font-['Inter',sans-serif] text-[0.8125rem] font-semibold text-white"
                         >
-                          Select
+                          {t("Select")}
                         </button>
                       ) : (
                         <button
@@ -658,7 +659,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                           }}
                           className="cursor-pointer border-none bg-transparent text-[0.8125rem] font-semibold text-[#64748b]"
                         >
-                          Change
+                          {t("Change")}
                         </button>
                       )}
                     </div>
@@ -670,7 +671,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                       />
 
                       <p className="text-sm text-[#991b1b]">
-                        No customer found — fill in details below.
+                        {t("No customer found — fill in details below.")}
                       </p>
                     </div>
                   )}
@@ -681,11 +682,11 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="mb-1.5 block text-[0.8125rem] font-semibold text-[#475569]">
-                      Full Name <span className="text-red-500">*</span>
+                      {t("Full Name")} <span className="text-red-500">*</span>
                     </label>
                     <input
                       className={FI_CLASS}
-                      placeholder="Customer name"
+                      placeholder={t("Customer name")}
                       value={newName}
                       onChange={(e) => setNewName(e.target.value)}
                     />
@@ -693,11 +694,11 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
                   <div>
                     <label className="mb-1.5 block text-[0.8125rem] font-semibold text-[#475569]">
-                      Phone <span className="text-red-500">*</span>
+                      {t("Phone")} <span className="text-red-500">*</span>
                     </label>
                     <input
                       className={FI_CLASS}
-                      placeholder="+251 9XX XXX XXX"
+                      placeholder={t("+251 9XX XXX XXX")}
                       value={newPhone}
                       onChange={(e) => setNewPhone(e.target.value)}
                     />
@@ -711,13 +712,13 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
             <div className="rounded-2xl border border-[#e2e8f0] bg-white p-[1.375rem]">
               <SectionHead
                 icon={<ShoppingBag size={14} color="white" />}
-                text="Add Items"
+                text={t("Add Items")}
               />
 
               <div className="grid grid-cols-[1fr_1fr_80px_auto] items-end gap-3">
                 <div>
                   <label className="mb-1.5 block text-[0.8125rem] font-semibold text-[#475569]">
-                    Item
+                    {t("Item")}
                   </label>
 
                   <select
@@ -725,10 +726,10 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                     value={selectedItem}
                     onChange={(e) => setSelectedItem(e.target.value)}
                   >
-                    <option value="">Select item…</option>
+                    <option value="">{t("Select item…")}</option>
                     {ITEMS.map((i) => (
                       <option key={i.id} value={i.id}>
-                        {i.label}
+                        {t(i.label)}
                       </option>
                     ))}
                   </select>
@@ -736,7 +737,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
                 <div>
                   <label className="mb-1.5 block text-[0.8125rem] font-semibold text-[#475569]">
-                    Service
+                    {t("Service")}
                   </label>
 
                   <select
@@ -744,10 +745,10 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                     value={selectedService}
                     onChange={(e) => setSelectedService(e.target.value)}
                   >
-                    <option value="">Select service…</option>
+                    <option value="">{t("Select service…")}</option>
                     {SERVICES.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.label}
+                        {t(s.label)}
                       </option>
                     ))}
                   </select>
@@ -755,7 +756,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
                 <div>
                   <label className="mb-1.5 block text-[0.8125rem] font-semibold text-[#475569]">
-                    Qty
+                    {t("Qty")}
                   </label>
                   <input
                     className={`${FI_CLASS} text-center`}
@@ -773,23 +774,23 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                   onClick={handleAddLine}
                   disabled={!selectedItem || !selectedService}
                 >
-                  <Plus size={15} /> Add
+                  <Plus size={15} /> {t("Add")}
                 </button>
               </div>
 
               {unitPrice !== null && (
                 <div className="mt-3 rounded-lg border border-[rgba(84,182,195,0.2)] bg-[rgba(84,182,195,0.08)] p-2 px-3.5">
                   <p className="text-sm text-[#0f172a]">
-                    Unit price:{" "}
+                    {t("Unit price:")}{" "}
                     <strong className="font-['Plus_Jakarta_Sans',sans-serif] text-[#1D4771]">
-                      {unitPrice} Birr
+                      {unitPrice} {t("Birr")}
                     </strong>
                     {quantity > 1 && (
                       <span className="text-[#64748b]">
                         {" "}
                         × {quantity} ={" "}
                         <strong className="text-[#1D4771]">
-                          {unitPrice * quantity} Birr
+                          {unitPrice * quantity} {t("Birr")}
                         </strong>
                       </span>
                     )}
@@ -802,10 +803,10 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
               <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-[1fr_1.4fr]">
                 <div>
                   <label className="mb-2 flex items-center gap-1.5 text-[0.8125rem] font-semibold text-[#475569]">
-                    <span>Color</span>
+                    <span>{t("Color")}</span>
 
                     <span className="text-xs font-normal text-[#94a3b8]">
-                      (optional)
+                      {t("(optional)")}
                     </span>
                   </label>
 
@@ -819,7 +820,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                           type="button"
                           onClick={() => setLineColor(active ? "" : c.id)}
                           className={`group flex cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] py-1 pl-1 pr-3 text-xs font-semibold transition-all duration-150 ${active ? "border-[#1D4771] bg-[rgba(29,71,113,0.06)] text-[#1D4771]" : "border-[#e2e8f0] bg-white text-[#475569] hover:border-[#94a3b8]"}`}
-                          title={c.label}
+                          title={t(c.label)}
                         >
                           <span
                             className="block h-4 w-4 rounded-full border border-black/10"
@@ -829,7 +830,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                             }}
                           />
 
-                          {c.label}
+                          {t(c.label)}
                         </button>
                       );
                     })}
@@ -840,16 +841,16 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                   <label className="mb-2 flex items-center gap-1.5 text-[0.8125rem] font-semibold text-[#475569]">
                     <AlertCircle size={13} className="text-amber-500" />
 
-                    <span>Special Details</span>
+                    <span>{t("Special Details")}</span>
 
                     <span className="text-xs font-normal text-[#94a3b8]">
-                      (e.g. hole, stain, torn, fading)
+                      {t("(e.g. hole, stain, torn, fading)")}
                     </span>
                   </label>
 
                   <textarea
                     className={`${FI_CLASS} min-h-[68px] resize-y`}
-                    placeholder="Note anything wrong with the garment before washing…"
+                    placeholder={t("Note anything wrong with the garment before washing…")}
                     value={lineNote}
                     onChange={(e) => setLineNote(e.target.value)}
                     rows={2}
@@ -864,12 +865,12 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
               <div className="rounded-2xl border border-[#e2e8f0] bg-white p-[1.375rem]">
                 <SectionHead
                   icon={<Package size={14} color="white" />}
-                  text="Current Order"
+                  text={t("Current Order")}
                 />
 
                 <div className="mb-[1.125rem] overflow-hidden rounded-xl border border-[#f1f5f9]">
                   <div className="grid grid-cols-[1.2fr_1fr_50px_70px_80px_32px] gap-2 border-b border-[#e2e8f0] bg-[#f8fafc] px-4 py-[0.625rem]">
-                    {["Item", "Service", "Qty", "Unit", "Total", ""].map(
+                    {[t("Item"), t("Service"), t("Qty"), t("Unit"), t("Total"), ""].map(
                       (h) => (
                         <span
                           key={h}
@@ -891,7 +892,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                       >
                         <div className="grid grid-cols-[1.2fr_1fr_50px_70px_80px_32px] items-center gap-2 px-4 py-3.5">
                           <span className="text-[0.9375rem] font-semibold text-[#0f172a]">
-                            {line.itemLabel}
+                            {t(line.itemLabel)}
 
                             {lc && (
                               <span className="ml-1.5 inline-flex items-center gap-1 align-middle text-[0.6875rem] font-bold uppercase tracking-[0.05em] text-[#64748b]">
@@ -903,13 +904,13 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                                   }}
                                 />
 
-                                {lc.label}
+                                {t(lc.label)}
                               </span>
                             )}
                           </span>
 
                           <span className="text-sm text-[#64748b]">
-                            {line.serviceLabel}
+                            {t(line.serviceLabel)}
                           </span>
 
                           <span className="text-[#475569]">{line.qty}</span>
@@ -951,19 +952,19 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
                 <div className="mb-[1.125rem]">
                   <label className="mb-2.5 block text-[0.8125rem] font-semibold text-[#475569]">
-                    Service Type
+                    {t("Service Type")}
                   </label>
 
                   <div className="flex gap-2.5">
                     {[
                       {
                         v: "regular",
-                        label: "Regular",
-                        sub: "Standard turnaround",
+                        label: t("Regular"),
+                        sub: t("Standard turnaround"),
                       },
                       {
                         v: "express",
-                        label: "Express",
+                        label: t("Express"),
                         sub: `${expressMultiplier}× price · priority`,
                       },
                     ].map((opt) => (
@@ -984,19 +985,19 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
                 <div className="rounded-xl bg-[#f8fafc] p-4">
                   <div className="mb-2 flex justify-between">
-                    <span className="text-[#64748b]">Subtotal</span>
+                    <span className="text-[#64748b]">{t("Subtotal")}</span>
                     <span className="font-semibold text-[#334155]">
-                      {subtotal.toLocaleString()} Birr
+                      {subtotal.toLocaleString()} {t("Birr")}
                     </span>
                   </div>
 
                   {serviceType === "express" && (
                     <div className="mb-2 flex justify-between">
                       <span className="text-amber-500">
-                        Express surcharge (×{expressMultiplier})
+                        {t("Express surcharge (×")}{expressMultiplier})
                       </span>
                       <span className="font-semibold text-amber-500">
-                        +{(total - subtotal).toLocaleString()} Birr
+                        +{(total - subtotal).toLocaleString()} {t("Birr")}
                       </span>
                     </div>
                   )}
@@ -1005,11 +1006,11 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
                   <div className="flex items-center justify-between">
                     <span className="font-['Plus_Jakarta_Sans',sans-serif] text-[1.0625rem] font-bold text-[#0f172a]">
-                      Total
+                      {t("Total")}
                     </span>
 
                     <span className="font-['Plus_Jakarta_Sans',sans-serif] text-[1.375rem] font-extrabold text-[#1D4771]">
-                      {total.toLocaleString()} Birr
+                      {total.toLocaleString()} {t("Birr")}
                     </span>
                   </div>
                 </div>
@@ -1022,12 +1023,12 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
               <div className="rounded-2xl border border-[#e2e8f0] bg-white p-[1.375rem]">
                 <SectionHead
                   icon={<Calendar size={14} color="white" />}
-                  text="Pickup Date"
+                  text={t("Pickup Date")}
                 />
 
                 <div className="max-w-[260px]">
                   <label className="mb-1.5 block text-[0.8125rem] font-semibold text-[#475569]">
-                    Expected Pickup
+                    {t("Expected Pickup")}
                   </label>
 
                   <input
@@ -1047,7 +1048,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
               <div className="rounded-2xl border border-[#e2e8f0] bg-white p-[1.375rem]">
                 <SectionHead
                   icon={<Wallet size={14} color="white" />}
-                  text="Payment"
+                  text={t("Payment")}
                 />
 
                 <div className="mb-[1.125rem] flex gap-2.5">
@@ -1074,7 +1075,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                   <div className="grid grid-cols-2 gap-3.5 rounded-xl bg-[#f8fafc] p-[1.125rem]">
                     <div>
                       <label className="mb-1.5 block text-[0.8125rem] font-semibold text-[#475569]">
-                        Amount Received
+                        {t("Amount Received")}
                       </label>
                       <input
                         className={FI_CLASS}
@@ -1087,14 +1088,14 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
                     <div>
                       <label className="mb-1.5 block text-[0.8125rem] font-semibold text-[#475569]">
-                        Change to Give
+                        {t("Change to Give")}
                       </label>
 
                       <div
                         className={`flex items-center rounded-[10px] border-[1.5px] py-[0.6875rem] px-3.5 font-['Plus_Jakarta_Sans',sans-serif] text-[1.0625rem] font-bold ${change > 0 ? "border-[#86efac] bg-[#f0fdf4] text-emerald-600" : "border-[#e2e8f0] bg-[#f8fafc] text-[#94a3b8]"}`}
                       >
                         {amountReceived
-                          ? `${change.toLocaleString()} Birr`
+                          ? `${change.toLocaleString()} ${t("Birr")}`
                           : "—"}
                       </div>
                     </div>
@@ -1105,7 +1106,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                   <div className="grid grid-cols-2 gap-3.5 rounded-xl bg-[#f8fafc] p-[1.125rem]">
                     <div>
                       <label className="mb-1.5 block text-[0.8125rem] font-semibold text-[#475569]">
-                        Bank / Service
+                        {t("Bank / Service")}
                       </label>
 
                       <select
@@ -1113,7 +1114,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                         value={selectedBank}
                         onChange={(e) => setSelectedBank(e.target.value)}
                       >
-                        <option value="">Choose bank…</option>
+                        <option value="">{t("Choose bank…")}</option>
                         {BANKS.map((b) => (
                           <option key={b} value={b}>
                             {b}
@@ -1124,7 +1125,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
                     <div>
                       <label className="mb-1.5 block text-[0.8125rem] font-semibold text-[#475569]">
-                        Amount Paid
+                        {t("Amount Paid")}
                       </label>
                       <input
                         className={FI_CLASS}
@@ -1142,12 +1143,11 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
 
                     <div>
                       <p className="text-[0.9375rem] font-semibold text-[#92400e]">
-                        Full amount due on pickup
+                        {t("Full amount due on pickup")}
                       </p>
 
                       <p className="text-sm text-[#b45309]">
-                        <strong>{total.toLocaleString()} Birr</strong> will be
-                        added to the customer's balance.
+                        <strong>{total.toLocaleString()} {t("Birr")}</strong> {t("will be added to the customer's balance.")}
                       </p>
                     </div>
                   </div>
@@ -1157,11 +1157,11 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                   <div className="mt-3.5 grid grid-cols-2 gap-2.5">
                     <div className="rounded-[10px] border border-[rgba(16,185,129,0.2)] bg-[rgba(16,185,129,0.07)] px-4 py-3">
                       <p className="mb-0.5 text-xs font-bold uppercase tracking-[0.05em] text-emerald-600">
-                        Paid Now
+                        {t("Paid Now")}
                       </p>
 
                       <p className="font-['Plus_Jakarta_Sans',sans-serif] text-xl font-extrabold text-emerald-500">
-                        {paidNow.toLocaleString()} Birr
+                        {paidNow.toLocaleString()} {t("Birr")}
                       </p>
                     </div>
 
@@ -1171,13 +1171,13 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                       <p
                         className={`mb-0.5 text-xs font-bold uppercase tracking-[0.05em] ${balanceDue > 0 ? "text-red-600" : "text-emerald-600"}`}
                       >
-                        Balance Due
+                        {t("Balance Due")}
                       </p>
 
                       <p
                         className={`font-['Plus_Jakarta_Sans',sans-serif] text-xl font-extrabold ${balanceDue > 0 ? "text-red-500" : "text-emerald-500"}`}
                       >
-                        {balanceDue.toLocaleString()} Birr
+                        {balanceDue.toLocaleString()} {t("Birr")}
                       </p>
                     </div>
                   </div>
@@ -1197,13 +1197,13 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                   <strong className="text-[#0f172a]">
                     {orderLines.length}
                   </strong>{" "}
-                  items ·{" "}
+                  {t("items ·")}{" "}
                   <strong className="text-[#1D4771]">
-                    {total.toLocaleString()} Birr
+                    {total.toLocaleString()} {t("Birr")}
                   </strong>
                 </>
               ) : (
-                "No items added yet"
+                t("No items added yet")
               )}
             </p>
 
@@ -1212,7 +1212,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                 onClick={onClose}
                 className="cursor-pointer rounded-[11px] border-2 border-[#e2e8f0] bg-white px-[1.125rem] py-[0.6875rem] font-['Inter',sans-serif] text-[0.9375rem] font-semibold text-[#64748b]"
               >
-                Cancel
+                {t("Cancel")}
               </button>
 
               <button
@@ -1220,7 +1220,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                 disabled={!canCreate}
                 className={`flex items-center gap-1.5 rounded-[11px] px-[1.125rem] py-[0.6875rem] font-['Inter',sans-serif] text-[0.9375rem] font-semibold ${canCreate ? "cursor-pointer border-2 border-[#e2e8f0] bg-white text-[#475569]" : "cursor-not-allowed border-2 border-[#e2e8f0] bg-[#f8fafc] text-[#cbd5e1]"}`}
               >
-                <Printer size={15} /> Print
+                <Printer size={15} /> {t("Print")}
               </button>
 
               <button
@@ -1228,7 +1228,7 @@ export function NewOrderModal({ isOpen, onClose, onOrderCreated }) {
                 disabled={!canCreate}
                 className={`flex items-center gap-2 rounded-[11px] px-6 py-[0.6875rem] font-['Plus_Jakarta_Sans',sans-serif] text-[0.9375rem] font-bold transition-all duration-200 ${canCreate ? "cursor-pointer border-none bg-gradient-to-br from-[#1D4771] to-[#54B6C3] text-white" : "cursor-not-allowed border-none bg-[#e2e8f0] text-[#94a3b8]"}`}
               >
-                <CheckCircle size={15} /> Create Order
+                <CheckCircle size={15} /> {t("Create Order")}
               </button>
             </div>
           </div>

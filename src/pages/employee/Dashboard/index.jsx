@@ -21,6 +21,7 @@ import { StatusPill } from "../../../components/StatusPill";
 import { useAuth } from "../../../auth/authContext";
 import { getRecentActivity } from "../../../data/api";
 import "./index.css";
+import { t } from "../../../i18n";
 
 // How each kind of order event looks in "Recent Activity"
 const ACTIVITY_LOOK = {
@@ -170,11 +171,11 @@ export function Dashboard({
 
       <div className="mb-10 animate-[employee-dashboard-slideDown_0.7s_ease-out]">
         <h1 className="employee-dashboard-dashboard font-['Plus_Jakarta_Sans',sans-serif] text-4xl font-extrabold mb-2 tracking-[-0.02em]">
-          Dashboard
+          {t("Dashboard")}
         </h1>
 
         <p className="text-slate-500 text-base font-normal">
-          Welcome back! Here's what's happening with your laundry service today.
+          {t("Welcome back! Here's what's happening with your laundry service today.")}
         </p>
       </div>
 
@@ -182,7 +183,7 @@ export function Dashboard({
 
       <div className="mb-10 animate-[employee-dashboard-slideUp_0.7s_ease-out_0.3s_backwards]">
         <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-lg font-bold text-slate-900 mb-5 flex items-center gap-2">
-          Quick Actions
+          {t("Quick Actions")}
         </h2>
 
         <div className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-4 max-md:grid-cols-2">
@@ -195,7 +196,7 @@ export function Dashboard({
             </div>
 
             <span className="font-semibold text-slate-700 text-sm">
-              New Order
+              {t("New Order")}
             </span>
           </button>
 
@@ -207,7 +208,7 @@ export function Dashboard({
               <Truck />
             </div>
 
-            <span className="font-semibold text-slate-700 text-sm">Pickup</span>
+            <span className="font-semibold text-slate-700 text-sm">{t("Pickup")}</span>
           </button>
 
           <button
@@ -219,7 +220,7 @@ export function Dashboard({
             </div>
 
             <span className="font-semibold text-slate-700 text-sm">
-              All Orders
+              {t("All Orders")}
             </span>
           </button>
 
@@ -232,7 +233,7 @@ export function Dashboard({
             </div>
 
             <span className="font-semibold text-slate-700 text-sm">
-              Customers
+              {t("Customers")}
             </span>
           </button>
 
@@ -245,7 +246,7 @@ export function Dashboard({
             </div>
 
             <span className="font-semibold text-slate-700 text-sm">
-              Take Payment
+              {t("Take Payment")}
             </span>
           </button>
         </div>
@@ -256,16 +257,16 @@ export function Dashboard({
       <div className="mb-10 animate-[employee-dashboard-slideUp_0.7s_ease-out_0.5s_backwards]">
         <div className="flex justify-between items-center mb-5 flex-wrap gap-4 max-md:flex-col max-md:items-start">
           <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-lg font-bold text-slate-900 flex items-center gap-2">
-            Today's Orders
+            {t("Today's Orders")}
             <span className="text-slate-400 text-sm font-normal">
-              (Due for Today)
+              {t("(Due for Today)")}
             </span>
           </h2>
 
           {selectedOrders.length > 0 && (
             <div className="flex items-center gap-3">
               <span className="px-4 py-2 bg-[rgba(84,182,195,0.15)] text-[#1D4771] rounded-lg text-sm font-semibold">
-                {selectedOrders.length} selected
+                {selectedOrders.length} {t("selected")}
               </span>
 
               <select
@@ -273,15 +274,15 @@ export function Dashboard({
                 onChange={(e) => setBulkAction(e.target.value)}
                 className="px-4 py-2.5 border-2 border-slate-200 rounded-[10px] text-sm font-medium text-slate-700 bg-white cursor-pointer transition-all duration-200 focus:outline-none focus:border-[#54B6C3] focus:shadow-[0_0_0_3px_rgba(84,182,195,0.1)]"
               >
-                <option value="">Bulk Actions</option>
+                <option value="">{t("Bulk Actions")}</option>
 
-                <option value="delivered">Mark as Delivered</option>
+                <option value="delivered">{t("Mark as Delivered")}</option>
 
-                <option value="washing">Mark as Washing</option>
+                <option value="washing">{t("Mark as Washing")}</option>
 
-                <option value="ready">Mark as Ready</option>
+                <option value="ready">{t("Mark as Ready")}</option>
 
-                <option value="canceled">Cancel Orders</option>
+                <option value="canceled">{t("Cancel Orders")}</option>
               </select>
 
               <button
@@ -289,7 +290,7 @@ export function Dashboard({
                 disabled={!bulkAction}
                 className="px-6 py-2.5 text-white border-none rounded-[10px] font-semibold text-sm cursor-pointer transition-all duration-300 bg-gradient-to-br from-[#1D4771] to-[#54B6C3] hover:-translate-y-px hover:shadow-[0_6px_20px_rgba(29,71,113,0.4)] disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Apply
+                {t("Apply")}
               </button>
             </div>
           )}
@@ -312,27 +313,27 @@ export function Dashboard({
                 </th>
 
                 <th className="p-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider border-b-2 border-slate-200">
-                  Order ID
+                  {t("Order ID")}
                 </th>
 
                 <th className="p-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider border-b-2 border-slate-200">
-                  Customer
+                  {t("Customer")}
                 </th>
 
                 <th className="p-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider border-b-2 border-slate-200">
-                  Items
+                  {t("Items")}
                 </th>
 
                 <th className="p-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider border-b-2 border-slate-200">
-                  Total
+                  {t("Total")}
                 </th>
 
                 <th className="p-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider border-b-2 border-slate-200">
-                  Status
+                  {t("Status")}
                 </th>
 
                 <th className="p-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider border-b-2 border-slate-200">
-                  Time
+                  {t("Time")}
                 </th>
               </tr>
             </thead>
@@ -388,7 +389,7 @@ export function Dashboard({
 
                   <td className="p-5 text-sm">
                     <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-emerald-500">
-                      {order.total} Birr
+                      {order.total} {t("Birr")}
                     </span>
                   </td>
 
@@ -425,7 +426,7 @@ export function Dashboard({
           </button>
 
           <span className="text-sm text-slate-500 font-medium">
-            Page {currentPage} of {totalPages}
+            {t("Page")} {currentPage} {t("of")} {totalPages}
           </span>
 
           <button
@@ -443,19 +444,19 @@ export function Dashboard({
       <div className="bg-white rounded-[20px] p-8 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_10px_30px_rgba(0,0,0,0.03)] border border-slate-200/80 animate-[employee-dashboard-slideUp_0.7s_ease-out_0.7s_backwards]">
         <div className="flex justify-between items-center mb-6">
           <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-lg font-bold text-slate-900 flex items-center gap-2">
-            Recent Activity
+            {t("Recent Activity")}
           </h2>
 
           {activityPage === 1 && (
             <span className="text-xs text-slate-400 font-medium">
-              Last updated: just now
+              {t("Last updated: just now")}
             </span>
           )}
         </div>
 
         <div className="flex flex-col gap-5">
           {recentActivities.length === 0 && (
-            <p className="text-slate-400 text-sm">No activity yet.</p>
+            <p className="text-slate-400 text-sm">{t("No activity yet.")}</p>
           )}
 
           {recentActivities.map((activity) => {
@@ -499,20 +500,20 @@ export function Dashboard({
             <button
               onClick={() => setActivityPage(activityPage - 1)}
               disabled={activityPage === 1}
-              aria-label="Newer activity"
+              aria-label={t("Newer activity")}
               className="p-2.5 bg-white border-2 border-slate-200 rounded-[10px] cursor-pointer transition-all duration-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <ChevronLeft size={18} />
             </button>
 
             <span className="text-sm text-slate-500 font-medium">
-              Page {activityPage} of {activityPages}
+              {t("Page")} {activityPage} {t("of")} {activityPages}
             </span>
 
             <button
               onClick={() => setActivityPage(activityPage + 1)}
               disabled={activityPage === activityPages}
-              aria-label="Older activity"
+              aria-label={t("Older activity")}
               className="p-2.5 bg-white border-2 border-slate-200 rounded-[10px] cursor-pointer transition-all duration-200 text-slate-500 hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <ChevronRight size={18} />

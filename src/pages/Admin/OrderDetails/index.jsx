@@ -14,6 +14,7 @@ import { StatusDropdown, STATUS_CONFIG } from "../../../components/StatusDropdow
 import { StatusPill } from "../../../components/StatusPill";
 import { useAppData } from "../../../data/appDataContext";
 import { dueLabel, isOpenOrder, toDetailOrder } from "../../../utils/orderHelpers";
+import { t } from "../../../i18n";
 
 const TIMELINE = ["new", "washing", "ready", "delivered"];
 
@@ -61,12 +62,12 @@ export function AdminOrderDetails() {
           to="/admin/orders"
           className="inline-flex items-center gap-2 text-sm font-semibold text-[#1D4771] no-underline hover:underline"
         >
-          <ArrowLeft size={16} /> All Orders
+          <ArrowLeft size={16} /> {t("All Orders")}
         </Link>
 
         <div className={`${card} mt-6 py-14 text-center text-slate-400`}>
           <Package size={48} className="mx-auto mb-4 opacity-50" />
-          <p className="font-medium">Order {id} was not found.</p>
+          <p className="font-medium">{t("Order")} {id} {t("was not found.")}</p>
         </div>
       </div>
     );
@@ -85,7 +86,7 @@ export function AdminOrderDetails() {
         to="/admin/orders"
         className="inline-flex items-center gap-2 text-sm font-semibold text-[#1D4771] no-underline hover:underline"
       >
-        <ArrowLeft size={16} /> All Orders
+        <ArrowLeft size={16} /> {t("All Orders")}
       </Link>
 
       {/* Header */}
@@ -94,22 +95,22 @@ export function AdminOrderDetails() {
         <div>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-['Plus_Jakarta_Sans',sans-serif] text-3xl font-extrabold text-slate-900">
-              Order {order.id}
+              {t("Order")} {order.id}
             </h1>
 
             <StatusPill status={order.status} size="lg" />
           </div>
 
           <p className="mt-1 text-[0.9375rem] text-slate-500">
-            Created {order.createdDate} {order.createdTime} ·{" "}
-            {order.serviceType === "express" ? "Express" : "Regular"} service
+            {t("Created")} {order.createdDate} {order.createdTime} ·{" "}
+            {order.serviceType === "express" ? t("Express") : t("Regular")} {t("service")}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5">
             <span className="text-sm font-semibold text-slate-500">
-              Change status
+              {t("Change status")}
             </span>
 
             <StatusDropdown
@@ -124,7 +125,7 @@ export function AdminOrderDetails() {
               onClick={() => setShowCancelConfirm(true)}
               className="flex cursor-pointer items-center gap-2 rounded-xl border-2 border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50"
             >
-              <Ban size={16} /> Cancel order
+              <Ban size={16} /> {t("Cancel order")}
             </button>
           )}
         </div>
@@ -133,27 +134,27 @@ export function AdminOrderDetails() {
       {/* Money summary */}
 
       <div className="mb-6 grid grid-cols-4 gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
-        <Stat label="Order total" value={`${order.total.toLocaleString()} Birr`} />
+        <Stat label={t("Order total")} value={`${order.total.toLocaleString()} ${t("Birr")}`} />
 
         <Stat
-          label="Paid"
-          value={`${order.paidNow.toLocaleString()} Birr`}
+          label={t("Paid")}
+          value={`${order.paidNow.toLocaleString()} ${t("Birr")}`}
           tone="text-emerald-600"
-          sub={`${paidPercent}% of total`}
+          sub={t("{n}% of total", { n: paidPercent })}
         />
 
         <Stat
-          label="Balance due"
+          label={t("Balance due")}
           value={
             order.balanceDue > 0
-              ? `${order.balanceDue.toLocaleString()} Birr`
-              : "Paid in full"
+              ? `${order.balanceDue.toLocaleString()} ${t("Birr")}`
+              : t("Paid in full")
           }
           tone={order.balanceDue > 0 ? "text-red-600" : "text-emerald-600"}
         />
 
         <Stat
-          label="Pickup date"
+          label={t("Pickup date")}
           value={order.pickupDate}
           tone={DUE_TONE[due.tone]}
           sub={due.tone === "none" ? undefined : due.text}
@@ -166,18 +167,18 @@ export function AdminOrderDetails() {
 
           <div className={card}>
             <h2 className={cardTitle}>
-              <Package size={15} className="text-[#1D4771]" /> Items
+              <Package size={15} className="text-[#1D4771]" /> {t("Items")}
             </h2>
 
             <div className="overflow-x-auto">
               <table className="w-full min-w-[480px] border-collapse text-sm">
                 <thead>
                   <tr className="border-b-2 border-slate-200 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
-                    <th className="py-2.5 pr-3">Item</th>
-                    <th className="py-2.5 pr-3">Service</th>
-                    <th className="py-2.5 pr-3">Qty</th>
-                    <th className="py-2.5 pr-3">Unit price</th>
-                    <th className="py-2.5 text-right">Total</th>
+                    <th className="py-2.5 pr-3">{t("Item")}</th>
+                    <th className="py-2.5 pr-3">{t("Service")}</th>
+                    <th className="py-2.5 pr-3">{t("Qty")}</th>
+                    <th className="py-2.5 pr-3">{t("Unit price")}</th>
+                    <th className="py-2.5 text-right">{t("Total")}</th>
                   </tr>
                 </thead>
 
@@ -185,17 +186,17 @@ export function AdminOrderDetails() {
                   {order.items.map((item) => (
                     <tr key={item.id} className="border-b border-slate-100">
                       <td className="py-3 pr-3 font-semibold text-slate-900">
-                        {item.itemLabel}
+                        {t(item.itemLabel)}
                       </td>
                       <td className="py-3 pr-3 text-slate-500">
-                        {item.serviceLabel}
+                        {t(item.serviceLabel)}
                       </td>
                       <td className="py-3 pr-3 text-slate-600">{item.qty}</td>
                       <td className="py-3 pr-3 text-slate-500">
-                        {item.unitPrice != null ? `${item.unitPrice} Birr` : "—"}
+                        {item.unitPrice != null ? `${item.unitPrice} ${t("Birr")}` : "—"}
                       </td>
                       <td className="py-3 text-right font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900">
-                        {item.lineTotal.toLocaleString()} Birr
+                        {item.lineTotal.toLocaleString()} {t("Birr")}
                       </td>
                     </tr>
                   ))}
@@ -205,22 +206,22 @@ export function AdminOrderDetails() {
 
             <div className="mt-4 flex flex-col gap-1.5 text-sm">
               <div className="flex justify-between text-slate-500">
-                <span>Subtotal</span>
-                <span>{order.subtotal.toLocaleString()} Birr</span>
+                <span>{t("Subtotal")}</span>
+                <span>{order.subtotal.toLocaleString()} {t("Birr")}</span>
               </div>
 
               {order.serviceType === "express" && (
                 <div className="flex justify-between text-amber-600">
-                  <span>Express surcharge</span>
+                  <span>{t("Express surcharge")}</span>
                   <span>
-                    +{(order.total - order.subtotal).toLocaleString()} Birr
+                    +{(order.total - order.subtotal).toLocaleString()} {t("Birr")}
                   </span>
                 </div>
               )}
 
               <div className="mt-1 flex justify-between border-t border-slate-200 pt-2.5 font-['Plus_Jakarta_Sans',sans-serif] text-base font-extrabold text-slate-900">
-                <span>Total</span>
-                <span>{order.total.toLocaleString()} Birr</span>
+                <span>{t("Total")}</span>
+                <span>{order.total.toLocaleString()} {t("Birr")}</span>
               </div>
             </div>
           </div>
@@ -229,12 +230,12 @@ export function AdminOrderDetails() {
 
           <div className={card}>
             <h2 className={cardTitle}>
-              <CreditCard size={15} className="text-[#1D4771]" /> Payments
+              <CreditCard size={15} className="text-[#1D4771]" /> {t("Payments")}
             </h2>
 
             {order.paymentHistory.length === 0 ? (
               <p className="text-sm italic text-slate-400">
-                No payments recorded yet.
+                {t("No payments recorded yet.")}
               </p>
             ) : (
               <div className="flex flex-col gap-2">
@@ -248,12 +249,12 @@ export function AdminOrderDetails() {
                         {payment.date} {payment.time}
                       </p>
                       <p className="text-[0.8125rem] text-slate-500">
-                        {payment.method} · {payment.note}
+                        {t(payment.method)} · {t(payment.note)}
                       </p>
                     </div>
 
                     <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-emerald-600">
-                      +{payment.amount.toLocaleString()} Birr
+                      +{payment.amount.toLocaleString()} {t("Birr")}
                     </span>
                   </div>
                 ))}
@@ -267,7 +268,7 @@ export function AdminOrderDetails() {
 
           <div className={card}>
             <h2 className={cardTitle}>
-              <User size={15} className="text-[#1D4771]" /> Customer
+              <User size={15} className="text-[#1D4771]" /> {t("Customer")}
             </h2>
 
             <p className="font-semibold text-slate-900">
@@ -285,12 +286,12 @@ export function AdminOrderDetails() {
 
           <div className={card}>
             <h2 className={cardTitle}>
-              <CalendarClock size={15} className="text-[#1D4771]" /> Progress
+              <CalendarClock size={15} className="text-[#1D4771]" /> {t("Progress")}
             </h2>
 
             {isCanceled ? (
               <p className="text-sm font-semibold text-red-600">
-                This order was canceled.
+                {t("This order was canceled.")}
               </p>
             ) : (
               <ol className="flex flex-col gap-3 text-sm">
@@ -315,7 +316,7 @@ export function AdminOrderDetails() {
 
                       {i === stepIndex && (
                         <span className="ml-auto text-xs text-slate-400">
-                          Now
+                          {t("Now")}
                         </span>
                       )}
                     </li>
@@ -329,10 +330,10 @@ export function AdminOrderDetails() {
 
       <ConfirmDialog
         open={showCancelConfirm}
-        title={`Cancel order ${order.id}?`}
-        message="The order stays in the records as Canceled. Any money already paid is not refunded automatically."
-        confirmLabel="Cancel order"
-        cancelLabel="Keep order"
+        title={t("Cancel order {id}?", { id: order.id })}
+        message={t("The order stays in the records as Canceled. Any money already paid is not refunded automatically.")}
+        confirmLabel={t("Cancel order")}
+        cancelLabel={t("Keep order")}
         icon={<Ban size={26} />}
         danger
         onConfirm={() => {

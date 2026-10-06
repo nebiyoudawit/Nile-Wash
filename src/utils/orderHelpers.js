@@ -1,9 +1,11 @@
 // Shared helpers for order lists: next step, due dates, payment and search.
 
+import { t } from "../i18n";
+
 export const NEXT_STEP = {
-  new: { status: "washing", label: "Start washing" },
-  washing: { status: "ready", label: "Mark ready" },
-  ready: { status: "delivered", label: "Hand over" },
+  new: { status: "washing", label: t("Start washing") },
+  washing: { status: "ready", label: t("Mark ready") },
+  ready: { status: "delivered", label: t("Hand over") },
 };
 
 const OPEN_STATUSES = ["new", "washing", "ready"];
@@ -44,11 +46,11 @@ export const isOverdue = (order) => {
 export const dueLabel = (order) => {
   const days = daysUntilDue(order);
   if (days === null || !isOpenOrder(order)) return { text: "—", tone: "none" };
-  if (days === 0) return { text: "Today", tone: "today" };
-  if (days === 1) return { text: "Tomorrow", tone: "normal" };
-  if (days > 1) return { text: `In ${days} days`, tone: "normal" };
+  if (days === 0) return { text: t("Today"), tone: "today" };
+  if (days === 1) return { text: t("Tomorrow"), tone: "normal" };
+  if (days > 1) return { text: t("In {n} days", { n: days }), tone: "normal" };
   const late = -days;
-  return { text: `${late} ${late === 1 ? "day" : "days"} late`, tone: "overdue" };
+  return { text: t(late === 1 ? "{n} day late" : "{n} days late", { n: late }), tone: "overdue" };
 };
 
 export const amountPaid = (order) =>
@@ -62,9 +64,9 @@ export const isUnpaid = (order) => amountOwed(order) > 0;
 // tone: "paid" | "partial" | "unpaid"
 export const paymentLabel = (order) => {
   const owed = amountOwed(order);
-  if (owed === 0) return { text: "Paid", tone: "paid" };
-  if (amountPaid(order) === 0) return { text: "Unpaid", tone: "unpaid" };
-  return { text: `${owed} Birr owed`, tone: "partial" };
+  if (owed === 0) return { text: t("Paid"), tone: "paid" };
+  if (amountPaid(order) === 0) return { text: t("Unpaid"), tone: "unpaid" };
+  return { text: t("{amount} Birr owed", { amount: owed }), tone: "partial" };
 };
 
 const formatDueDate = (iso) => {

@@ -23,18 +23,19 @@ import { useAuth } from "../../../auth/authContext";
 import { useAppData } from "../../../data/appDataContext";
 import { closeDrawer, getDrawerToday, openDrawer } from "../../../data/api";
 import "./index.css";
+import { t } from "../../../i18n";
 
 const PAYMENT_METHODS = [
   {
     key: "cash",
-    label: "Cash",
+    label: t("Cash"),
     icon: Banknote,
     color: "#2596BE",
     bg: "#f0fdf4",
   },
   {
     key: "telebirr",
-    label: "Telebirr",
+    label: t("Telebirr"),
     icon: Smartphone,
     logo: telebirrLogo,
     color: "#8b5cf6",
@@ -42,7 +43,7 @@ const PAYMENT_METHODS = [
   },
   {
     key: "cbe",
-    label: "CBE Birr",
+    label: t("CBE Birr"),
     icon: Building2,
     logo: cbeLogo,
     color: "#C79E70",
@@ -50,7 +51,7 @@ const PAYMENT_METHODS = [
   },
   {
     key: "zemen",
-    label: "Zemen Bank",
+    label: t("Zemen Bank"),
     icon: Building2,
     logo: zemenLogo,
     color: "#EC1C25",
@@ -58,7 +59,7 @@ const PAYMENT_METHODS = [
   },
   {
     key: "dashen",
-    label: "Dashen Bank",
+    label: t("Dashen Bank"),
     icon: Building2,
     logo: dashenLogo,
     color: "#162365",
@@ -66,7 +67,7 @@ const PAYMENT_METHODS = [
   },
   {
     key: "abyssinia",
-    label: "Abyssinia",
+    label: t("Abyssinia"),
     icon: Building2,
     logo: boa,
     color: "#EFAD14",
@@ -88,7 +89,7 @@ const keyFor = (accountName) => METHOD_KEY[accountName] || "bank";
 // Used for an account that has no logo of its own
 const OTHER_BANK = {
   key: "bank",
-  label: "Bank",
+  label: t("Bank"),
   icon: Building2,
   color: "#475569",
   bg: "#f1f5f9",
@@ -142,7 +143,7 @@ export function Drawer() {
   useEffect(() => {
     getDrawerToday(token)
       .then(setDay)
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(t(err.message)));
   }, [token]);
 
   const [countInput, setCountInput] = useState("");
@@ -157,7 +158,7 @@ export function Drawer() {
         await openDrawer(token, day.firstDay ? Number(openingInput) : undefined),
       );
     } catch (err) {
-      setError(err.message);
+      setError(t(err.message));
     }
   };
 
@@ -169,7 +170,7 @@ export function Drawer() {
       setDay(await closeDrawer(token, Number(countInput)));
       setCountInput("");
     } catch (err) {
-      setError(err.message);
+      setError(t(err.message));
     }
   };
 
@@ -258,7 +259,7 @@ export function Drawer() {
       {/* ── Header ── */}
       <div className="mb-6 sm:mb-8">
         <h1 className="drawer-title font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl lg:text-4xl font-extrabold mb-1.5 tracking-[-0.02em]">
-          Drawer
+          {t("Drawer")}
         </h1>
         <div className="flex items-center gap-2 text-slate-500 text-sm sm:text-[0.9375rem]">
           <Clock size={16} className="text-[#54B6C3] flex-shrink-0" />
@@ -277,12 +278,12 @@ export function Drawer() {
         <div className="mb-6 flex flex-wrap items-end gap-3 rounded-[20px] border border-amber-200 bg-amber-50 p-4 sm:p-5">
           <div className="min-w-0 flex-1">
             <p className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900">
-              Today's drawer isn't open yet
+              {t("Today's drawer isn't open yet")}
             </p>
             <p className="text-sm text-slate-600">
               {day.firstDay
-                ? "Count the cash in the drawer and enter it to start the first day."
-                : `It opens with ${(day.nextOpening ?? 0).toLocaleString()} Birr, carried over from the last count.`}
+                ? t("Count the cash in the drawer and enter it to start the first day.")
+                : t("It opens with {amount} Birr, carried over from the last count.", { amount: (day.nextOpening ?? 0).toLocaleString() })}
             </p>
           </div>
 
@@ -291,7 +292,7 @@ export function Drawer() {
               id="drawer-opening-balance"
               type="number"
               min="0"
-              placeholder="Opening cash (Birr)"
+              placeholder={t("Opening cash (Birr)")}
               value={openingInput}
               onChange={(e) => setOpeningInput(e.target.value)}
               className="w-48 rounded-[10px] border-2 border-slate-200 bg-white px-4 py-2.5 text-[0.9375rem] focus:border-[#54B6C3] focus:outline-none"
@@ -304,7 +305,7 @@ export function Drawer() {
             disabled={day.firstDay && openingInput === ""}
             className="cursor-pointer rounded-[10px] border-none bg-gradient-to-br from-[#1D4771] to-[#54B6C3] px-5 py-2.5 text-[0.9375rem] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Open drawer
+            {t("Open drawer")}
           </button>
         </div>
       )}
@@ -321,13 +322,13 @@ export function Drawer() {
           <div className="min-w-0 flex-1">
             <p className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900">
               {day.pendingClose
-                ? `The drawer for ${openDay.date} was never closed`
-                : "Close today's drawer"}
+                ? t("The drawer for {date} was never closed", { date: openDay.date })
+                : t("Close today's drawer")}
             </p>
             <p className="text-sm text-slate-600">
-              Count the cash and enter it. It should be{" "}
-              {openDay.expectedCash.toLocaleString()} Birr
-              {day.pendingClose ? ", and today can't open until this is done." : "."}
+              {t("Count the cash and enter it. It should be")}{" "}
+              {openDay.expectedCash.toLocaleString()} {t("Birr")}
+              {day.pendingClose ? t(", and today can't open until this is done.") : "."}
             </p>
           </div>
 
@@ -335,7 +336,7 @@ export function Drawer() {
             id="drawer-counted-cash"
             type="number"
             min="0"
-            placeholder="Counted cash (Birr)"
+            placeholder={t("Counted cash (Birr)")}
             value={countInput}
             onChange={(e) => setCountInput(e.target.value)}
             className="w-48 rounded-[10px] border-2 border-slate-200 bg-white px-4 py-2.5 text-[0.9375rem] focus:border-[#54B6C3] focus:outline-none"
@@ -347,17 +348,21 @@ export function Drawer() {
             disabled={countInput === ""}
             className="cursor-pointer rounded-[10px] border-none bg-gradient-to-br from-emerald-500 to-emerald-600 px-5 py-2.5 text-[0.9375rem] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Close drawer
+            {t("Close drawer")}
           </button>
         </div>
       )}
 
       {day.reconciled && (
         <p className="mb-6 rounded-[10px] border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700">
-          Today's drawer is closed. Counted {(day.countedCash ?? 0).toLocaleString()} Birr
+          {t("Today's drawer is closed. Counted {amount} Birr", {
+            amount: (day.countedCash ?? 0).toLocaleString(),
+          })}
           {day.difference === 0
-            ? ", which matches."
-            : `, ${Math.abs(day.difference).toLocaleString()} Birr ${day.difference > 0 ? "over" : "short"}.`}
+            ? t(", which matches.")
+            : t(day.difference > 0 ? ", {amount} Birr over." : ", {amount} Birr short.", {
+                amount: Math.abs(day.difference).toLocaleString(),
+              })}
         </p>
       )}
 
@@ -365,29 +370,29 @@ export function Drawer() {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
         {[
           {
-            label: "Total Transactions",
+            label: t("Total Transactions"),
             value: transactions.length,
             icon: Receipt,
             iconColor: "#1D4771",
             bg: "rgba(29,71,113,0.08)",
           },
           {
-            label: "Today's Revenue",
-            value: `${todayTotal.toLocaleString()} Birr`,
+            label: t("Today's Revenue"),
+            value: `${todayTotal.toLocaleString()} ${t("Birr")}`,
             icon: TrendingUp,
             iconColor: "#10b981",
             bg: "rgba(16,185,129,0.08)",
           },
           {
-            label: "Cash Collected",
-            value: `${cashTotal.toLocaleString()} Birr`,
+            label: t("Cash Collected"),
+            value: `${cashTotal.toLocaleString()} ${t("Birr")}`,
             icon: Banknote,
             iconColor: "#f59e0b",
             bg: "rgba(245,158,11,0.08)",
           },
           {
-            label: "Expected in Drawer",
-            value: `${expectedCash.toLocaleString()} Birr`,
+            label: t("Expected in Drawer"),
+            value: `${expectedCash.toLocaleString()} ${t("Birr")}`,
             icon: Wallet,
             iconColor: "#54B6C3",
             bg: "rgba(84,182,195,0.08)",
@@ -426,16 +431,16 @@ export function Drawer() {
             <div className="px-4 sm:px-6 pt-5 sm:pt-6 pb-4 sm:pb-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
               <div className="min-w-0">
                 <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-base sm:text-lg text-slate-900 mb-0.5">
-                  Today's Transactions
+                  {t("Today's Transactions")}
                 </h2>
                 <p className="text-xs sm:text-[0.8125rem] text-slate-400">
-                  {transactions.length} payments recorded
+                  {transactions.length} {t("payments recorded")}
                 </p>
               </div>
               <div className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 rounded-[100px] flex-shrink-0">
                 <CheckCircle size={14} className="text-emerald-500" />
                 <span className="text-xs sm:text-[0.8125rem] font-semibold text-emerald-500">
-                  Live
+                  {t("Live")}
                 </span>
               </div>
             </div>
@@ -460,7 +465,7 @@ export function Drawer() {
                         <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-emerald-500 text-sm whitespace-nowrap">
                           {txn.amount.toLocaleString()}
                           <span className="font-medium text-[0.7rem] text-slate-400 ml-1">
-                            Birr
+                            {t("Birr")}
                           </span>
                         </span>
                       </div>
@@ -492,16 +497,16 @@ export function Drawer() {
                 <thead>
                   <tr className="bg-slate-50">
                     <th className="px-5 py-3.5 text-left text-[0.6875rem] font-bold text-slate-400 uppercase tracking-[0.07em] border-b border-slate-200 whitespace-nowrap">
-                      Time
+                      {t("Time")}
                     </th>
                     <th className="px-5 py-3.5 text-left text-[0.6875rem] font-bold text-slate-400 uppercase tracking-[0.07em] border-b border-slate-200 whitespace-nowrap">
-                      Order ID
+                      {t("Order ID")}
                     </th>
                     <th className="px-5 py-3.5 text-left text-[0.6875rem] font-bold text-slate-400 uppercase tracking-[0.07em] border-b border-slate-200 whitespace-nowrap">
-                      Payment Method
+                      {t("Payment Method")}
                     </th>
                     <th className="px-5 py-3.5 text-right text-[0.6875rem] font-bold text-slate-400 uppercase tracking-[0.07em] border-b border-slate-200 whitespace-nowrap">
-                      Amount
+                      {t("Amount")}
                     </th>
                   </tr>
                 </thead>
@@ -545,7 +550,7 @@ export function Drawer() {
                           <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-emerald-500 text-base">
                             {txn.amount.toLocaleString()}
                             <span className="font-medium text-[0.8rem] text-slate-400 ml-1">
-                              Birr
+                              {t("Birr")}
                             </span>
                           </span>
                         </td>
@@ -559,7 +564,7 @@ export function Drawer() {
             {/* Pagination */}
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 px-4 sm:px-6 py-3 sm:py-4 border-t border-slate-100">
               <p className="text-xs sm:text-[0.8125rem] text-slate-400 text-center sm:text-left">
-                Showing{" "}
+                {t("Showing")}{" "}
                 <strong className="text-slate-700">
                   {Math.min(
                     (currentPage - 1) * itemsPerPage + 1,
@@ -570,7 +575,7 @@ export function Drawer() {
                 <strong className="text-slate-700">
                   {Math.min(currentPage * itemsPerPage, transactions.length)}
                 </strong>{" "}
-                of{" "}
+                {t("of")}{" "}
                 <strong className="text-slate-700">
                   {transactions.length}
                 </strong>
@@ -621,10 +626,10 @@ export function Drawer() {
           <div className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden animate-[drawer-slideUp_0.5s_ease-out_0.35s_backwards]">
             <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-slate-100">
               <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-base sm:text-lg text-slate-900 mb-0.5">
-                Payment Accounts
+                {t("Payment Accounts")}
               </h2>
               <p className="text-xs sm:text-[0.8125rem] text-slate-400">
-                Show customers where to send payments
+                {t("Show customers where to send payments")}
               </p>
             </div>
             <div className="p-2 sm:p-3.5">
@@ -666,10 +671,10 @@ export function Drawer() {
                     >
                       <Copy size={12} />
                       <span className="hidden xs:inline">
-                        {isCopied ? "Copied!" : "Copy"}
+                        {isCopied ? t("Copied!") : t("Copy")}
                       </span>
                       <span className="xs:hidden">
-                        {isCopied ? "✓" : "Copy"}
+                        {isCopied ? "✓" : t("Copy")}
                       </span>
                     </button>
                   </div>
@@ -685,10 +690,10 @@ export function Drawer() {
           <div className="bg-white rounded-[20px] border border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-[drawer-slideUp_0.5s_ease-out_0.35s_backwards]">
             <div className="px-4 sm:px-6 pt-5 sm:pt-6 pb-3 sm:pb-4 border-b border-slate-100">
               <h2 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-base sm:text-lg text-slate-900 mb-0.5">
-                Payment Breakdown
+                {t("Payment Breakdown")}
               </h2>
               <p className="text-xs sm:text-[0.8125rem] text-slate-400">
-                By payment method
+                {t("By payment method")}
               </p>
             </div>
 
@@ -696,13 +701,13 @@ export function Drawer() {
               {/* Column headers */}
               <div className="hidden sm:grid grid-cols-[1fr_auto_auto] gap-2 px-2 pb-1 mb-1">
                 <span className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-[0.06em]">
-                  Method
+                  {t("Method")}
                 </span>
                 <span className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-[0.06em] text-center min-w-[36px]">
-                  Txns
+                  {t("Txns")}
                 </span>
                 <span className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-[0.06em] text-right min-w-[80px]">
-                  Total
+                  {t("Total")}
                 </span>
               </div>
 
@@ -723,7 +728,7 @@ export function Drawer() {
                     </span>
                   </div>
                   <div className="flex items-center justify-end sm:justify-center gap-1.5 sm:min-w-[36px]">
-                    <span className="sm:hidden text-xs text-slate-400">Txns:</span>
+                    <span className="sm:hidden text-xs text-slate-400">{t("Txns:")}</span>
                     <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-500 text-sm sm:text-[0.9375rem]">
                       {pm.count}
                     </span>
@@ -739,7 +744,7 @@ export function Drawer() {
                     className="sm:hidden col-span-2 text-right font-['Plus_Jakarta_Sans',sans-serif] font-bold text-sm -mt-1"
                     style={{ color: pm.color }}
                   >
-                    {pm.total.toLocaleString()} Birr
+                    {pm.total.toLocaleString()} {t("Birr")}
                   </span>
                 </div>
               ))}
@@ -747,7 +752,7 @@ export function Drawer() {
               {/* Total row */}
               <div className="mt-2 px-3 sm:px-2 pt-3 sm:pt-3.5 pb-2 border-t-2 border-slate-200 grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_auto] gap-2 sm:gap-3 items-center">
                 <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900 text-sm sm:text-[0.9375rem]">
-                  Total
+                  {t("Total")}
                 </span>
                 <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-slate-900 text-center text-sm sm:text-[0.9375rem]">
                   {transactions.length}
@@ -756,7 +761,7 @@ export function Drawer() {
                   {todayTotal.toLocaleString()}
                 </span>
                 <span className="sm:hidden col-span-2 text-right font-['Plus_Jakarta_Sans',sans-serif] font-extrabold text-slate-900 text-sm -mt-1">
-                  {todayTotal.toLocaleString()} Birr
+                  {todayTotal.toLocaleString()} {t("Birr")}
                 </span>
               </div>
             </div>
@@ -772,10 +777,10 @@ export function Drawer() {
               </div>
               <div className="min-w-0">
                 <p className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-white text-sm sm:text-base">
-                  Cash Summary
+                  {t("Cash Summary")}
                 </p>
                 <p className="text-[0.65rem] sm:text-xs text-white/55">
-                  End of day estimate
+                  {t("End of day estimate")}
                 </p>
               </div>
             </div>
@@ -783,13 +788,13 @@ export function Drawer() {
             <div className="px-4 sm:px-6 py-4 sm:py-5 flex flex-col gap-0">
               {[
                 {
-                  label: "Opening Balance",
+                  label: t("Opening Balance"),
                   value: OPENING_CASH,
                   color: "#475569",
                   bold: false,
                 },
                 {
-                  label: "Cash Collected",
+                  label: t("Cash Collected"),
                   value: `+ ${cashTotal.toLocaleString()}`,
                   color: "#10b981",
                   bold: false,
@@ -807,8 +812,8 @@ export function Drawer() {
                     style={{ color }}
                   >
                     {typeof value === "number"
-                      ? `${value.toLocaleString()} Birr`
-                      : `${value} Birr`}
+                      ? `${value.toLocaleString()} ${t("Birr")}`
+                      : `${value} ${t("Birr")}`}
                   </span>
                 </div>
               ))}
@@ -817,10 +822,10 @@ export function Drawer() {
               <div className="drawer-expected-total flex justify-between items-center px-3.5 sm:px-5 py-3 sm:py-[1.125rem] mt-3 rounded-[14px] gap-3">
                 <div className="min-w-0">
                   <p className="text-[0.65rem] sm:text-xs font-bold text-[#1D4771] uppercase tracking-[0.06em] mb-0.5">
-                    Expected in Drawer
+                    {t("Expected in Drawer")}
                   </p>
                   <p className="text-[0.65rem] sm:text-xs text-slate-400">
-                    Opening + cash collected
+                    {t("Opening + cash collected")}
                   </p>
                 </div>
                 <div className="text-right flex-shrink-0">
@@ -828,7 +833,7 @@ export function Drawer() {
                     {expectedCash.toLocaleString()}
                   </p>
                   <p className="text-[0.65rem] sm:text-xs text-slate-500 font-semibold">
-                    Birr
+                    {t("Birr")}
                   </p>
                 </div>
               </div>
@@ -837,10 +842,10 @@ export function Drawer() {
               <div className="drawer-today-s-total flex justify-between items-center px-3.5 sm:px-5 py-3 sm:py-[1.125rem] mt-3 rounded-[14px] gap-3">
                 <div className="min-w-0">
                   <p className="text-[0.65rem] sm:text-xs font-bold text-emerald-600 uppercase tracking-[0.06em] mb-0.5">
-                    Today's Total Revenue
+                    {t("Today's Total Revenue")}
                   </p>
                   <p className="text-[0.65rem] sm:text-xs text-slate-400">
-                    All payment methods
+                    {t("All payment methods")}
                   </p>
                 </div>
                 <div className="text-right flex-shrink-0">
@@ -848,7 +853,7 @@ export function Drawer() {
                     {todayTotal.toLocaleString()}
                   </p>
                   <p className="text-[0.65rem] sm:text-xs text-slate-500 font-semibold">
-                    Birr
+                    {t("Birr")}
                   </p>
                 </div>
               </div>
