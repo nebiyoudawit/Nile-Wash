@@ -28,8 +28,6 @@ import { useAppData } from "../../data/appDataContext";
 import "./index.css";
 import { t } from "../../i18n";
 
-// ── Mock order data ────────────────────────────────────────
-
 // ── Status helpers ─────────────────────────────────────────
 
 const STATUS_META = {

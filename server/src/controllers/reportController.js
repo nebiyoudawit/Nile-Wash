@@ -46,6 +46,16 @@ const withdrawnIn = async (from, to) => {
   return total._sum.amount ?? 0;
 };
 
+// Expense dates are plain calendar days, kept at midnight UTC
+const expensesIn = (from, to) =>
+  prisma.expense.groupBy({
+    by: ["category"],
+    _sum: { amount: true },
+    where: {
+      date: { gte: new Date(`${from}T00:00:00Z`), lte: new Date(`${to}T00:00:00Z`) },
+    },
+  });
+
 // What customers still owe on orders that aren't canceled
 export async function unpaidBalance() {
   const [billed, paid] = await Promise.all([
@@ -216,6 +226,8 @@ export async function getFinancial(req, res) {
     withdrawnBefore,
     services,
     items,
+    expenseRows,
+    expenseRowsBefore,
   ] = await Promise.all([
     paymentsIn(from, to),
     paymentsIn(beforeFrom, beforeTo),
@@ -234,7 +246,12 @@ export async function getFinancial(req, res) {
     withdrawnIn(beforeFrom, beforeTo),
     salesBy("serviceName", inRange),
     salesBy("itemName", inRange),
+    expensesIn(from, to),
+    expensesIn(beforeFrom, beforeTo),
   ]);
+
+  const expenses = sum(expenseRows.map((row) => row._sum.amount ?? 0));
+  const expensesBefore = sum(expenseRowsBefore.map((row) => row._sum.amount ?? 0));
 
   const revenue = sum(payments.map((p) => p.amount));
   const revenueBefore = sum(paymentsBefore.map((p) => p.amount));
@@ -270,12 +287,23 @@ export async function getFinancial(req, res) {
     avgOrderValue: average,
     customers: customers.size,
     cashWithdrawn: withdrawn,
+    // Profit is the money received minus what the shop spent, tax included
+    expenses,
+    profit: revenue - expenses,
+    expensesByCategory: expenseRows
+      .map((row) => ({
+        category: row.category,
+        amount: row._sum.amount ?? 0,
+        percent: percentOf(row._sum.amount ?? 0, expenses),
+      }))
+      .sort((a, b) => b.amount - a.amount),
     // Against the same number of days just before this range
     changes: {
       revenue: change(revenue, revenueBefore),
       orders: change(orders.length, ordersBefore),
       avgOrderValue: change(average, averageBefore),
       cashWithdrawn: change(withdrawn, withdrawnBefore),
+      expenses: change(expenses, expensesBefore),
     },
     // By day, or by month when the range is longer than about three months
     bucket: days > 92 ? "month" : "day",

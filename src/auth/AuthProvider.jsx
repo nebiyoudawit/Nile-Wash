@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AuthContext } from "./authContext";
-import { login as apiLogin, getMe } from "../data/api";
+import { login as apiLogin, getMe, SESSION_EXPIRED } from "../data/api";
 
 const STORAGE_KEY = "nilewash.session";
 
@@ -60,6 +60,20 @@ export function AuthProvider({ children }) {
     return () => {
       ignore = true;
     };
+  }, []);
+
+  // Any request answered with "please log in" ends the session here, and
+  // ProtectedRoute then shows the login page
+  useEffect(() => {
+    const handleExpired = () => {
+      writeSession(null);
+      setToken(null);
+      setUser(null);
+    };
+
+    window.addEventListener(SESSION_EXPIRED, handleExpired);
+
+    return () => window.removeEventListener(SESSION_EXPIRED, handleExpired);
   }, []);
 
   // Resolves to the signed-in user; throws with the server's message otherwise

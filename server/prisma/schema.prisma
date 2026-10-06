@@ -49,6 +49,7 @@ model User {
   drawersOpened   DrawerDay[]      @relation("DrawerOpenedBy")
   drawersClosed   DrawerDay[]      @relation("DrawerClosedBy")
   cashWithdrawals CashWithdrawal[]
+  expenses        Expense[]
 }
 
 model Customer {
@@ -187,6 +188,21 @@ model CashWithdrawal {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+// What the shop spends: rent, salaries, detergent, tax ...
+// Profit in the reports is the money received minus these.
+model Expense {
+  id        Int      @id @default(autoincrement())
+  date      DateTime @db.Date // the shop day the money was spent
+  category  String // one of the list in expenseController.js, e.g. "RENT"
+  amount    Int
+  note      String?
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([date])
 }
 
 // ── Shop-wide settings ─────────────────────────────────────

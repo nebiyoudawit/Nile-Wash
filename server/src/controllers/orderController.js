@@ -192,8 +192,12 @@ export async function createOrder(req, res) {
   res.status(201).json(toJson(order));
 }
 
-// GET /api/orders?status=&search=&customerId=  ->  [order], newest first
+const MAX_PAGE_SIZE = 200;
+
+// GET /api/orders?status=&search=&customerId=&limit=&page=  ->  [order], newest first
 // Each order comes with its lines, payments and history, as the screens need them.
+// Without limit every match is sent. With limit (1 to 200) only that page is,
+// and the X-Total-Count header says how many matches there are in all.
 export async function listOrders(req, res) {
   const status = upper(req.query.status);
   const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
@@ -215,10 +219,22 @@ export async function listOrders(req, res) {
     ];
   }
 
+  const limit = Number(req.query.limit);
+  const page = Number(req.query.page);
+  const paging = {};
+
+  if (isPositiveInt(limit)) {
+    paging.take = Math.min(limit, MAX_PAGE_SIZE);
+    paging.skip = isPositiveInt(page) ? (page - 1) * paging.take : 0;
+
+    res.setHeader("X-Total-Count", await prisma.order.count({ where }));
+  }
+
   const orders = await prisma.order.findMany({
     where,
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     include: fullOrder,
+    ...paging,
   });
 
   res.json(orders.map(toJson));
@@ -280,31 +296,41 @@ export async function addPayment(req, res) {
   const id = readId(req, res);
   if (id === null) return;
 
-  const current = await prisma.order.findUnique({
-    where: { id },
-    include: { payments: { select: { amount: true } } },
+  // Checked and saved in one step. The row lock makes a second payment for
+  // the same order wait its turn, so a double click can never overpay.
+  const result = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${id} FOR UPDATE`;
+
+    const current = await tx.order.findUnique({
+      where: { id },
+      include: { payments: { select: { amount: true } } },
+    });
+
+    if (!current) return { status: 404, error: "Not found." };
+
+    if (current.status === "CANCELED") {
+      return { status: 400, error: "This order is canceled, so it can't take payments." };
+    }
+
+    const balance = current.total - sum(current.payments.map((p) => p.amount));
+
+    if (balance <= 0) {
+      return { status: 400, error: "This order is already fully paid." };
+    }
+
+    const { data, error } = await readPayment(req.body, balance);
+    if (error) return { status: 400, error };
+
+    const order = await tx.order.update({
+      where: { id },
+      data: { payments: { create: data } },
+      include: fullOrder,
+    });
+
+    return { order };
   });
 
-  if (!current) return res.status(404).json({ error: "Not found." });
+  if (result.error) return res.status(result.status).json({ error: result.error });
 
-  if (current.status === "CANCELED") {
-    return res.status(400).json({ error: "This order is canceled, so it can't take payments." });
-  }
-
-  const balance = current.total - sum(current.payments.map((p) => p.amount));
-
-  if (balance <= 0) {
-    return res.status(400).json({ error: "This order is already fully paid." });
-  }
-
-  const { data, error } = await readPayment(req.body, balance);
-  if (error) return res.status(400).json({ error });
-
-  const order = await prisma.order.update({
-    where: { id },
-    data: { payments: { create: data } },
-    include: fullOrder,
-  });
-
-  res.status(201).json(toJson(order));
+  res.status(201).json(toJson(result.order));
 }

@@ -26,57 +26,12 @@ import {
 import "./index.css";
 import { t } from "../../i18n";
 
-// ── Mock order data ────────────────────────────────────────
-const MOCK_ORDER = {
-  id: "LS-007",
-  customerId: "C001",
-  customerName: "Abebe Kebede",
-  customerPhone: "+251 911 234 567",
-  status: "washing",
-  serviceType: "regular",
-  createdDate: "Feb 10, 2026",
-  createdTime: "09:30 AM",
-  pickupDate: "Feb 17, 2026",
-  items: [
-    {
-      id: 1,
-      itemLabel: "Shirt",
-      serviceLabel: "Wash & Fold",
-      qty: 3,
-      unitPrice: 35,
-      lineTotal: 105,
-    },
-    {
-      id: 2,
-      itemLabel: "Trouser",
-      serviceLabel: "Dry Clean",
-      qty: 2,
-      unitPrice: 68,
-      lineTotal: 136,
-    },
-  ],
-  subtotal: 241,
-  total: 241,
-  paidNow: 61,
-  balanceDue: 180,
-  paymentHistory: [
-    {
-      id: 1,
-      date: "Feb 10, 2026",
-      time: "09:35 AM",
-      method: "Cash",
-      amount: 61,
-      note: "Initial payment at order creation",
-    },
-  ],
-};
-
 // ── Main Modal ─────────────────────────────────────────────
 // Remounts for each opened order so the modal always starts from that order
 export function OrderDetailsModal(props) {
-  if (!props.isOpen) return null;
+  if (!props.isOpen || !props.order) return null;
 
-  return <OrderDetailsContent key={props.order?.id ?? "mock"} {...props} />;
+  return <OrderDetailsContent key={props.order.id} {...props} />;
 }
 
 function OrderDetailsContent({
@@ -86,7 +41,7 @@ function OrderDetailsContent({
   onStatusChange,
   onPaymentRecorded,
 }) {
-  const [order, setOrder] = useState(() => toDetailOrder(sourceOrder) ?? MOCK_ORDER);
+  const [order, setOrder] = useState(() => toDetailOrder(sourceOrder));
   const [editingStatus, setEditingStatus] = useState(false);
   const [showPrint, setShowPrint] = useState(false);
   const [showTakePayment, setShowTakePayment] = useState(false);

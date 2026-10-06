@@ -1,5 +1,15 @@
 import { useEffect, useState } from "react";
-import { DollarSign, Download, Package, TrendingUp, Wallet } from "lucide-react";
+import {
+  DollarSign,
+  Download,
+  Package,
+  PiggyBank,
+  Plus,
+  Receipt,
+  Trash2,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import {
   BarList,
   Card,
@@ -11,7 +21,14 @@ import {
 } from "../../../components/Charts";
 import { formatBirr } from "../../../components/Charts/format";
 import { useAuth } from "../../../auth/authContext";
-import { downloadReportExcel, getFinancialReport } from "../../../data/api";
+import { ConfirmDialog } from "../../../components/ConfirmDialog";
+import {
+  createExpense,
+  deleteExpense,
+  downloadReportExcel,
+  getExpenses,
+  getFinancialReport,
+} from "../../../data/api";
 import { dayFromToday } from "../../../utils/orderHelpers";
 import "./index.css";
 import { t } from "../../../i18n";
@@ -23,7 +40,16 @@ const EMPTY_REPORT = {
   orders: 0,
   avgOrderValue: 0,
   cashWithdrawn: 0,
-  changes: { revenue: null, orders: null, avgOrderValue: null, cashWithdrawn: null },
+  expenses: 0,
+  profit: 0,
+  expensesByCategory: [],
+  changes: {
+    revenue: null,
+    orders: null,
+    avgOrderValue: null,
+    cashWithdrawn: null,
+    expenses: null,
+  },
   bucket: "day",
   series: [],
   byService: [],
@@ -38,6 +64,20 @@ const PRESETS = [
   { value: "this-year", label: t("This year") },
   { value: "custom", label: t("Custom") },
 ];
+
+// What an expense can be filed under; the server knows the same list
+const EXPENSE_CATEGORIES = [
+  { value: "RENT", label: t("Rent") },
+  { value: "SALARY", label: t("Salary") },
+  { value: "UTILITIES", label: t("Utilities") },
+  { value: "SUPPLIES", label: t("Supplies") },
+  { value: "MAINTENANCE", label: t("Maintenance") },
+  { value: "TAX", label: t("Tax") },
+  { value: "OTHER", label: t("Other") },
+];
+
+const categoryLabel = (value) =>
+  EXPENSE_CATEGORIES.find((category) => category.value === value)?.label ?? value;
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -70,18 +110,85 @@ export function FinancialReports() {
   const [error, setError] = useState("");
   const [exporting, setExporting] = useState(false);
 
+  // What the shop spent in the chosen dates, and the form that adds to it
+  const [expenses, setExpenses] = useState([]);
+  const [expenseForm, setExpenseForm] = useState({
+    category: "",
+    amount: "",
+    date: dayFromToday(0),
+    note: "",
+  });
+  const [expenseError, setExpenseError] = useState("");
+  const [savingExpense, setSavingExpense] = useState(false);
+  const [expenseToDelete, setExpenseToDelete] = useState(null);
+
+  // Bumped after an expense is added or removed, to load the numbers again
+  const [version, setVersion] = useState(0);
+
   const validRange = range.from && range.to && range.from <= range.to;
 
   useEffect(() => {
     if (!validRange) return;
 
-    getFinancialReport(token, range.from, range.to)
-      .then((report) => {
+    let ignore = false;
+
+    Promise.all([
+      getFinancialReport(token, range.from, range.to),
+      getExpenses(token, range.from, range.to),
+    ])
+      .then(([report, spent]) => {
+        if (ignore) return;
         setData(report);
+        setExpenses(spent);
         setError("");
       })
-      .catch((err) => setError(t(err.message)));
-  }, [token, range.from, range.to, validRange]);
+      .catch((err) => {
+        if (!ignore) setError(t(err.message));
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [token, range.from, range.to, validRange, version]);
+
+  const handleAddExpense = async (e) => {
+    e.preventDefault();
+
+    const amount = Number(expenseForm.amount);
+
+    if (!expenseForm.category) {
+      return setExpenseError(t("Choose what the expense was for."));
+    }
+    if (!Number.isInteger(amount) || amount <= 0) {
+      return setExpenseError(t("Amount must be a whole number of Birr above 0."));
+    }
+
+    setExpenseError("");
+    setSavingExpense(true);
+
+    try {
+      await createExpense(token, { ...expenseForm, amount });
+      setExpenseForm((form) => ({ ...form, amount: "", note: "" }));
+      setVersion((v) => v + 1);
+    } catch (err) {
+      setExpenseError(t(err.message));
+    } finally {
+      setSavingExpense(false);
+    }
+  };
+
+  const confirmDeleteExpense = async () => {
+    const id = expenseToDelete.id;
+
+    setExpenseToDelete(null);
+
+    try {
+      await deleteExpense(token, id);
+      setVersion((v) => v + 1);
+    } catch (err) {
+      setExpenseError(t(err.message));
+    }
+  };
 
   const choosePreset = (value) => {
     setPreset(value);
@@ -110,7 +217,7 @@ export function FinancialReports() {
         <div>
           <h1 className="financial-reports-title">{t("Financial Reports")}</h1>
           <p className="mt-1 text-[0.9375rem] text-slate-500">
-            {t("Money received, sales and cash taken out, for any dates you choose")}
+            {t("Money received, expenses, profit and sales, for any dates you choose")}
           </p>
         </div>
 
@@ -163,13 +270,26 @@ export function FinancialReports() {
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <KpiCard
           icon={DollarSign}
           label={t("Revenue received")}
           value={formatBirr(data.revenue)}
           change={data.changes.revenue}
           changeLabel={previous}
+        />
+        <KpiCard
+          icon={Receipt}
+          label={t("Expenses")}
+          value={formatBirr(data.expenses)}
+          change={data.changes.expenses}
+          changeLabel={previous}
+        />
+        <KpiCard
+          icon={PiggyBank}
+          label={t("Profit")}
+          value={formatBirr(data.profit)}
+          hint={t("Revenue received minus expenses")}
         />
         <KpiCard
           icon={Package}
@@ -236,6 +356,147 @@ export function FinancialReports() {
           />
         </Card>
       </div>
+
+      <Card title={t("Expenses")} subtitle={t("Rent, salaries, supplies and tax")}>
+        <form
+          onSubmit={handleAddExpense}
+          className="mb-5 flex flex-wrap items-end gap-3 text-sm text-slate-500"
+        >
+          <label className="flex flex-col gap-1">
+            {t("Category")}
+            <select
+              className="financial-reports-date"
+              value={expenseForm.category}
+              onChange={(e) => setExpenseForm({ ...expenseForm, category: e.target.value })}
+            >
+              <option value="">{t("Select")}</option>
+              {EXPENSE_CATEGORIES.map((category) => (
+                <option key={category.value} value={category.value}>
+                  {category.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1">
+            {t("Amount")}
+            <input
+              type="number"
+              min="1"
+              step="1"
+              inputMode="numeric"
+              className="financial-reports-date w-32"
+              value={expenseForm.amount}
+              onChange={(e) => setExpenseForm({ ...expenseForm, amount: e.target.value })}
+            />
+          </label>
+
+          <label className="flex flex-col gap-1">
+            {t("Date")}
+            <input
+              type="date"
+              className="financial-reports-date"
+              value={expenseForm.date}
+              max={dayFromToday(0)}
+              onChange={(e) => setExpenseForm({ ...expenseForm, date: e.target.value })}
+            />
+          </label>
+
+          <label className="flex min-w-[180px] flex-1 flex-col gap-1">
+            {t("Note (optional)")}
+            <input
+              type="text"
+              maxLength={300}
+              className="financial-reports-date"
+              value={expenseForm.note}
+              onChange={(e) => setExpenseForm({ ...expenseForm, note: e.target.value })}
+            />
+          </label>
+
+          <button
+            type="submit"
+            disabled={savingExpense}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border-none bg-gradient-to-br from-[#1D4771] to-[#54B6C3] px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Plus size={16} />
+            {t("Add expense")}
+          </button>
+        </form>
+
+        {expenseError && (
+          <p className="financial-reports-error mb-4" role="alert">
+            {expenseError}
+          </p>
+        )}
+
+        {expenses.length === 0 ? (
+          <Empty>{t("No expenses recorded in this period.")}</Empty>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+            <BarList
+              rows={data.expensesByCategory.map((row) => ({
+                label: categoryLabel(row.category),
+                value: row.amount,
+                note: `${row.percent}%`,
+              }))}
+              color="#b45309"
+            />
+
+            <div className="overflow-x-auto xl:col-span-2">
+              <table className="w-full min-w-[460px] border-collapse text-sm">
+                <thead>
+                  <tr className="text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    <th className="pb-3 pr-3 font-semibold">{t("Date")}</th>
+                    <th className="pb-3 pr-3 font-semibold">{t("Category")}</th>
+                    <th className="pb-3 pr-3 font-semibold">{t("Note")}</th>
+                    <th className="pb-3 pr-3 text-right font-semibold">{t("Amount")}</th>
+                    <th className="pb-3" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {expenses.map((expense) => (
+                    <tr key={expense.id} className="border-t border-slate-100">
+                      <td className="py-3 pr-3 text-slate-600 tabular-nums">{expense.date}</td>
+                      <td className="py-3 pr-3 font-semibold text-slate-800">
+                        {categoryLabel(expense.category)}
+                      </td>
+                      <td className="py-3 pr-3 text-slate-500">{expense.note || ""}</td>
+                      <td className="py-3 pr-3 text-right font-semibold text-slate-900 tabular-nums">
+                        {formatBirr(expense.amount)}
+                      </td>
+                      <td className="py-3 text-right">
+                        <button
+                          type="button"
+                          aria-label={t("Delete")}
+                          onClick={() => setExpenseToDelete(expense)}
+                          className="cursor-pointer rounded-lg border-none bg-transparent p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </Card>
+
+      <ConfirmDialog
+        open={Boolean(expenseToDelete)}
+        title={t("Delete this expense?")}
+        message={
+          expenseToDelete
+            ? `${categoryLabel(expenseToDelete.category)} · ${formatBirr(expenseToDelete.amount)} · ${expenseToDelete.date}`
+            : ""
+        }
+        confirmLabel={t("Delete")}
+        icon={<Trash2 size={26} />}
+        danger
+        onConfirm={confirmDeleteExpense}
+        onCancel={() => setExpenseToDelete(null)}
+      />
 
       <Card title={t("Top customers")} subtitle={t("By what they paid in this period")}>
         {data.topCustomers.length === 0 ? (

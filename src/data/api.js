@@ -1,11 +1,11 @@
-// Single place the app gets its data from.
-// Everything here is sample data for now; when the backend is ready,
-// replace the bodies of these functions with calls to /api/... and the
-// rest of the app keeps working unchanged.
+// Single place the app talks to the server from. Each function calls one
+// /api/... address and hands the pages data in the shape they show.
 
 // Without VITE_API_URL the app talks to /api on the same address it was
 // loaded from, which is how it runs in production behind one web server.
 const API_URL = import.meta.env.VITE_API_URL || "/api";
+
+export const SESSION_EXPIRED = "nilewash:session-expired";
 
 // Sends a JSON request to the backend and returns the parsed answer.
 // Throws an Error carrying the server's message when the request fails.
@@ -25,6 +25,12 @@ const request = async (path, { method = "GET", body, token } = {}) => {
   }
 
   const data = await res.json().catch(() => null);
+
+  // The server no longer accepts this login (12 hours have passed):
+  // AuthProvider hears this and sends the person back to the login page
+  if (res.status === 401 && token) {
+    window.dispatchEvent(new Event(SESSION_EXPIRED));
+  }
 
   if (!res.ok) throw new Error(data?.error || "Something went wrong.");
 
@@ -315,6 +321,23 @@ export const takeCashOut = (token, amount, note) =>
 // Admin only. from and to are days like "2026-10-05"; newest day first.
 export const getDrawerDays = (token, from, to) =>
   request(`/drawer?from=${from}&to=${to}`, { token });
+
+// ── Expenses ───────────────────────────────────────────────
+
+// Admin only. What the shop spent between two days, newest first.
+export const getExpenses = (token, from, to) =>
+  request(`/expenses?from=${from}&to=${to}`, { token });
+
+// category is one of EXPENSE_CATEGORIES on the Financial Reports page
+export const createExpense = (token, { category, amount, date, note }) =>
+  request("/expenses", {
+    method: "POST",
+    token,
+    body: { category, amount, date, note },
+  });
+
+export const deleteExpense = (token, id) =>
+  request(`/expenses/${id}`, { method: "DELETE", token });
 
 // ── Reports ────────────────────────────────────────────────
 

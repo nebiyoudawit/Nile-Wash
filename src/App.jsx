@@ -1,18 +1,25 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import './App.css'
 
 import { Login } from "./pages/Login";
 import { LayoutWrapper } from "./components/LayoutWrapper";
 import { AdminLayout } from "./components/AdminLayout";
-import { AdminDashboard } from "./pages/Admin/Dashboard";
-import { AllOrders } from "./pages/Admin/AllOrders";
-import { AdminOrderDetails } from "./pages/Admin/OrderDetails";
-import { CashManagement } from "./pages/Admin/CashManagement";
-import { Pricing } from "./pages/Admin/Pricing";
-import { FinancialReports } from "./pages/Admin/FinancialReports";
 import { AuthProvider } from "./auth/AuthProvider";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 import { AppDataProvider } from "./data/AppDataProvider";
+
+// The owner's screens (and the charts they draw) are downloaded only when
+// one is opened, so the front desk's pages load faster
+const adminScreen = (load, name) =>
+  lazy(() => load().then((module) => ({ default: module[name] })));
+
+const AdminDashboard = adminScreen(() => import("./pages/Admin/Dashboard"), "AdminDashboard");
+const AllOrders = adminScreen(() => import("./pages/Admin/AllOrders"), "AllOrders");
+const AdminOrderDetails = adminScreen(() => import("./pages/Admin/OrderDetails"), "AdminOrderDetails");
+const CashManagement = adminScreen(() => import("./pages/Admin/CashManagement"), "CashManagement");
+const Pricing = adminScreen(() => import("./pages/Admin/Pricing"), "Pricing");
+const FinancialReports = adminScreen(() => import("./pages/Admin/FinancialReports"), "FinancialReports");
 
 // Employee pages are open to both roles (admins can "Switch to Employee")
 const employeePage = (page) => (
@@ -23,7 +30,9 @@ const employeePage = (page) => (
 
 const adminPage = (content) => (
   <ProtectedRoute roles={["admin"]}>
-    <AdminLayout>{content}</AdminLayout>
+    <AdminLayout>
+      <Suspense fallback={null}>{content}</Suspense>
+    </AdminLayout>
   </ProtectedRoute>
 );
 

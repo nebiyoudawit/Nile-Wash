@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 import { prisma } from "../lib/prisma.js";
 import { addDays, dayEnd, dayStart, shopDay } from "../lib/shopDay.js";
+import { expenseDates } from "./expenseController.js";
 import { readRange, unpaidBalance } from "./reportController.js";
 
 // Builds the Excel workbook the owner hands to the accountant: every payment
@@ -18,6 +19,9 @@ const sum = (numbers) => numbers.reduce((total, n) => total + n, 0);
 const addisTime = (date) => new Date(date.getTime() + 3 * 60 * 60 * 1000);
 
 const asDate = (day) => new Date(`${day}T00:00:00Z`);
+
+// "UTILITIES" -> "Utilities"
+const categoryLabel = (category) => category.charAt(0) + category.slice(1).toLowerCase();
 
 const columnLetter = (index) => String.fromCharCode(64 + index);
 
@@ -67,7 +71,7 @@ export async function exportReport(req, res) {
 
   const { from, to } = range;
 
-  const [payments, orders, withdrawals, drawers, lines, canceled, unpaid] = await Promise.all([
+  const [payments, orders, withdrawals, drawers, lines, canceled, unpaid, expenses] = await Promise.all([
     prisma.payment.findMany({
       where: { createdAt: between(from, to) },
       orderBy: { createdAt: "asc" },
@@ -102,12 +106,24 @@ export async function exportReport(req, res) {
     }),
     prisma.order.count({ where: { status: "CANCELED", createdAt: between(from, to) } }),
     unpaidBalance(),
+    prisma.expense.findMany({
+      where: { date: expenseDates(from, to) },
+      orderBy: [{ date: "asc" }, { id: "asc" }],
+      include: { user: { select: { name: true } } },
+    }),
   ]);
 
   const kept = orders.filter((order) => order.status !== "CANCELED");
   const revenue = sum(payments.map((p) => p.amount));
   const cash = sum(payments.filter((p) => p.method === "CASH").map((p) => p.amount));
   const withdrawn = sum(withdrawals.map((w) => w.amount));
+  const spent = sum(expenses.map((e) => e.amount));
+
+  const byCategory = new Map();
+  for (const expense of expenses) {
+    const label = categoryLabel(expense.category);
+    byCategory.set(label, (byCategory.get(label) ?? 0) + expense.amount);
+  }
 
   const byAccount = new Map();
   for (const payment of payments) {
@@ -142,7 +158,15 @@ export async function exportReport(req, res) {
   for (const [name, amount] of byAccount) money(name, amount);
   summary.addRow([]);
 
-  summary.addRow(["Money out"]).font = { bold: true };
+  summary.addRow(["Expenses"]).font = { bold: true };
+  money("Total expenses", spent).font = { bold: true };
+  for (const [label, amount] of byCategory) money(label, amount);
+  summary.addRow([]);
+
+  money("Profit (revenue received minus expenses)", revenue - spent).font = { bold: true };
+  summary.addRow([]);
+
+  summary.addRow(["Drawer"]).font = { bold: true };
   money("Cash taken out of the drawer", withdrawn);
   summary.addRow([]);
 
@@ -295,6 +319,27 @@ export async function exportReport(req, res) {
       amount: w.amount,
       by: w.user?.name ?? "",
       note: w.note ?? "",
+    })),
+    ["amount"],
+  );
+
+  // 7. Expenses: what the shop spent
+  addSheet(
+    workbook,
+    "Expenses",
+    [
+      { header: "Date", key: "date", width: 13, format: DATE },
+      { header: "Category", key: "category", width: 16 },
+      { header: "Amount", key: "amount", width: 14, format: BIRR },
+      { header: "Recorded by", key: "by", width: 18 },
+      { header: "Note", key: "note", width: 34 },
+    ],
+    expenses.map((e) => ({
+      date: e.date,
+      category: categoryLabel(e.category),
+      amount: e.amount,
+      by: e.user?.name ?? "",
+      note: e.note ?? "",
     })),
     ["amount"],
   );
