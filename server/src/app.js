@@ -7,6 +7,7 @@ import itemRoutes from "./routes/items.js";
 import orderRoutes from "./routes/orders.js";
 import paymentAccountRoutes from "./routes/paymentAccounts.js";
 import paymentRoutes from "./routes/payments.js";
+import reportRoutes from "./routes/reports.js";
 import serviceRoutes from "./routes/services.js";
 import settingRoutes from "./routes/settings.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
@@ -29,6 +30,7 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/payment-accounts", paymentAccountRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/drawer", drawerRoutes);
+app.use("/api/reports", reportRoutes);
 
 // These two must stay last: unknown /api URLs, then any thrown error
 app.use("/api", notFound);

@@ -1,355 +1,240 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router";
+import { AlertCircle, DollarSign, Package, Wallet } from "lucide-react";
 import {
-  TrendingUp,
-  DollarSign,
-  Package,
-  Wallet,
-  Clock,
-  ArrowUpRight,
-  ArrowDownRight,
-} from "lucide-react";
+  BarList,
+  Card,
+  Donut,
+  Empty,
+  KpiCard,
+  RevenueChart,
+  Segmented,
+} from "../../../components/Charts";
+import { formatBirr } from "../../../components/Charts/format";
+import { StatusPill } from "../../../components/StatusPill";
+import { useAuth } from "../../../auth/authContext";
+import { useAppData } from "../../../data/appDataContext";
+import { getDashboardReport } from "../../../data/api";
+import { amountOwed } from "../../../utils/orderHelpers";
 import "./index.css";
 
-// ── Mock data ──────────────────────────────────────────────
-const TODAY_STATS = {
-  revenue: 3450,
-  orders: 18,
-  cashInDrawer: 2800,
-  pendingPickups: 7,
-  revenueChange: +12.5,
-  ordersChange: -3.2,
+// Shown until the real numbers arrive
+const EMPTY_REPORT = {
+  today: {
+    revenue: 0,
+    orders: 0,
+    revenueChange: null,
+    ordersChange: null,
+    unpaidBalance: 0,
+    cashInDrawer: 0,
+    pendingPickups: 0,
+  },
+  daily: [],
+  orderStatus: [],
+  paymentMethods: [],
+  topItems: [],
 };
 
-const REVENUE_DATA = {
-  today: [
-    { time: "9 AM", amount: 240 },
-    { time: "10 AM", amount: 480 },
-    { time: "11 AM", amount: 650 },
-    { time: "12 PM", amount: 920 },
-    { time: "1 PM", amount: 1180 },
-    { time: "2 PM", amount: 1520 },
-    { time: "3 PM", amount: 1980 },
-    { time: "4 PM", amount: 2450 },
-    { time: "5 PM", amount: 2890 },
-    { time: "6 PM", amount: 3450 },
-  ],
-  week: [
-    { day: "Mon", amount: 2840 },
-    { day: "Tue", amount: 3120 },
-    { day: "Wed", amount: 2980 },
-    { day: "Thu", amount: 3450 },
-    { day: "Fri", amount: 4120 },
-    { day: "Sat", amount: 5240 },
-    { day: "Sun", amount: 3890 },
-  ],
-  month: [
-    { week: "Week 1", amount: 18450 },
-    { week: "Week 2", amount: 21200 },
-    { week: "Week 3", amount: 19800 },
-    { week: "Week 4", amount: 23600 },
-  ],
+// The same meaning these colours have on the order status pills
+const STATUS_LOOK = {
+  new: { label: "New", color: "#7c3aed" },
+  washing: { label: "Washing", color: "#d97706" },
+  ready: { label: "Ready", color: "#059669" },
+  delivered: { label: "Delivered", color: "#64748b" },
+  canceled: { label: "Canceled", color: "#dc2626" },
 };
 
-const ORDER_STATUS = [
-  { status: "New", count: 5, color: "#3b82f6" },
-  { status: "Washing", count: 8, color: "#f59e0b" },
-  { status: "Ready", count: 7, color: "#10b981" },
-  { status: "Delivered", count: 12, color: "#64748b" },
-];
-
-const PAYMENT_METHODS = [
-  { method: "Cash", amount: 48200, color: "#f59e0b" },
-  { method: "CBE Birr", amount: 18600, color: "#3b82f6" },
-  { method: "Telebirr", amount: 14800, color: "#8b5cf6" },
-  { method: "Bank Transfer", amount: 12450, color: "#10b981" },
+const RANGES = [
+  { value: 7, label: "7 days" },
+  { value: 30, label: "30 days" },
+  { value: 90, label: "90 days" },
 ];
 
 export function AdminDashboard() {
-  const [revenueView, setRevenueView] = useState("today"); // today | week | month
+  const { token } = useAuth();
+  const { orders } = useAppData();
 
-  const revenueData = REVENUE_DATA[revenueView];
-  const maxRevenue = Math.max(...revenueData.map((d) => d.amount));
+  // Everything except the recent orders, worked out by the server
+  const [report, setReport] = useState(EMPTY_REPORT);
+  const [error, setError] = useState("");
+  const [range, setRange] = useState(30);
+
+  useEffect(() => {
+    getDashboardReport(token)
+      .then(setReport)
+      .catch((err) => setError(err.message));
+  }, [token]);
+
+  const { today } = report;
+  const lastWeek = report.daily.slice(-7);
+  const recentOrders = orders.slice(0, 6);
+
+  const dateLine = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 
   return (
-    <div className="admin-dashboard-page">
-      {/* Header */}
-      <div className="admin-dashboard-header">
-        <h1 className="admin-dashboard-title">Admin Dashboard</h1>
-        <p className="admin-dashboard-overview-of-business">
-          Overview of business performance ·{" "}
-          {new Date().toLocaleDateString("en-US", {
-            weekday: "long",
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-          })}
+    <div className="flex flex-col gap-5 font-['Inter',sans-serif] sm:gap-6">
+      <header>
+        <h1 className="admin-dashboard-title">Dashboard</h1>
+        <p className="mt-1 text-[0.9375rem] text-slate-500">{dateLine}</p>
+      </header>
+
+      {error && (
+        <p className="admin-dashboard-error" role="alert">
+          {error}
         </p>
+      )}
+
+      {/* Today at a glance */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard
+          icon={DollarSign}
+          label="Revenue today"
+          value={formatBirr(today.revenue)}
+          change={today.revenueChange}
+          changeLabel="yesterday"
+          spark={lastWeek.map((d) => d.revenue)}
+        />
+        <KpiCard
+          icon={Package}
+          label="Orders today"
+          value={today.orders.toLocaleString()}
+          change={today.ordersChange}
+          changeLabel="yesterday"
+          spark={lastWeek.map((d) => d.orders)}
+        />
+        <KpiCard
+          icon={AlertCircle}
+          label="Unpaid balance"
+          value={formatBirr(today.unpaidBalance)}
+          hint="Owed by customers on open orders"
+        />
+        <KpiCard
+          icon={Wallet}
+          label="Cash in drawer"
+          value={formatBirr(today.cashInDrawer)}
+          hint={`${today.pendingPickups} ${today.pendingPickups === 1 ? "order" : "orders"} ready for pickup`}
+        />
       </div>
 
-      {/* Stats Grid */}
-      <div className="admin-dashboard-stats-grid">
-        {[
-          {
-            label: "Today's Revenue",
-            value: `${TODAY_STATS.revenue.toLocaleString()} Birr`,
-            change: TODAY_STATS.revenueChange,
-            icon: DollarSign,
-            color: "#10b981",
-            bg: "rgba(16,185,129,0.08)",
-          },
-          {
-            label: "Orders Today",
-            value: TODAY_STATS.orders,
-            change: TODAY_STATS.ordersChange,
-            icon: Package,
-            color: "#3b82f6",
-            bg: "rgba(59,130,246,0.08)",
-          },
-          {
-            label: "Cash in Drawer",
-            value: `${TODAY_STATS.cashInDrawer.toLocaleString()} Birr`,
-            change: null,
-            icon: Wallet,
-            color: "#f59e0b",
-            bg: "rgba(245,158,11,0.08)",
-          },
-          {
-            label: "Pending Pickups",
-            value: TODAY_STATS.pendingPickups,
-            change: null,
-            icon: Clock,
-            color: "#8b5cf6",
-            bg: "rgba(139,92,246,0.08)",
-          },
-        ].map((stat, i) => {
-          const Icon = stat.icon;
-          const isPositive = stat.change && stat.change > 0;
-          return (
-            <div
-              key={i}
-              className="stat-card"
-              style={{
-                animation: `admin-dashboard-fadeIn 0.4s ease-out ${i * 0.1}s backwards`,
-              }}
+      {/* Revenue over time */}
+      <Card
+        title="Revenue"
+        subtitle="Payments received per day"
+        action={
+          <Segmented
+            label="Revenue range"
+            options={RANGES}
+            value={range}
+            onChange={setRange}
+          />
+        }
+      >
+        <RevenueChart data={report.daily.slice(-range)} />
+      </Card>
+
+      <div className="grid grid-cols-1 gap-5 sm:gap-6 xl:grid-cols-2">
+        <Card title="Orders by status" subtitle="Every order in the system">
+          <Donut
+            rows={report.orderStatus.map((row) => ({
+              label: STATUS_LOOK[row.status]?.label ?? row.status,
+              color: STATUS_LOOK[row.status]?.color ?? "#64748b",
+              value: row.count,
+            }))}
+            totalLabel="orders"
+            empty="No orders yet."
+          />
+        </Card>
+
+        <Card title="Payment methods" subtitle="Received in the last 30 days">
+          <BarList
+            rows={report.paymentMethods.map((row) => ({
+              label: row.method,
+              value: row.amount,
+            }))}
+            empty="No payments in the last 30 days."
+          />
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 sm:gap-6 xl:grid-cols-[1.6fr_1fr]">
+        <Card
+          title="Recent orders"
+          action={
+            <Link
+              to="/admin/orders"
+              className="text-[0.8125rem] font-semibold text-[#1D4771] no-underline hover:underline"
             >
-              <div className="admin-dashboard-stats-grid-div">
-                <div
-                  className="admin-dashboard-stats-grid-div-2"
-                  style={{ background: stat.bg }}
-                >
-                  <Icon size={24} style={{ color: stat.color }} />
-                </div>
-                {stat.change !== null && (
-                  <div
-                    className="admin-dashboard-stats-grid-div-3"
-                    style={{ color: isPositive ? "#10b981" : "#ef4444" }}
-                  >
-                    {isPositive ? (
-                      <ArrowUpRight size={16} />
-                    ) : (
-                      <ArrowDownRight size={16} />
-                    )}
-                    {Math.abs(stat.change)}%
-                  </div>
-                )}
-              </div>
-              <p className="admin-dashboard-stats-grid-p">{stat.label}</p>
-              <p className="admin-dashboard-stats-grid-p-2">{stat.value}</p>
+              View all
+            </Link>
+          }
+        >
+          {recentOrders.length === 0 ? (
+            <Empty>No orders yet.</Empty>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[480px] border-collapse text-sm">
+                <thead>
+                  <tr className="text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    <th className="pb-3 pr-3 font-semibold">Order</th>
+                    <th className="pb-3 pr-3 font-semibold">Customer</th>
+                    <th className="pb-3 pr-3 font-semibold">Status</th>
+                    <th className="pb-3 pr-3 text-right font-semibold">Total</th>
+                    <th className="pb-3 text-right font-semibold">Balance</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentOrders.map((order) => (
+                    <tr key={order.id} className="border-t border-slate-100">
+                      <td className="py-3 pr-3">
+                        <Link
+                          to={`/admin/orders/${order.id}`}
+                          className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[#1D4771] no-underline hover:underline"
+                        >
+                          {order.id}
+                        </Link>
+                      </td>
+                      <td className="max-w-[180px] truncate py-3 pr-3 text-slate-700">
+                        {order.customer}
+                      </td>
+                      <td className="py-3 pr-3">
+                        <StatusPill status={order.status} size="sm" />
+                      </td>
+                      <td className="py-3 pr-3 text-right font-semibold text-slate-900 tabular-nums">
+                        {formatBirr(order.total)}
+                      </td>
+                      <td className="py-3 text-right tabular-nums">
+                        {amountOwed(order) > 0 ? (
+                          <span className="font-semibold text-rose-600">
+                            {formatBirr(amountOwed(order))}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">Paid</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          );
-        })}
-      </div>
+          )}
+        </Card>
 
-      {/* Revenue Chart */}
-      <div className="admin-dashboard-revenue-chart stat-card">
-        <div className="admin-dashboard-revenue-chart-div">
-          <div>
-            <h2 className="admin-dashboard-revenue-trends">Revenue Trends</h2>
-            <p className="admin-dashboard-track-income-over">
-              Track income over different time periods
-            </p>
-          </div>
-          <div className="admin-dashboard-revenue-chart-div-2">
-            {[
-              { v: "today", label: "Today" },
-              { v: "week", label: "Week" },
-              { v: "month", label: "Month" },
-            ].map((opt) => (
-              <button
-                key={opt.v}
-                onClick={() => setRevenueView(opt.v)}
-                className="admin-dashboard-revenue-chart-button"
-                style={{
-                  background: revenueView === opt.v ? "white" : "transparent",
-                  color: revenueView === opt.v ? "#1D4771" : "#64748b",
-                  boxShadow:
-                    revenueView === opt.v
-                      ? "0 1px 3px rgba(0,0,0,0.08)"
-                      : "none",
-                }}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Bar chart - FIXED */}
-        <div className="admin-dashboard-bar-chart-fixed">
-          <div className="admin-dashboard-bar-chart-fixed-div">
-            {revenueData.map((item, i) => {
-              const label = item.time || item.day || item.week;
-              const heightPercent = (item.amount / maxRevenue) * 100;
-              return (
-                <div key={i} className="admin-dashboard-bar-chart-fixed-div-2">
-                  <div className="admin-dashboard-bar-chart-fixed-div-3">
-                    <div className="admin-dashboard-bar-chart-fixed-div-4">
-                      {item.amount.toLocaleString()}
-                    </div>
-                    <div
-                      className="admin-dashboard-bar-chart-fixed-div-5 chart-bar"
-                      style={{ height: `${heightPercent}%` }}
-                      title={`${label}: ${item.amount.toLocaleString()} Birr`}
-                    />
-                  </div>
-                  <span className="admin-dashboard-bar-chart-fixed-span">
-                    {label}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom Row: Order Status + Payment Methods Pie Chart */}
-      <div className="admin-dashboard-bottom-row-order">
-        {/* Order Status */}
-        <div className="stat-card">
-          <h3 className="admin-dashboard-order-status-distribution">
-            Order Status Distribution
-          </h3>
-          <div className="admin-dashboard-order-status-div">
-            {ORDER_STATUS.map((item) => {
-              const total = ORDER_STATUS.reduce((s, o) => s + o.count, 0);
-              const percent = ((item.count / total) * 100).toFixed(0);
-              return (
-                <div key={item.status}>
-                  <div className="admin-dashboard-order-status-div-2">
-                    <span className="admin-dashboard-order-status-span">
-                      {item.status}
-                    </span>
-                    <span
-                      className="admin-dashboard-orders"
-                      style={{ color: item.color }}
-                    >
-                      {item.count} orders ({percent}%)
-                    </span>
-                  </div>
-                  <div className="admin-dashboard-order-status-div-3">
-                    <div
-                      className="admin-dashboard-order-status-div-4"
-                      style={{ width: `${percent}%`, background: item.color }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Revenue by Payment Method - Pie Chart */}
-        <div className="stat-card">
-          <h3 className="admin-dashboard-order-status-distribution">
-            Revenue by Payment Method
-          </h3>
-
-          {(() => {
-            const total = PAYMENT_METHODS.reduce((s, p) => s + p.amount, 0);
-            let currentAngle = 0;
-            const radius = 80;
-            const centerX = 100;
-            const centerY = 100;
-
-            return (
-              <div className="admin-dashboard-revenue-by-payment-div">
-                {/* Pie Chart SVG */}
-                <svg
-                  width="200"
-                  height="200"
-                  viewBox="0 0 200 200"
-                  className="admin-dashboard-pie-chart-svg"
-                >
-                  {PAYMENT_METHODS.map((method, i) => {
-                    const percent = (method.amount / total) * 100;
-                    const angle = (percent / 100) * 360;
-                    const startAngle = currentAngle;
-                    const endAngle = currentAngle + angle;
-
-                    // Calculate arc path
-                    const startRad = (startAngle - 90) * (Math.PI / 180);
-                    const endRad = (endAngle - 90) * (Math.PI / 180);
-
-                    const x1 = centerX + radius * Math.cos(startRad);
-                    const y1 = centerY + radius * Math.sin(startRad);
-                    const x2 = centerX + radius * Math.cos(endRad);
-                    const y2 = centerY + radius * Math.sin(endRad);
-
-                    const largeArc = angle > 180 ? 1 : 0;
-
-                    const path = `M ${centerX} ${centerY} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z`;
-
-                    currentAngle = endAngle;
-
-                    return (
-                      <path
-                        key={i}
-                        d={path}
-                        fill={method.color}
-                        stroke="white"
-                        strokeWidth="2"
-                        className="admin-dashboard-pie-chart-svg-path"
-                        onMouseEnter={(e) =>
-                          (e.currentTarget.style.opacity = "0.8")
-                        }
-                        onMouseLeave={(e) =>
-                          (e.currentTarget.style.opacity = "1")
-                        }
-                      >
-                        <title>
-                          {method.method}: {percent.toFixed(1)}%
-                        </title>
-                      </path>
-                    );
-                  })}
-                </svg>
-
-                {/* Legend */}
-                <div className="admin-dashboard-legend">
-                  {PAYMENT_METHODS.map((method, i) => {
-                    const percent = ((method.amount / total) * 100).toFixed(1);
-                    return (
-                      <div key={i} className="admin-dashboard-legend-div">
-                        <div
-                          className="admin-dashboard-legend-div-2"
-                          style={{ background: method.color }}
-                        />
-                        <div className="admin-dashboard-legend-div-3">
-                          <p className="admin-dashboard-legend-p">
-                            {method.method}
-                          </p>
-                          <p className="admin-dashboard-birr">
-                            {percent}% · {method.amount.toLocaleString()} Birr
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })()}
-        </div>
+        <Card title="Top items" subtitle="Sales in the last 30 days">
+          <BarList
+            rows={report.topItems.map((row) => ({
+              label: row.item,
+              value: row.revenue,
+              note: `${row.quantity} pcs`,
+            }))}
+            color="#2f93a1"
+            empty="No sales in the last 30 days."
+          />
+        </Card>
       </div>
     </div>
   );

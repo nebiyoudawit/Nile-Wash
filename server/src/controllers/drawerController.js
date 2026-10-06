@@ -131,7 +131,7 @@ async function summaryOf(drawer) {
 }
 
 // Cash that should be in the drawer right now
-async function cashInDrawer() {
+export async function cashInDrawer() {
   const latest = await latestDrawer();
 
   if (!latest) return 0;

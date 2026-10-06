@@ -18,7 +18,17 @@ import { OrderDetailsModal } from "../../../components/OrderDetailsModal";
 import { StatusDropdown } from "../../../components/StatusDropdown";
 
 import { StatusPill } from "../../../components/StatusPill";
+import { useAuth } from "../../../auth/authContext";
+import { getRecentActivity } from "../../../data/api";
 import "./index.css";
+
+// How each kind of order event looks in "Recent Activity"
+const ACTIVITY_LOOK = {
+  new: { icon: ShoppingCart, color: "violet" },
+  status: { icon: CheckCircle, color: "emerald" },
+  delivered: { icon: Truck, color: "blue" },
+  canceled: { icon: Package, color: "violet" },
+};
 
 export function Dashboard({
   orders: propOrders,
@@ -128,63 +138,20 @@ export function Dashboard({
     setBulkAction("");
   };
 
-  const recentActivities = [
-    {
-      id: 1,
+  // The latest order events from the server; refreshed whenever orders change
+  const { token } = useAuth();
+  const [activity, setActivity] = useState([]);
 
-      type: "new_order",
+  useEffect(() => {
+    getRecentActivity(token)
+      .then(setActivity)
+      .catch(() => {});
+  }, [token, propOrders]);
 
-      message: "New order received from Abebe Kebede",
-
-      time: "5 mins ago",
-
-      icon: ShoppingCart,
-
-      color: "violet",
-    },
-
-    {
-      id: 2,
-
-      type: "status_change",
-
-      message: "Order LS-05 marked as ready",
-
-      time: "12 mins ago",
-
-      icon: CheckCircle,
-
-      color: "emerald",
-    },
-
-    {
-      id: 3,
-
-      type: "delivery",
-
-      message: "Order LS-03 delivered to customer",
-
-      time: "25 mins ago",
-
-      icon: Truck,
-
-      color: "blue",
-    },
-
-    {
-      id: 4,
-
-      type: "new_order",
-
-      message: "New order received from Tigust Alemayehu",
-
-      time: "1 hour ago",
-
-      icon: ShoppingCart,
-
-      color: "violet",
-    },
-  ];
+  const recentActivities = activity.map((entry) => ({
+    ...entry,
+    ...ACTIVITY_LOOK[entry.kind],
+  }));
 
   return (
     <div className="dashboard-container font-['Inter',-apple-system,BlinkMacSystemFont,'Segoe_UI',sans-serif] animate-[employee-dashboard-fadeIn_0.6s_ease-out]">
@@ -475,6 +442,10 @@ export function Dashboard({
         </div>
 
         <div className="flex flex-col gap-5">
+          {recentActivities.length === 0 && (
+            <p className="text-slate-400 text-sm">No activity yet.</p>
+          )}
+
           {recentActivities.map((activity) => {
             const Icon = activity.icon;
 

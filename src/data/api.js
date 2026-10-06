@@ -306,3 +306,89 @@ export const takeCashOut = (token, amount, note) =>
 // Admin only. from and to are days like "2026-10-05"; newest day first.
 export const getDrawerDays = (token, from, to) =>
   request(`/drawer?from=${from}&to=${to}`, { token });
+
+// ── Reports ────────────────────────────────────────────────
+
+// "Today", "1 day ago", "12 mins ago" ... from a server timestamp
+const timeAgo = (iso) => {
+  const minutes = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} ${minutes === 1 ? "min" : "mins"} ago`;
+
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+
+  const days = Math.round(hours / 24);
+  return `${days} ${days === 1 ? "day" : "days"} ago`;
+};
+
+// Admin only: today's numbers, revenue charts, orders by status, payment methods
+export const getDashboardReport = (token) =>
+  request("/reports/dashboard", { token });
+
+// Admin only. from and to are days like "2026-10-05", both included.
+export const getFinancialReport = async (token, from, to) => {
+  const report = await request(`/reports/financial?from=${from}&to=${to}`, { token });
+
+  return {
+    ...report,
+    topCustomers: report.topCustomers.map((customer) => ({
+      ...customer,
+      lastVisit: timeAgo(customer.lastVisit),
+    })),
+  };
+};
+
+// Admin only: fetches the Excel report for the dates and saves it as a file.
+// Throws with the server's message when it can't be made.
+export const downloadReportExcel = async (token, from, to) => {
+  let res;
+  try {
+    res = await fetch(`${API_URL}/reports/export?from=${from}&to=${to}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    throw new Error("Can't reach the server.");
+  }
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new Error(data?.error || "The report couldn't be exported.");
+  }
+
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = `nile-wash-report_${from}_to_${to}.xlsx`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+};
+
+// The latest order events, worded for the "Recent Activity" list.
+// kind is "new", "delivered", "canceled" or "status".
+export const getRecentActivity = async (token) => {
+  const changes = await request("/reports/activity", { token });
+
+  return changes.map((change) => {
+    const status = change.toStatus.toLowerCase();
+    const kind =
+      change.fromStatus === null
+        ? "new"
+        : status === "delivered" || status === "canceled"
+          ? status
+          : "status";
+
+    const message = {
+      new: `New order ${change.orderCode} received from ${change.customerName}`,
+      delivered: `Order ${change.orderCode} delivered to ${change.customerName}`,
+      canceled: `Order ${change.orderCode} was canceled`,
+      status: `Order ${change.orderCode} marked as ${status}`,
+    }[kind];
+
+    return { id: change.id, kind, message, time: timeAgo(change.changedAt) };
+  });
+};
