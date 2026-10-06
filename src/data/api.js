@@ -3,7 +3,9 @@
 // replace the bodies of these functions with calls to /api/... and the
 // rest of the app keeps working unchanged.
 
-const API_URL = import.meta.env.VITE_API_URL;
+// Without VITE_API_URL the app talks to /api on the same address it was
+// loaded from, which is how it runs in production behind one web server.
+const API_URL = import.meta.env.VITE_API_URL || "/api";
 
 // Sends a JSON request to the backend and returns the parsed answer.
 // Throws an Error carrying the server's message when the request fails.
